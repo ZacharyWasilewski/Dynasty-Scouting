@@ -9,7 +9,7 @@ import { getGlobalFormat } from "@/lib/globalFormat";
 import { getDDScore, type LeagueFormat } from "@/lib/ddScore";
 import { applyFormatAdjustment } from "@/lib/formatAdjustment";
 import { playerHref } from "@/lib/playerLinks";
-import { opportunityValue } from "@/lib/similarProspects";
+import { isResolved, opportunityValue } from "@/lib/similarProspects";
 import type { Prospect } from "@/types/prospect";
 
 export function ComparisonPanel({
@@ -51,6 +51,7 @@ export function ComparisonPanel({
   // Mock (a drafted player's Mock is kept off their profile but still exists in
   // the data); Draft Capital and Opportunity exist only after the draft, so
   // they appear only when both players are drafted.
+  const bothDrafted = isResolved(current) === true && isResolved(other) === true;
   const CONTEXT_LABELS = ["Draft Capital", "Mock", "Opportunity"];
   type Cell = { value?: number; text?: string };
   const cellFor = (p: Prospect, label: string): Cell => {
@@ -77,6 +78,8 @@ export function ComparisonPanel({
       bText: undefined as string | undefined,
     },
     ...[...metricLabels, ...CONTEXT_LABELS]
+      // Mock is only compared when at least one player has not been drafted yet.
+      .filter((label) => !(label === "Mock" && bothDrafted))
       .map((label) => ({ label, ca: cellFor(current, label), cb: cellFor(other, label) }))
       .filter((r) => hasCell(r.ca) && hasCell(r.cb))
       .map((r) => ({ label: r.label, a: r.ca.value, b: r.cb.value, aText: r.ca.text, bText: r.cb.text })),

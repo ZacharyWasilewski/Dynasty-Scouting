@@ -46,4 +46,20 @@ describe("findSimilarProspects weighting", () => {
     const out = findSimilarProspects(t, [mkD("depth", "DEPTH"), mkD("wr1", "WR1")], { Size: 1, Speed: 1, "Draft Capital": 1, Opportunity: 25 }, 2);
     expect(out[0]?.id).toBe("wr1");
   });
+
+  it("ignores Mock when both players are drafted, but uses it against a pre-draft prospect", () => {
+    const mkDrafted = (id: string, mock: number) =>
+      ({ ...mk(id, "2020", [["Size", 50], ["Speed", 50], ["Draft Capital", 50]]), hasDraftData: true, mockPercentile: mock }) as Prospect;
+    const me = { ...mkDrafted("me", 50), draftClass: "2022" } as Prospect;
+    const farMock = mkDrafted("far", 5);
+    const nearMock = mkDrafted("near", 50);
+    const weights = { Size: 1, Speed: 1, "Draft Capital": 1, Mock: 100 };
+    // Both drafted: Mock is ignored, so the two candidates tie on everything else.
+    const tie = findSimilarProspects(me, [farMock, nearMock], weights, 2);
+    expect(tie).toHaveLength(2);
+    const pre = { ...mk("pre", "2027", [["Size", 50], ["Speed", 50], ["Mock", 50]]), hasDraftData: false } as Prospect;
+    // Pre-draft prospect vs drafted players: Mock decides.
+    const vsPre = findSimilarProspects(pre, [farMock, nearMock], weights, 2);
+    expect(vsPre[0]?.id).toBe("near");
+  });
 });

@@ -146,9 +146,9 @@ export function findSimilarProspects(
       const mine = numericScore(prospect, label);
       const other = numericScore(p, label);
       if (mine === undefined || other === undefined) continue; // only shared data points count
-      // Both drafted: Draft Capital is the real measure; Mock would count the
-      // same draft signal twice.
-      if (label === "Mock" && numericScore(prospect, "Draft Capital") !== undefined && numericScore(p, "Draft Capital") !== undefined) continue;
+      // Mock is only used when at least one side has not been drafted yet.
+      // Two drafted players are compared on Draft Capital instead.
+      if (label === "Mock" && prospectResolved && isResolved(p)) continue;
       const w = weightFor(weights, label, fallbackWeight);
       const diff = mine - other;
       weightedDistanceSq += w * diff * diff;
