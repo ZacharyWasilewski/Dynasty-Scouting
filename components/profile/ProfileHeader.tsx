@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, type ReactNode } from "react";
-import { User, CheckCircle2, XCircle, MinusCircle, ArrowLeft, BookOpen, ArrowRight } from "@/components/ui/SiteIcons";
+import { User, CheckCircle2, XCircle, MinusCircle, HelpCircle, ArrowLeft, BookOpen, ArrowRight } from "@/components/ui/SiteIcons";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/Badge";
 import { TierBadge } from "@/components/rankings/TierBadge";
@@ -433,6 +433,8 @@ export function ProfileHeader({
                       introducing a second, different yellow. */}
                   {prospect.hitMiss ? (
                     <span className={cn("flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wide", prospect.hitMiss === "HIT" ? "text-riser" : "text-faller")}>{prospect.hitMiss === "HIT" ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}{prospect.hitMiss}</span>
+                  ) : prospect.outcomePending ? (
+                    <span className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-ink-tertiary"><HelpCircle className="h-4 w-4" />Too early</span>
                   ) : prospect.finish?.toUpperCase() === "RP" ? (
                     <span className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wide" style={{ color: "#C99700" }}><MinusCircle className="h-4 w-4" />RP</span>
                   ) : null}

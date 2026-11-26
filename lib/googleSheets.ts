@@ -14,6 +14,7 @@ import {
 import { applyDDScores } from "./ddScore";
 import { isInactiveSleeperPhoto, getPlayerPhotoIndexIfReady, lookupPlayerPhoto, getSleeperBioIndexIfReady, lookupPlayerBio, type PlayerBio } from "./playerPhotos";
 import { getEspnNflPhotosIfReady, getEspnNflBios } from "./espnNflPhotos";
+import { isMissStillInWindow } from "./outcomeWindow";
 import { getNflverseBiosIfReady, lookupNflverseBio } from "./nflverseBios";
 import { getCollegePhotoIndexIfReady, lookupCollegePhoto, getSchoolLogoIndex, matchKey as matchKeyForLog, getCollegeBioIndexIfReady, lookupCollegeBio } from "./collegePhotos";
 import { reportStatus, reportHealthEvent } from "./systemStatus";
@@ -1103,7 +1104,10 @@ function parseProspects(rows: Row[]): Prospect[] {
     const prospectScore = toNumber(r[cProspect]);
     const finish = r[cFinish]?.trim() || undefined;
     const hitMissRaw = r[cHitMiss]?.trim().toUpperCase();
-    const hitMiss = hitMissRaw === "HIT" || hitMissRaw === "MISS" ? hitMissRaw : undefined;
+    const sheetHitMiss = hitMissRaw === "HIT" || hitMissRaw === "MISS" ? hitMissRaw : undefined;
+    // A miss still inside its 3-4 year window is unresolved, not a miss.
+    const outcomePending = isMissStillInWindow(finish, sheetHitMiss);
+    const hitMiss = outcomePending ? undefined : sheetHitMiss;
 
     prospects.push({
       id: slugify(name, draftClass),
@@ -1117,6 +1121,7 @@ function parseProspects(rows: Row[]): Prospect[] {
       opportunityScore,
       finish,
       hitMiss,
+      ...(outcomePending ? { outcomePending: true } : {}),
       tier: getTierForScore(prospectScore),
       grade:
         prospectScore !== undefined
