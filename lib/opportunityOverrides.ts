@@ -105,6 +105,10 @@ export function scoreWithOpportunityOverride(
     adjusted.grade.overall = positionalScore;
   }
   adjusted.positionalScore = positionalScore;
+  // Players the sheet capped at 100 carry their uncapped total; it moves by the same swing.
+  if (adjusted.positionalScoreUncapped !== undefined) {
+    adjusted.positionalScoreUncapped = Math.max(0, adjusted.positionalScoreUncapped - oldContribution + newContribution);
+  }
 
   // DD calibration is always run after the new Positional Score is built.
   applyDDScores(clone);

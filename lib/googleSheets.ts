@@ -343,6 +343,7 @@ interface RawTabData {
   adp?: number;
   opp?: string; // e.g. "QB1", "WR1" — a text draft-slot label, not a number
   mock?: number; // pre-draft mock-draft pick number, used for prospects without ADP yet
+  uncappedScore?: number; // sum of the tab's weight columns, only when the sheet capped Prospect Score at 100
 }
 
 const norm = (s: string | undefined) => (s ?? "").replace(/\s+/g, "").toLowerCase();
@@ -405,6 +406,11 @@ async function fetchPositionTab(position: "QB" | "RB" | "WR" | "TE", tabName: st
   const colAdp = findCol("ADP");
   const colOpp = findCol("OPP");
   const colMock = findCol("MOCK");
+  // The sheet's Prospect Score is MIN(SUM(weight columns), 100). The weight
+  // columns sit between the last raw input (OPP, or TS% on TE tabs) and Raw Score.
+  const colRawScore = findCol("Raw Score");
+  const colProspectScore = findCol("Prospect Score");
+  const weightStart = Math.max(colOpp, findCol("TS%")) + 1;
   // Confirming/ruling out a sheet-side column rename as the cause of
   // a reported "no drafted player has hasDraftData=true" regression
   // — Name/School still resolve fine (different lookup), so if ADP
@@ -460,10 +466,22 @@ async function fetchPositionTab(position: "QB" | "RB" | "WR" | "TE", tabName: st
     // the worst possible mock slot, not a missing data point.
     const mock = colMock >= 0 ? toNumber(mockRaw) ?? UDFA_MOCK_SENTINEL : undefined;
 
+    let uncappedScore: number | undefined;
+    if (colProspectScore >= 0 && colRawScore > weightStart && weightStart > nameCol + 1) {
+      const sheetScore = toNumber(r[colProspectScore]?.trim());
+      if (sheetScore !== undefined && sheetScore >= 99.99) {
+        let sum = 0;
+        for (let c = weightStart; c < colRawScore; c++) sum += toNumber(r[c]?.trim()) ?? 0;
+        // Sanity bounds: a capped row must sum to at least 100, and nowhere near double it.
+        if (sum > 100 && sum <= 130) uncappedScore = sum;
+      }
+    }
+
     map.set(normalizeNameLoose(name), {
       school: school || undefined,
       metrics,
       metricIsElite,
+      uncappedScore,
       adp: colAdp >= 0 ? toNumber(r[colAdp]) : undefined,
       opp: colOpp >= 0 ? (r[colOpp]?.trim() || undefined) : undefined,
       mock,
@@ -715,6 +733,7 @@ function applySubScores(prospects: Prospect[], rawData: Map<string, RawTabData>)
     // Keep the raw draft position too (not just its percentile sub-score) —
     // only when the prospect is actually resolved, mirroring hasDraftData.
     if (p.hasDraftData) p.adp = raw.adp;
+    if (raw.uncappedScore !== undefined) p.positionalScoreUncapped = raw.uncappedScore;
     perProspectRaw.set(p.id, raw);
     const bucket = byPosition[pos];
     for (const m of POSITION_METRICS[pos]) {

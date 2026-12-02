@@ -52,6 +52,23 @@ export const TIER_DEFINITIONS: TierDefinition[] = [
   { name: "Roster Clogger", min: 0, color: "#B91C1C" }, // matches deepened faller
 ];
 
+/**
+ * Tier lines for the DD Score (drafted players). DD Scores are reported on a
+ * fixed scale (see DD_SCORE_CEILING in lib/ddScore.ts) with round-number tier
+ * boundaries. Pre-Draft, Raw, percentile sub-scores and the other pre-draft
+ * stages stay on TIER_DEFINITIONS above, so nothing outside the DD Score moves.
+ */
+export const DD_TIER_DEFINITIONS: TierDefinition[] = [
+  { name: "Elite", min: 90, color: "#7C3AED" },
+  { name: "Blue Chip", min: 80, color: "#2563EB" },
+  { name: "Starter", min: 70, color: "#15803D" },
+  { name: "Flex", min: 60, color: "#3F8F5F" },
+  { name: "Upside Shot", min: 50, color: "#C99700" },
+  { name: "Bench", min: 40, color: "#A85A0F" },
+  { name: "Taxi Squad", min: 30, color: "#EA580C" },
+  { name: "Roster Clogger", min: 0, color: "#B91C1C" },
+];
+
 export const ALL_TIERS: Tier[] = TIER_DEFINITIONS.map((t) => t.name);
 
 export function getTierColor(tier: Tier): string {
@@ -73,6 +90,21 @@ export function getTierForScore(score: number | undefined): Tier | undefined {
 }
 
 
+
+/** Tier for a DD Score. */
+export function getDDTierForScore(score: number | undefined): Tier | undefined {
+  if (score === undefined) return undefined;
+  for (const t of DD_TIER_DEFINITIONS) {
+    if (score >= t.min) return t.name;
+  }
+  return undefined;
+}
+
+/** Tier for a score taken at a given stage: DD scores use the DD tier lines,
+ *  every other stage keeps the original lines. */
+export function getTierForStageScore(score: number | undefined, stage: string | undefined): Tier | undefined {
+  return stage === "dd" ? getDDTierForScore(score) : getTierForScore(score);
+}
 
 /**
  * Positional Score tiers used exclusively for historical position-page

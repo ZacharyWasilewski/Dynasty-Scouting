@@ -2,6 +2,7 @@ import type { Prospect, Tier } from "@/types/prospect";
 import { finishWeight } from "@/lib/analytics";
 import { formatAdjustment } from "@/lib/formatAdjustment";
 import { getDisplayedPreDraftScore } from "@/lib/prospects";
+import { DD_TIER_DEFINITIONS } from "@/lib/tiers";
 
 export type LeagueFormat = "1QB" | "1QB_TEP" | "SUPERFLEX" | "SUPERFLEX_TEP";
 
@@ -26,16 +27,30 @@ const POSITION_CALIBRATION_WEIGHT: Record<"QB" | "RB" | "WR" | "TE", number> = {
 // a circular import (see that file's own comment for the full
 // explanation). Imported back in above.
 
+// Tier lines live in lib/tiers.ts (DD_TIER_DEFINITIONS) so the legend, the
+// glossary and the scoring can never drift apart.
+const ddMin = (name: Tier) => DD_TIER_DEFINITIONS.find((t) => t.name === name)!.min;
 export const DD_TIER_MIN: Record<Exclude<Tier, "Elite">, number> = {
-  "Roster Clogger": 0,
-  "Taxi Squad": 30,
-  Bench: 42,
-  "Upside Shot": 53,
-  Flex: 63,
-  Starter: 74,
-  "Blue Chip": 84,
+  "Roster Clogger": ddMin("Roster Clogger"),
+  "Taxi Squad": ddMin("Taxi Squad"),
+  Bench: ddMin("Bench"),
+  "Upside Shot": ddMin("Upside Shot"),
+  Flex: ddMin("Flex"),
+  Starter: ddMin("Starter"),
+  "Blue Chip": ddMin("Blue Chip"),
 };
-export const ELITE_MIN = 95;
+export const ELITE_MIN = ddMin("Elite");
+
+/**
+ * The sheet caps Positional Score at 100, which ties the very best players.
+ * DD Score is built from the uncapped total (Prospect.positionalScoreUncapped)
+ * and reported on a fixed scale where this ceiling reads as 100. It is a
+ * constant, not the live maximum, so a score only changes when this value or
+ * the model changes. Set at the best uncapped player when the scale was
+ * introduced; raise it if a future prospect exceeds it.
+ */
+export const DD_SCORE_CEILING = 104.12;
+const DD_SCORE_SCALE = 100 / DD_SCORE_CEILING;
 
 export interface DDScoreResult {
   ddScore: number;
@@ -294,7 +309,10 @@ function calculateFormatScores(
       pooledProbability + weight * (rawPositionProbability - pooledProbability);
 
     const adjustment = hitRateAdjustment(score, positionProbability, pooledProbability);
-    const total = Math.max(0, Math.min(100, score + adjustment + formatAdjustment(p.position, format)));
+    // Calibration above uses the sheet's (capped) score; the reported total uses
+    // the uncapped one so players the sheet capped at 100 still separate.
+    const base = Math.max(score, p.positionalScoreUncapped ?? score);
+    const total = Math.max(0, base + adjustment + formatAdjustment(p.position, format)) * DD_SCORE_SCALE;
     raw.set(p.id, total);
 
     // positionProbability doesn't actually vary by format (only the
@@ -307,13 +325,7 @@ function calculateFormatScores(
     }
   }
 
-  // Normalize each format independently so the best current player is exactly 100.
-  const max = Math.max(0, ...raw.values());
-  const results = new Map<string, number>();
-  for (const [id, value] of raw) {
-    results.set(id, max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0);
-  }
-  return results;
+  return raw;
 }
 
 /**

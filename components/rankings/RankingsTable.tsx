@@ -22,7 +22,7 @@ import { SchoolLogo } from "@/components/ui/SchoolLogo";
 import { FilterSelect } from "@/components/rankings/FilterSelect";
 import { Pagination } from "@/components/rankings/Pagination";
 import { ALL_POSITIONS, ALL_TIERS, getDisplayedPreDraftScore } from "@/lib/prospects";
-import { getTierColor, getTierForScore } from "@/lib/tiers";
+import { getTierColor, getTierForScore, getTierForStageScore } from "@/lib/tiers";
 import { buildRanksWithinCollection, getDDScore, getDDTier, getRankForFormat, type LeagueFormat } from "@/lib/ddScore";
 import { playerHref } from "@/lib/playerLinks";
 import { PhotoPrefetchTrigger } from "@/components/rankings/PhotoPrefetchTrigger";
@@ -84,7 +84,7 @@ function displayedRawScore(p: Prospect, format: LeagueFormat): number | undefine
 function displayedTier(p: Prospect, format: LeagueFormat, earlyWatchMode = false, scoreType: ScoreType = "auto"): Tier | undefined {
   // A non-default score type is graded on its own value, so its colors and
   // tier labels follow that score instead of staying on the DD Score tier.
-  if (scoreType !== "auto") return getTierForScore(scoreForType(p, scoreType, format));
+  if (scoreType !== "auto") return getTierForStageScore(scoreForType(p, scoreType, format), scoreType);
   return p.hasDraftData
     ? getDDTier(p, format)
     : getTierForScore(earlyWatchMode

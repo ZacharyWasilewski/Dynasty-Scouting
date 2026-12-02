@@ -172,6 +172,9 @@ export interface Prospect {
    *  compared with a pre-draft prospect. Not part of subScores, so profile
    *  rings and similarity weights are unchanged. */
   mockPercentile?: number;
+  /** Positional Score before the sheet's MIN(…,100) cap. Only set for the few
+   *  players the sheet capped; DD Score uses it so they do not tie at 100. */
+  positionalScoreUncapped?: number;
   /** The sheet marks this player a miss but their 3-4 year window is still open,
    *  so the outcome is treated as unresolved (hitMiss is left unset). */
   outcomePending?: boolean;

@@ -23,7 +23,7 @@ import { Pagination } from "@/components/rankings/Pagination";
 import { ALL_TIERS, getDisplayedPreDraftScore } from "@/lib/prospects";
 import { getDDScore, getDDTier, buildRanksWithinCollection, type LeagueFormat } from "@/lib/ddScore";
 import { playerHref } from "@/lib/playerLinks";
-import { getTierColor, getTierForScore } from "@/lib/tiers";
+import { getTierColor, getTierForStageScore } from "@/lib/tiers";
 import { WatchlistButton } from "@/components/watchlist/WatchlistButton";
 import type { Tier, Prospect } from "@/types/prospect";
 import type { PositionTheme } from "@/lib/positionThemes";
@@ -83,7 +83,7 @@ function sortValue(p: Prospect, key: SortKey, format: LeagueFormat, rankMap: Map
     case "score":
       return scoreType === "auto" ? getDDScore(p, format) ?? getDisplayedPreDraftScore(p, format) ?? -1 : scoreForType(p, scoreType, format) ?? -1;
     case "tier": {
-      const t = scoreType === "auto" ? getDDTier(p, format) : getTierForScore(scoreForType(p, scoreType, format));
+      const t = scoreType === "auto" ? getDDTier(p, format) : getTierForStageScore(scoreForType(p, scoreType, format), scoreType);
       return t ? TIER_ORDER[t] : 99;
     }
     case "draftClass":
@@ -137,7 +137,7 @@ export function PositionExplorer({
   const [sortKey, setSortKey] = useState<SortKey>(initialSortKey);
   // Tier (colors, badge, filter) follows whichever score type is selected.
   const tierFor = (p: Prospect): Tier | undefined =>
-    scoreType === "auto" ? getDDTier(p, format) : getTierForScore(scoreForType(p, scoreType, format));
+    scoreType === "auto" ? getDDTier(p, format) : getTierForStageScore(scoreForType(p, scoreType, format), scoreType);
   const [sortDir, setSortDir] = useState<"asc" | "desc">(initialSortDir);
   const [page, setPage] = useState(() => {
     const n = urlPage ? Number(urlPage) : 1;
@@ -159,7 +159,7 @@ export function PositionExplorer({
       if (q && !p.name.toLowerCase().includes(q) && !school.includes(q))
         return false;
       if (draftClass !== "all" && p.draftClass !== draftClass) return false;
-      if (tier !== "all" && (scoreType === "auto" ? getDDTier(p, format) : getTierForScore(scoreForType(p, scoreType, format))) !== tier) return false;
+      if (tier !== "all" && (scoreType === "auto" ? getDDTier(p, format) : getTierForStageScore(scoreForType(p, scoreType, format), scoreType)) !== tier) return false;
       return true;
     });
   }, [prospects, query, draftClass, tier, format, scoreType]);

@@ -9,7 +9,7 @@ import { X, Users, User, CheckCircle2, XCircle, MinusCircle, HelpCircle } from "
 import { findSimilarProspects, isResolved } from "@/lib/similarProspects";
 import { SchoolLogo } from "@/components/ui/SchoolLogo";
 import { ComparisonPanel } from "@/components/comparison/ComparisonPanel";
-import { getTierColor, getTierForScore } from "@/lib/tiers";
+import { getTierColor, getTierForStageScore } from "@/lib/tiers";
 import { getDDScore, getDDTier, type LeagueFormat } from "@/lib/ddScore";
 import { applyFormatAdjustment } from "@/lib/formatAdjustment";
 import type { Prospect } from "@/types/prospect";
@@ -129,7 +129,7 @@ export function PlayerComparison({
   const currentResolved = isResolved(current) === true;
   const featuredTier = currentResolved
     ? getDDTier(featured, format)
-    : getTierForScore(scoreAtStage(featured, sharedScoreStage(current, featured), format));
+    : getTierForStageScore(scoreAtStage(featured, sharedScoreStage(current, featured), format), sharedScoreStage(current, featured));
 
   return (
     <div>
@@ -188,7 +188,7 @@ export function PlayerComparison({
           const score = scoreAtStage(p, sharedScoreStage(current, p), format);
           // Keep the score color on the same comparison basis as the
           // number itself.
-          const rowTier = currentResolved ? getDDTier(p, format) : getTierForScore(score);
+          const rowTier = currentResolved ? getDDTier(p, format) : getTierForStageScore(score, sharedScoreStage(current, p));
           return (
             <button
               key={p.id}

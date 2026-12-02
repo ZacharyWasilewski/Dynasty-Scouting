@@ -2,14 +2,14 @@ import Link from "next/link";
 import { BookOpen } from "@/components/ui/SiteIcons";
 import { Container } from "@/components/layout/Container";
 import { SectionIntro } from "@/components/layout/SectionIntro";
-import { TIER_DEFINITIONS } from "@/lib/tiers";
+import { DD_TIER_DEFINITIONS } from "@/lib/tiers";
 
 export const metadata = {
   title: "Glossary, Dynasty Database",
   description: "Quick definitions for the terms used across Dynasty Database.",
 };
 
-// Descriptive text only — name/min/color come from TIER_DEFINITIONS
+// Descriptive text only — name/min/color come from DD_TIER_DEFINITIONS
 // (lib/tiers.ts) directly, matched up below by tier name. This used
 // to be a second, fully hardcoded copy of the tier list, which meant
 // a real threshold or color change in lib/tiers.ts would silently
@@ -107,11 +107,11 @@ export default function GlossaryPage() {
 
           {/* Same proportional spectrum device used on the homepage
              , reused rather than re-invented, and pulling directly
-              from TIER_DEFINITIONS rather than a second hardcoded
+              from DD_TIER_DEFINITIONS rather than a second hardcoded
               copy of it. */}
           <div className="mt-4 flex h-10 w-full overflow-hidden">
-            {TIER_DEFINITIONS.map((tier, i) => {
-              const max = i === 0 ? 100 : TIER_DEFINITIONS[i - 1]!.min;
+            {DD_TIER_DEFINITIONS.map((tier, i) => {
+              const max = i === 0 ? 100 : DD_TIER_DEFINITIONS[i - 1]!.min;
               return (
                 <div
                   key={tier.name}
@@ -124,7 +124,7 @@ export default function GlossaryPage() {
           </div>
 
           <div className="mt-4 flex flex-col divide-y divide-border border border-border">
-            {TIER_DEFINITIONS.map((t) => (
+            {DD_TIER_DEFINITIONS.map((t) => (
               <div key={t.name} className="flex items-center gap-3 px-5 py-3">
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: t.color }} />
                 <div className="min-w-0">

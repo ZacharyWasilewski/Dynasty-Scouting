@@ -1,9 +1,9 @@
 import { Container } from "@/components/layout/Container";
-import { TIER_DEFINITIONS } from "@/lib/tiers";
+import { DD_TIER_DEFINITIONS } from "@/lib/tiers";
 
 export function ModelOverview() {
   // Score intervals share a fixed 0–100 axis, increasing left to right.
-  const segments = [...TIER_DEFINITIONS].reverse().map((tier, i, tiers) => {
+  const segments = [...DD_TIER_DEFINITIONS].reverse().map((tier, i, tiers) => {
     const max = tiers[i + 1]?.min ?? 100;
     return { ...tier, max, width: max - tier.min };
   });
@@ -61,7 +61,7 @@ export function ModelOverview() {
             mobile specifically). A fixed column count wraps
             predictably instead. */}
         <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
-          {TIER_DEFINITIONS.map((tier) => (
+          {DD_TIER_DEFINITIONS.map((tier) => (
             <div key={tier.name} className="flex items-center gap-2">
               <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: tier.color }} />
               <span className="truncate font-mono text-[11px] font-medium uppercase tracking-wide text-ink">
