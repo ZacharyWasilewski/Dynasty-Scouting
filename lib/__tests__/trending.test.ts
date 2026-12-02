@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { Prospect } from "@/types/prospect";
 
+import { SCORE_SCALE } from "@/lib/scoreScale";
+
 const query = vi.fn();
 vi.mock("@/lib/db", () => ({
   query: (...args: unknown[]) => query(...args),
@@ -8,12 +10,15 @@ vi.mock("@/lib/db", () => ({
 
 const { maybeRefreshScoreSnapshot, getScoreMovers, getScoreDeltas } = await import("@/lib/trending");
 
+// Test numbers below are the sheet's own units (what the baseline stores);
+// prospects carry the displayed scale, so scale them on the way in.
 function prospect(overrides: Partial<Prospect> & { id: string }): Prospect {
   return {
     name: overrides.id,
     position: "WR",
     hasDraftData: false,
     ...overrides,
+    ...(overrides.preDraftScore !== undefined ? { preDraftScore: overrides.preDraftScore * SCORE_SCALE } : {}),
   } as Prospect;
 }
 
@@ -149,7 +154,7 @@ describe("getScoreDeltas", () => {
     );
     const deltas = await getScoreDeltas(prospects);
     expect(deltas.size).toBe(5);
-    expect(deltas.get("a")).toBe(5);
-    expect(deltas.get("d")).toBe(-5);
+    expect(deltas.get("a")).toBeCloseTo(5 * SCORE_SCALE, 8);
+    expect(deltas.get("d")).toBeCloseTo(-5 * SCORE_SCALE, 8);
   });
 });

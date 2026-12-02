@@ -1,6 +1,7 @@
 import type { Prospect } from "@/types/prospect";
 import { applyDDScores } from "@/lib/ddScore";
 import { getScoreForFormat } from "@/lib/mockDraft";
+import { fromDisplayScale, scaleProspectToSheet, toDisplayScale } from "@/lib/scoreScale";
 
 export type OpportunityScale = Record<string, Record<string, number>>;
 
@@ -84,11 +85,14 @@ export function scoreWithOpportunityOverride(
   // contribution carries over from the official score untouched.
   const oldContribution = weight * oldMultiplier;
   const newContribution = weight * newMultiplier;
-  const positionalScore = Math.max(0, Math.min(100, officialPositionalScore - oldContribution + newContribution));
+  // The model runs in the sheet's own units; stored scores are on the displayed
+  // scale, so convert in, do the swap, and convert the result back out.
+  const officialSheetScore = fromDisplayScale(officialPositionalScore);
+  const sheetPositionalScore = Math.max(0, Math.min(100, officialSheetScore - oldContribution + newContribution));
+  const positionalScore = toDisplayScale(sheetPositionalScore);
 
   const clone = prospects.map((p) => ({
-    ...p,
-    grade: p.grade ? { ...p.grade } : p.grade,
+    ...scaleProspectToSheet(p),
     subScores: p.subScores ? p.subScores.map((s) => ({ ...s })) : p.subScores,
   }));
   const adjusted = clone.find((p) => p.id === prospectId);
@@ -96,15 +100,15 @@ export function scoreWithOpportunityOverride(
 
   if (!adjusted.grade) {
     adjusted.grade = {
-      film: adjusted.rawScore ?? positionalScore,
-      production: adjusted.preDraftScore ?? positionalScore,
-      measurables: positionalScore,
-      overall: positionalScore,
+      film: adjusted.rawScore ?? sheetPositionalScore,
+      production: adjusted.preDraftScore ?? sheetPositionalScore,
+      measurables: sheetPositionalScore,
+      overall: sheetPositionalScore,
     };
   } else {
-    adjusted.grade.overall = positionalScore;
+    adjusted.grade.overall = sheetPositionalScore;
   }
-  adjusted.positionalScore = positionalScore;
+  adjusted.positionalScore = sheetPositionalScore;
   // Players the sheet capped at 100 carry their uncapped total; it moves by the same swing.
   if (adjusted.positionalScoreUncapped !== undefined) {
     adjusted.positionalScoreUncapped = Math.max(0, adjusted.positionalScoreUncapped - oldContribution + newContribution);

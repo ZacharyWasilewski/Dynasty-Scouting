@@ -1,4 +1,5 @@
 import type { Tier } from "@/types/prospect";
+import { SCORE_SCALE } from "@/lib/scoreScale";
 
 export interface TierDefinition {
   name: Tier;
@@ -11,8 +12,8 @@ export interface TierDefinition {
  * range is [min, next tier's min).
  */
 export const TIER_DEFINITIONS: TierDefinition[] = [
-  { name: "Elite", min: 95, color: "#7C3AED" }, // royal purple
-  { name: "Blue Chip", min: 84, color: "#2563EB" }, // royal blue
+  { name: "Elite", min: 90, color: "#7C3AED" }, // royal purple
+  { name: "Blue Chip", min: 80, color: "#2563EB" }, // royal blue
   // Starter and Roster Clogger below share their color with
   // --color-riser/--color-faller, which were separately found to fail
   // WCAG's 4.5:1 normal-text minimum against the light theme's
@@ -21,7 +22,7 @@ export const TIER_DEFINITIONS: TierDefinition[] = [
   // existing comment flagging them. Deepened to match the tokens'
   // corrected values (riser fix 4.68:1, faller fix 6.04:1) rather
   // than picking new one-off colors.
-  { name: "Starter", min: 74, color: "#15803D" }, // matches deepened riser
+  { name: "Starter", min: 70, color: "#15803D" }, // matches deepened riser
   // Flex and Upside Shot were adjusted from their original values —
   // #86EFAC (a pale mint green) and #EAB308 (a bright yellow) were
   // tuned to glow against near-black, but TierBadge uses this exact
@@ -36,8 +37,8 @@ export const TIER_DEFINITIONS: TierDefinition[] = [
   // 3.05:1 against the light background — clears WCAG's 3:1 large-text
   // floor but not the 4.5:1 this 11px badge text actually needs.
   // Recomputed and deepened further to #8A6608 (4.92:1).
-  { name: "Flex", min: 63, color: "#3F8F5F" }, // deepened green
-  { name: "Upside Shot", min: 53, color: "#C99700" }, // brighter gold/yellow
+  { name: "Flex", min: 60, color: "#3F8F5F" }, // deepened green
+  { name: "Upside Shot", min: 50, color: "#C99700" }, // brighter gold/yellow
   // Same problem as Flex/Upside Shot above, missed in that pass:
   // #FB923C computes to 2.11:1 against the light theme's background
   // (--color-void #F6F7F9), well under WCAG AA's 3:1 floor even for
@@ -47,27 +48,14 @@ export const TIER_DEFINITIONS: TierDefinition[] = [
   // visibly paler/less saturated than Taxi Squad's base orange below,
   // preserving the original "light orange" intent now that it's
   // actually legible.
-  { name: "Bench", min: 42, color: "#A85A0F" },
+  { name: "Bench", min: 40, color: "#A85A0F" },
   { name: "Taxi Squad", min: 30, color: "#EA580C" }, // base orange
   { name: "Roster Clogger", min: 0, color: "#B91C1C" }, // matches deepened faller
 ];
 
-/**
- * Tier lines for the DD Score (drafted players). DD Scores are reported on a
- * fixed scale (see DD_SCORE_CEILING in lib/ddScore.ts) with round-number tier
- * boundaries. Pre-Draft, Raw, percentile sub-scores and the other pre-draft
- * stages stay on TIER_DEFINITIONS above, so nothing outside the DD Score moves.
- */
-export const DD_TIER_DEFINITIONS: TierDefinition[] = [
-  { name: "Elite", min: 90, color: "#7C3AED" },
-  { name: "Blue Chip", min: 80, color: "#2563EB" },
-  { name: "Starter", min: 70, color: "#15803D" },
-  { name: "Flex", min: 60, color: "#3F8F5F" },
-  { name: "Upside Shot", min: 50, color: "#C99700" },
-  { name: "Bench", min: 40, color: "#A85A0F" },
-  { name: "Taxi Squad", min: 30, color: "#EA580C" },
-  { name: "Roster Clogger", min: 0, color: "#B91C1C" },
-];
+/** The DD Score tier lines. Every score on the site (DD, Pre-Draft, Raw, Positional,
+ *  O.I.S. and the percentile sub-scores) now uses this one scale. */
+export const DD_TIER_DEFINITIONS: TierDefinition[] = TIER_DEFINITIONS;
 
 export const ALL_TIERS: Tier[] = TIER_DEFINITIONS.map((t) => t.name);
 
@@ -91,19 +79,12 @@ export function getTierForScore(score: number | undefined): Tier | undefined {
 
 
 
-/** Tier for a DD Score. */
-export function getDDTierForScore(score: number | undefined): Tier | undefined {
-  if (score === undefined) return undefined;
-  for (const t of DD_TIER_DEFINITIONS) {
-    if (score >= t.min) return t.name;
-  }
-  return undefined;
-}
+/** Tier for a DD Score (same lines as every other score now). */
+export const getDDTierForScore = getTierForScore;
 
-/** Tier for a score taken at a given stage: DD scores use the DD tier lines,
- *  every other stage keeps the original lines. */
-export function getTierForStageScore(score: number | undefined, stage: string | undefined): Tier | undefined {
-  return stage === "dd" ? getDDTierForScore(score) : getTierForScore(score);
+/** Kept so call sites that pass a stage keep working; all stages share one scale. */
+export function getTierForStageScore(score: number | undefined, _stage?: string): Tier | undefined {
+  return getTierForScore(score);
 }
 
 /**
@@ -111,15 +92,16 @@ export function getTierForStageScore(score: number | undefined, stage: string | 
  * hit-rate analysis. These intentionally retain the original positional
  * calibration bands and are different from the newer DD Score tiers.
  */
+const scaleBand = (min: number): number => (min === 0 ? 0 : Math.round(min * SCORE_SCALE * 100) / 100);
 export const POSITIONAL_TIER_DEFINITIONS: TierDefinition[] = [
-  { name: "Elite", min: 95, color: "#7C3AED" },
-  { name: "Blue Chip", min: 90, color: "#2563EB" },
-  { name: "Starter", min: 85, color: "#15803D" }, // see TIER_DEFINITIONS above
-  { name: "Flex", min: 80, color: "#3F8F5F" },
-  { name: "Upside Shot", min: 75, color: "#C99700" }, // see TIER_DEFINITIONS above
-  { name: "Bench", min: 70, color: "#A85A0F" }, // see TIER_DEFINITIONS above for the contrast fix reasoning
-  { name: "Taxi Squad", min: 60, color: "#EA580C" },
-  { name: "Roster Clogger", min: 0, color: "#B91C1C" }, // see TIER_DEFINITIONS above
+  { name: "Elite", min: scaleBand(95), color: "#7C3AED" },
+  { name: "Blue Chip", min: scaleBand(90), color: "#2563EB" },
+  { name: "Starter", min: scaleBand(85), color: "#15803D" }, // see TIER_DEFINITIONS above
+  { name: "Flex", min: scaleBand(80), color: "#3F8F5F" },
+  { name: "Upside Shot", min: scaleBand(75), color: "#C99700" }, // see TIER_DEFINITIONS above
+  { name: "Bench", min: scaleBand(70), color: "#A85A0F" }, // see TIER_DEFINITIONS above for the contrast fix reasoning
+  { name: "Taxi Squad", min: scaleBand(60), color: "#EA580C" },
+  { name: "Roster Clogger", min: scaleBand(0), color: "#B91C1C" }, // see TIER_DEFINITIONS above
 ];
 
 export function getPositionalTierForScore(score: number | undefined): Tier | undefined {

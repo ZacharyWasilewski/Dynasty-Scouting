@@ -3,6 +3,7 @@ import { finishWeight } from "@/lib/analytics";
 import { formatAdjustment } from "@/lib/formatAdjustment";
 import { getDisplayedPreDraftScore } from "@/lib/prospects";
 import { DD_TIER_DEFINITIONS } from "@/lib/tiers";
+import { DD_SCORE_CEILING, SCORE_SCALE } from "@/lib/scoreScale";
 
 export type LeagueFormat = "1QB" | "1QB_TEP" | "SUPERFLEX" | "SUPERFLEX_TEP";
 
@@ -41,16 +42,8 @@ export const DD_TIER_MIN: Record<Exclude<Tier, "Elite">, number> = {
 };
 export const ELITE_MIN = ddMin("Elite");
 
-/**
- * The sheet caps Positional Score at 100, which ties the very best players.
- * DD Score is built from the uncapped total (Prospect.positionalScoreUncapped)
- * and reported on a fixed scale where this ceiling reads as 100. It is a
- * constant, not the live maximum, so a score only changes when this value or
- * the model changes. Set at the best uncapped player when the scale was
- * introduced; raise it if a future prospect exceeds it.
- */
-export const DD_SCORE_CEILING = 104.12;
-const DD_SCORE_SCALE = 100 / DD_SCORE_CEILING;
+export { DD_SCORE_CEILING };
+const DD_SCORE_SCALE = SCORE_SCALE;
 
 export interface DDScoreResult {
   ddScore: number;

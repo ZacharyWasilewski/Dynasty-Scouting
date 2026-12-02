@@ -1,3 +1,4 @@
+import { SCORE_SCALE } from "@/lib/scoreScale";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { scoreAtStage, sharedScoreStage } from "@/lib/scoreStage";
 import { computeCapitalVsModelHitRates } from "@/lib/analytics";
@@ -10,10 +11,11 @@ afterEach(() => vi.unstubAllGlobals());
 describe("sweep scoring and analytics regressions", () => {
  it("adjusts Raw, Pre-Draft and OIS consistently for a drafted TE", () => {
   const p = player("pitts", {hasDraftData:true,rawScore:98.3,preDraftScore:100,opportunityScore:100});
-  expect(scoreAtStage(p,"raw","SUPERFLEX")).toBe(94.3);
-  expect(scoreAtStage(p,"preDraft","SUPERFLEX")).toBe(96);
-  expect(scoreAtStage(p,"opportunity","SUPERFLEX")).toBe(96);
-  expect(scoreAtStage(p,"raw","SUPERFLEX_TEP")).toBe(97.3);
+  // Format adjustments are applied on the displayed score scale.
+  expect(scoreAtStage(p,"raw","SUPERFLEX")).toBeCloseTo(98.3 - 4 * SCORE_SCALE, 8);
+  expect(scoreAtStage(p,"preDraft","SUPERFLEX")).toBeCloseTo(100 - 4 * SCORE_SCALE, 8);
+  expect(scoreAtStage(p,"opportunity","SUPERFLEX")).toBeCloseTo(100 - 4 * SCORE_SCALE, 8);
+  expect(scoreAtStage(p,"raw","SUPERFLEX_TEP")).toBeCloseTo(98.3 - 1 * SCORE_SCALE, 8);
  });
  it("uses a symmetric common stage, including Raw-only prospects", () => {
   const a=player("a",{hasDraftData:true,preDraftScore:90,rawScore:80}); const b=player("b",{preDraftScore:70,rawScore:60});

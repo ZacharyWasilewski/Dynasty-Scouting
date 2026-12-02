@@ -37,3 +37,27 @@ describe("DD Score scale", () => {
     expect(a.tier1QB).toBe("Elite");
   });
 });
+
+import { applyScoreScale, scaleProspectToSheet, SCORE_SCALE } from "../scoreScale";
+import { displayFormatAdjustment, formatAdjustment } from "../formatAdjustment";
+
+describe("whole-site score scale", () => {
+  const p = {
+    id: "x", name: "X", position: "QB", rawScore: 90, preDraftScore: 80, positionalScore: 70, opportunityScore: 60,
+    grade: { film: 50, production: 60, measurables: 70, overall: 80 }, ddScore1QB: 55,
+  } as unknown as Prospect;
+  it("scales stage scores, leaves DD alone, and round-trips", () => {
+    const q = { ...p, grade: { ...p.grade! } } as Prospect;
+    applyScoreScale([q]);
+    expect(q.preDraftScore).toBeCloseTo(80 * SCORE_SCALE, 8);
+    expect(q.grade!.overall).toBeCloseTo(80 * SCORE_SCALE, 8);
+    expect(q.ddScore1QB).toBe(55);
+    const back = scaleProspectToSheet(q);
+    expect(back.preDraftScore).toBeCloseTo(80, 8);
+    expect(back.grade!.film).toBeCloseTo(50, 8);
+    expect(q.preDraftScore).toBeCloseTo(80 * SCORE_SCALE, 8); // original untouched
+  });
+  it("scales the QB/TE format adjustment too", () => {
+    expect(displayFormatAdjustment("QB", "SUPERFLEX")).toBeCloseTo(formatAdjustment("QB", "SUPERFLEX") * SCORE_SCALE, 8);
+  });
+});

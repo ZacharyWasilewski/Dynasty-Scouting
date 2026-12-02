@@ -29,10 +29,10 @@ describe("stage-specific historical tier cohorts", () => {
   });
   it.each(["raw", "preDraft"] as const)("applies QB and TE adjustments to historical %s scores in all four formats", stage => {
     const qb=[p("qb",{position:"QB",hitMiss:"HIT",rawScore:90,preDraftScore:90})];
-    const te=[p("te",{position:"TE",hitMiss:"MISS",rawScore:97,preDraftScore:97})];
+    const te=[p("te",{position:"TE",hitMiss:"MISS",rawScore:93,preDraftScore:93})];
     for (const qbFormat of ["1QB","SF"] as const) for (const tepFormat of ["STANDARD","TEP"] as const) {
       const sel={qbFormat,tepFormat};
-      const qbTier=qbFormat==="SF" ? "Elite":"Starter";
+      const qbTier=qbFormat==="SF" ? "Elite":"Blue Chip";
       const teTier=tepFormat==="TEP" ? "Elite":"Blue Chip";
       expect(computeHitRateByPositionAndTier(qb,"QB",sel,[qbTier],stage)[0]).toMatchObject({hitRate:100,count:1});
       expect(computeHitRateByPositionAndTier(te,"TE",sel,[teTier],stage)[0]).toMatchObject({hitRate:0,count:1});

@@ -15,6 +15,7 @@ import { applyDDScores } from "./ddScore";
 import { isInactiveSleeperPhoto, getPlayerPhotoIndexIfReady, lookupPlayerPhoto, getSleeperBioIndexIfReady, lookupPlayerBio, type PlayerBio } from "./playerPhotos";
 import { getEspnNflPhotosIfReady, getEspnNflBios } from "./espnNflPhotos";
 import { isMissStillInWindow } from "./outcomeWindow";
+import { applyScoreScale } from "./scoreScale";
 import { getNflverseBiosIfReady, lookupNflverseBio } from "./nflverseBios";
 import { getCollegePhotoIndexIfReady, lookupCollegePhoto, getSchoolLogoIndex, matchKey as matchKeyForLog, getCollegeBioIndexIfReady, lookupCollegeBio } from "./collegePhotos";
 import { reportStatus, reportHealthEvent } from "./systemStatus";
@@ -1639,6 +1640,8 @@ async function fetchLiveSheetData(): Promise<SheetData> {
   // intentionally retain an undefined/TBD DD Score; they are never given
   // a synthetic DD value from Pre-Draft Score.
   applyDDScores(prospects);
+  // DD Score is already on the displayed scale; move every other stage score onto it.
+  applyScoreScale(prospects);
   runDataHealthCheck(prospects);
   // Cheap in the overwhelmingly common case (one indexed SELECT,
   // no-op since the snapshot is usually still fresh) — awaited rather
