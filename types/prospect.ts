@@ -175,6 +175,10 @@ export interface Prospect {
   /** Positional Score before the sheet's MIN(…,100) cap. Only set for the few
    *  players the sheet capped; DD Score uses it so they do not tie at 100. */
   positionalScoreUncapped?: number;
+  /** Same idea for the other sheet scores (sheet units, before the display scale). */
+  rawScoreUncapped?: number;
+  preDraftScoreUncapped?: number;
+  opportunityScoreUncapped?: number;
   /** The sheet marks this player a miss but their 3-4 year window is still open,
    *  so the outcome is treated as unresolved (hitMiss is left unset). */
   outcomePending?: boolean;

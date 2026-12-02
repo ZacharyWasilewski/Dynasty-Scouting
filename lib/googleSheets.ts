@@ -16,6 +16,7 @@ import { isInactiveSleeperPhoto, getPlayerPhotoIndexIfReady, lookupPlayerPhoto, 
 import { getEspnNflPhotosIfReady, getEspnNflBios } from "./espnNflPhotos";
 import { isMissStillInWindow } from "./outcomeWindow";
 import { applyScoreScale } from "./scoreScale";
+import { computeUncappedScores, mockWeight, parseScaleTables, prodGradeWeight, type ScaleTables, type UncappedRowInput } from "./uncappedScores";
 import { getNflverseBiosIfReady, lookupNflverseBio } from "./nflverseBios";
 import { getCollegePhotoIndexIfReady, lookupCollegePhoto, getSchoolLogoIndex, matchKey as matchKeyForLog, getCollegeBioIndexIfReady, lookupCollegeBio } from "./collegePhotos";
 import { reportStatus, reportHealthEvent } from "./systemStatus";
@@ -344,7 +345,11 @@ interface RawTabData {
   adp?: number;
   opp?: string; // e.g. "QB1", "WR1" — a text draft-slot label, not a number
   mock?: number; // pre-draft mock-draft pick number, used for prospects without ADP yet
-  uncappedScore?: number; // sum of the tab's weight columns, only when the sheet capped Prospect Score at 100
+  /** True totals for the scores the sheet capped at 100 (see lib/uncappedScores.ts). */
+  uncappedScore?: number; // Prospect (Positional) Score
+  uncappedRaw?: number;
+  uncappedPreDraft?: number;
+  uncappedOis?: number;
 }
 
 const norm = (s: string | undefined) => (s ?? "").replace(/\s+/g, "").toLowerCase();
@@ -364,7 +369,7 @@ function resolveTabName(position: "QB" | "RB" | "WR" | "TE", draftClass: string)
  * data map for that one tab. Returns an empty map on any failure, so
  * a missing/renamed tab doesn't take down the rest of the site.
  */
-async function fetchPositionTab(position: "QB" | "RB" | "WR" | "TE", tabName: string): Promise<Map<string, RawTabData>> {
+async function fetchPositionTab(position: "QB" | "RB" | "WR" | "TE", tabName: string, scaleTables?: ScaleTables): Promise<Map<string, RawTabData>> {
   // Classes drafted two or more years ago rarely change, so those tabs are
   // re-fetched at most every 10 minutes; recent classes stay fully live.
   const tabYear = Number(`20${tabName.slice(-2)}`);
@@ -411,6 +416,10 @@ async function fetchPositionTab(position: "QB" | "RB" | "WR" | "TE", tabName: st
   // columns sit between the last raw input (OPP, or TS% on TE tabs) and Raw Score.
   const colRawScore = findCol("Raw Score");
   const colProspectScore = findCol("Prospect Score");
+  const colPreDraftScore = findCol("Pre-Draft Score");
+  const colOis = findCol("O.I.S");
+  const colProdGrade = position === "RB" ? findCol("PROD") : -1;
+  const uncappedInputs: { key: string; input: UncappedRowInput }[] = [];
   const weightStart = Math.max(colOpp, findCol("TS%")) + 1;
   // Confirming/ruling out a sheet-side column rename as the cause of
   // a reported "no drafted player has hasDraftData=true" regression
@@ -467,25 +476,45 @@ async function fetchPositionTab(position: "QB" | "RB" | "WR" | "TE", tabName: st
     // the worst possible mock slot, not a missing data point.
     const mock = colMock >= 0 ? toNumber(mockRaw) ?? UDFA_MOCK_SENTINEL : undefined;
 
-    let uncappedScore: number | undefined;
     if (colProspectScore >= 0 && colRawScore > weightStart && weightStart > nameCol + 1) {
-      const sheetScore = toNumber(r[colProspectScore]?.trim());
-      if (sheetScore !== undefined && sheetScore >= 99.99) {
-        let sum = 0;
-        for (let c = weightStart; c < colRawScore; c++) sum += toNumber(r[c]?.trim()) ?? 0;
-        // Sanity bounds: a capped row must sum to at least 100, and nowhere near double it.
-        if (sum > 100 && sum <= 130) uncappedScore = sum;
-      }
+      const weights: number[] = [];
+      for (let c = weightStart; c < colRawScore; c++) weights.push(toNumber(r[c]?.trim()) ?? 0);
+      const sheet = (col: number) => (col >= 0 ? toNumber(r[col]?.trim()) : undefined);
+      const mockPick = colMock >= 0 ? (toNumber(mockRaw) ?? "UDFA") : undefined;
+      uncappedInputs.push({
+        key: normalizeNameLoose(name),
+        input: {
+          weights,
+          mockWeight: mockPick === undefined ? undefined : mockWeight(scaleTables?.capital, mockPick),
+          prodWeight: colProdGrade >= 0 ? prodGradeWeight(scaleTables?.prodGrade, r[colProdGrade]) : undefined,
+          raw: sheet(colRawScore),
+          preDraft: sheet(colPreDraftScore),
+          ois: sheet(colOis),
+          prospect: sheet(colProspectScore),
+        },
+      });
     }
 
     map.set(normalizeNameLoose(name), {
       school: school || undefined,
       metrics,
       metricIsElite,
-      uncappedScore,
       adp: colAdp >= 0 ? toNumber(r[colAdp]) : undefined,
       opp: colOpp >= 0 ? (r[colOpp]?.trim() || undefined) : undefined,
       mock,
+    });
+  }
+
+  if (uncappedInputs.length > 0) {
+    const results = computeUncappedScores(position, uncappedInputs.map((u) => u.input));
+    uncappedInputs.forEach((u, idx) => {
+      const rec = map.get(u.key);
+      const res = results[idx];
+      if (!rec || !res) return;
+      if (res.prospect !== undefined) rec.uncappedScore = res.prospect;
+      if (res.raw !== undefined) rec.uncappedRaw = res.raw;
+      if (res.preDraft !== undefined) rec.uncappedPreDraft = res.preDraft;
+      if (res.ois !== undefined) rec.uncappedOis = res.ois;
     });
   }
 
@@ -501,7 +530,7 @@ async function fetchPositionTab(position: "QB" | "RB" | "WR" | "TE", tabName: st
  * tab) combination present in the current prospect list. Fetches
  * each tab in parallel, throttled.
  */
-async function fetchLivePositionData(prospects: Prospect[]): Promise<Map<string, RawTabData>> {
+async function fetchLivePositionData(prospects: Prospect[], scaleTables?: Record<"QB" | "RB" | "WR" | "TE", ScaleTables>): Promise<Map<string, RawTabData>> {
   const combos = new Set<string>();
   for (const p of prospects) {
     if (p.draftClass && VALID_POSITIONS.includes(p.position)) {
@@ -523,7 +552,7 @@ async function fetchLivePositionData(prospects: Prospect[]): Promise<Map<string,
     const maps = await Promise.all(
       batch.map((key) => {
         const [position, tabName] = key.split("|") as ["QB" | "RB" | "WR" | "TE", string];
-        return fetchPositionTab(position, tabName);
+        return fetchPositionTab(position, tabName, scaleTables?.[position]);
       })
     );
     for (const m of maps) {
@@ -735,6 +764,9 @@ function applySubScores(prospects: Prospect[], rawData: Map<string, RawTabData>)
     // only when the prospect is actually resolved, mirroring hasDraftData.
     if (p.hasDraftData) p.adp = raw.adp;
     if (raw.uncappedScore !== undefined) p.positionalScoreUncapped = raw.uncappedScore;
+    if (raw.uncappedRaw !== undefined) p.rawScoreUncapped = raw.uncappedRaw;
+    if (raw.uncappedPreDraft !== undefined) p.preDraftScoreUncapped = raw.uncappedPreDraft;
+    if (raw.uncappedOis !== undefined) p.opportunityScoreUncapped = raw.uncappedOis;
     perProspectRaw.set(p.id, raw);
     const bucket = byPosition[pos];
     for (const m of POSITION_METRICS[pos]) {
@@ -1501,8 +1533,9 @@ async function fetchLiveSheetData(): Promise<SheetData> {
   // one-time school snapshot — live wins whenever a tab has the
   // name, the snapshot just covers gaps (renamed tabs, very old
   // classes, etc.).
+  const scaleTables = parseScaleTables(await fetchNamedTabRows("Weight Scales"));
   const [livePositionData, subScoreWeights] = await Promise.all([
-    fetchLivePositionData(prospects),
+    fetchLivePositionData(prospects, scaleTables),
     fetchSubScoreWeights(),
   ]);
   for (const p of prospects) {

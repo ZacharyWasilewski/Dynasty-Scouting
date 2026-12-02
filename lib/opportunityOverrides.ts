@@ -88,8 +88,10 @@ export function scoreWithOpportunityOverride(
   // The model runs in the sheet's own units; stored scores are on the displayed
   // scale, so convert in, do the swap, and convert the result back out.
   const officialSheetScore = fromDisplayScale(officialPositionalScore);
-  const sheetPositionalScore = Math.max(0, Math.min(100, officialSheetScore - oldContribution + newContribution));
-  const positionalScore = toDisplayScale(sheetPositionalScore);
+  // The stored score may be an uncapped total, so the swap is not clamped at 100.
+  const sheetUncapped = Math.max(0, officialSheetScore - oldContribution + newContribution);
+  const sheetPositionalScore = Math.min(100, sheetUncapped);
+  const positionalScore = toDisplayScale(sheetUncapped);
 
   const clone = prospects.map((p) => ({
     ...scaleProspectToSheet(p),
@@ -109,10 +111,7 @@ export function scoreWithOpportunityOverride(
     adjusted.grade.overall = sheetPositionalScore;
   }
   adjusted.positionalScore = sheetPositionalScore;
-  // Players the sheet capped at 100 carry their uncapped total; it moves by the same swing.
-  if (adjusted.positionalScoreUncapped !== undefined) {
-    adjusted.positionalScoreUncapped = Math.max(0, adjusted.positionalScoreUncapped - oldContribution + newContribution);
-  }
+  adjusted.positionalScoreUncapped = sheetUncapped > 100 ? sheetUncapped : undefined;
 
   // DD calibration is always run after the new Positional Score is built.
   applyDDScores(clone);

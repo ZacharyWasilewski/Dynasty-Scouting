@@ -391,8 +391,9 @@ function assignRanks(prospects: Prospect[], format: LeagueFormat) {
   const undrafted = prospects
     .filter((p) => p.hasDraftData !== true)
     .sort((a, b) => {
-      const aScore = a.preDraftScore === undefined ? -Infinity : a.preDraftScore + formatAdjustment(a.position, format);
-      const bScore = b.preDraftScore === undefined ? -Infinity : b.preDraftScore + formatAdjustment(b.position, format);
+      const pre = (p: Prospect) => p.preDraftScoreUncapped !== undefined ? Math.max(p.preDraftScore ?? 0, p.preDraftScoreUncapped) : p.preDraftScore;
+      const aScore = pre(a) === undefined ? -Infinity : pre(a)! + formatAdjustment(a.position, format);
+      const bScore = pre(b) === undefined ? -Infinity : pre(b)! + formatAdjustment(b.position, format);
       return bScore - aScore;
     });
 
