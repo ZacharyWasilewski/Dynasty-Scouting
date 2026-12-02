@@ -114,7 +114,7 @@ export function ProfileHeader({
           .filter(Boolean)
           .join(" · ")
       : null;
-  const displayScore = ddScore ?? (!isDrafted ? applyFormatAdjustment(usesRawScore ? prospect.rawScore : prospect.preDraftScore, prospect.position, selectedFormat) : undefined);
+  const displayScore = ddScore ?? (!isDrafted ? applyFormatAdjustment(usesRawScore ? prospect.rawScore : prospect.preDraftScore, prospect.position, selectedFormat, usesRawScore ? "raw" : "preDraft") : undefined);
 
   // Keep the initial score static, but animate the number whenever the active
   // league format changes it. This makes a format switch feel intentional
@@ -220,11 +220,11 @@ export function ProfileHeader({
       ? "Raw Score"
       : "Pre-Draft Score";
 
-  const rawSummaryScore = applyFormatAdjustment(prospect.rawScore, prospect.position, selectedFormat);
+  const rawSummaryScore = applyFormatAdjustment(prospect.rawScore, prospect.position, selectedFormat, "raw");
   const summaryRows = [
     ["Raw Score", rawSummaryScore],
     ["Pre-Draft Score", !isDrafted && !usesRawScore ? displayScore : (isDrafted ? applyFormatAdjustment(prospect.preDraftScore, prospect.position, selectedFormat) : undefined)],
-    ["O.I.S. Score", isDrafted ? applyFormatAdjustment(prospect.opportunityScore, prospect.position, selectedFormat) : undefined],
+    ["O.I.S. Score", isDrafted ? applyFormatAdjustment(prospect.opportunityScore, prospect.position, selectedFormat, "opportunity") : undefined],
     ["Dynasty Database Score", isDrafted ? displayScore : undefined],
   ].map(([label, value]) => ({
     label: String(label),

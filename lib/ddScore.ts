@@ -3,7 +3,7 @@ import { finishWeight } from "@/lib/analytics";
 import { formatAdjustment } from "@/lib/formatAdjustment";
 import { getDisplayedPreDraftScore } from "@/lib/prospects";
 import { DD_TIER_DEFINITIONS } from "@/lib/tiers";
-import { DD_SCORE_CEILING, SCORE_SCALE } from "@/lib/scoreScale";
+import { DD_SCORE_CEILING, stageScale } from "@/lib/scoreScale";
 
 export type LeagueFormat = "1QB" | "1QB_TEP" | "SUPERFLEX" | "SUPERFLEX_TEP";
 
@@ -43,7 +43,7 @@ export const DD_TIER_MIN: Record<Exclude<Tier, "Elite">, number> = {
 export const ELITE_MIN = ddMin("Elite");
 
 export { DD_SCORE_CEILING };
-const DD_SCORE_SCALE = SCORE_SCALE;
+const DD_SCORE_SCALE = stageScale("dd");
 
 export interface DDScoreResult {
   ddScore: number;

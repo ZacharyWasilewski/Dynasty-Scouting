@@ -54,7 +54,7 @@ function scoreForFormat(prospect: Prospect, format: LeagueFormat): number {
   // profile intentionally uses Raw Score for those classes (currently 2028),
   // so class/position ranks must use that exact same format-adjusted score.
   const baseScore = prospect.draftClass === "2028" ? prospect.rawScore : prospect.preDraftScore;
-  return applyFormatAdjustment(baseScore, prospect.position, format) ?? -Infinity;
+  return applyFormatAdjustment(baseScore, prospect.position, format, prospect.draftClass === "2028" ? "raw" : "preDraft") ?? -Infinity;
 }
 
 function rankWithinPool(target: Prospect, pool: Prospect[], format: LeagueFormat): number | undefined {

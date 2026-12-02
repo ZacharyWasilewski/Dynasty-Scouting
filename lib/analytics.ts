@@ -232,7 +232,7 @@ export function computeHitRateByPositionAndTier(
       if (stage !== "dd" && !Number.isFinite(stage === "raw" ? p.rawScore : p.preDraftScore)) return false;
       const score = stage === "dd"
         ? (p.hasDraftData === true ? ddScoreForFormat(p, format) : undefined)
-        : applyFormatAdjustment(stage === "raw" ? p.rawScore : p.preDraftScore, p.position, leagueFormatFromSelection(format));
+        : applyFormatAdjustment(stage === "raw" ? p.rawScore : p.preDraftScore, p.position, leagueFormatFromSelection(format), stage === "raw" ? "raw" : "preDraft");
       if (!Number.isFinite(score)) return false;
       const stageTier = stage === "dd" ? tierForFormat(p, format) : getTierForScore(score as number);
       return stageTier === tier;

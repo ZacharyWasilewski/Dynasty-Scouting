@@ -175,9 +175,9 @@ export function MockDraftPlayerCard({
         // preserved here rather than dropped when this was unified
         // into one shared component.
         <div className="mt-4 grid grid-cols-2 gap-2">
-          <Stat label="Positional" value={applyFormatAdjustment(prospect.positionalScore, prospect.position, mockLeagueFormat(qbFormat, teFormat))?.toFixed(1) ?? "TBD"} />
+          <Stat label="Positional" value={applyFormatAdjustment(prospect.positionalScore, prospect.position, mockLeagueFormat(qbFormat, teFormat), "positional")?.toFixed(1) ?? "TBD"} />
           <Stat label="Pre-Draft" value={applyFormatAdjustment(prospect.preDraftScore, prospect.position, mockLeagueFormat(qbFormat, teFormat))?.toFixed(1) ?? "TBD"} />
-          <Stat label="Opportunity" value={applyFormatAdjustment(prospect.opportunityScore, prospect.position, mockLeagueFormat(qbFormat, teFormat))?.toFixed(1) ?? "TBD"} />
+          <Stat label="Opportunity" value={applyFormatAdjustment(prospect.opportunityScore, prospect.position, mockLeagueFormat(qbFormat, teFormat), "opportunity")?.toFixed(1) ?? "TBD"} />
           <Stat label="Draft Capital" value={prospect.draftProjection?.range ?? "—"} />
         </div>
       )}

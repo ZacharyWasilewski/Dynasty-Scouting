@@ -128,7 +128,7 @@ export function findSimilarProspects(
     return prospect.preDraftScore !== undefined ? p.preDraftScore !== undefined : p.rawScore !== undefined;
   });
 
-  const comparisonScore = (p: Prospect) => prospectResolved ? getDDScore(p, format) : applyFormatAdjustment(prospect.preDraftScore !== undefined ? p.preDraftScore : p.rawScore, p.position, format);
+  const comparisonScore = (p: Prospect) => prospectResolved ? getDDScore(p, format) : applyFormatAdjustment(prospect.preDraftScore !== undefined ? p.preDraftScore : p.rawScore, p.position, format, prospect.preDraftScore !== undefined ? "preDraft" : "raw");
   const prospectOverall = comparisonScore(prospect);
   // How many of this prospect's own metrics could ever be matched, so
   // the minimum-overlap rule adapts to a sparse profile instead of

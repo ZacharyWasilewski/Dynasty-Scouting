@@ -48,5 +48,5 @@ export function getDisplayedPreDraftScore(
   if (format === undefined) return positional;
   return positional === undefined
     ? undefined
-    : Math.max(0, Math.min(100, positional + displayFormatAdjustment(p.position, format)));
+    : Math.max(0, Math.min(100, positional + displayFormatAdjustment(p.position, format, "positional")));
 }

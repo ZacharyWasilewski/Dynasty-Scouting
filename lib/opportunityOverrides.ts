@@ -87,11 +87,11 @@ export function scoreWithOpportunityOverride(
   const newContribution = weight * newMultiplier;
   // The model runs in the sheet's own units; stored scores are on the displayed
   // scale, so convert in, do the swap, and convert the result back out.
-  const officialSheetScore = fromDisplayScale(officialPositionalScore);
+  const officialSheetScore = fromDisplayScale(officialPositionalScore, "positional");
   // The stored score may be an uncapped total, so the swap is not clamped at 100.
   const sheetUncapped = Math.max(0, officialSheetScore - oldContribution + newContribution);
   const sheetPositionalScore = Math.min(100, sheetUncapped);
-  const positionalScore = toDisplayScale(sheetUncapped);
+  const positionalScore = toDisplayScale(sheetUncapped, "positional");
 
   const clone = prospects.map((p) => ({
     ...scaleProspectToSheet(p),

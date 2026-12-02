@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { Prospect } from "@/types/prospect";
 
-import { SCORE_SCALE } from "@/lib/scoreScale";
+import { stageScale } from "@/lib/scoreScale";
+const SCORE_SCALE = stageScale("preDraft");
 
 const query = vi.fn();
 vi.mock("@/lib/db", () => ({

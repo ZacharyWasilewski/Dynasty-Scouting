@@ -1,5 +1,5 @@
 import type { LeagueFormat } from "@/lib/ddScore";
-import { SCORE_SCALE } from "@/lib/scoreScale";
+import { stageScale, type ScaleStage } from "@/lib/scoreScale";
 
 // Extracted from lib/ddScore.ts, verbatim — not a new or changed
 // calibration, just moved so it can be reused by lib/prospects.ts
@@ -49,15 +49,16 @@ export function formatAdjustment(position: string, format: LeagueFormat): number
  */
 /** The same QB/TE point adjustment, expressed on the displayed score scale.
  *  Use this (not formatAdjustment) for any score that is already displayed. */
-export function displayFormatAdjustment(position: string, format: LeagueFormat): number {
-  return formatAdjustment(position, format) * SCORE_SCALE;
+export function displayFormatAdjustment(position: string, format: LeagueFormat, stage: ScaleStage = "preDraft"): number {
+  return formatAdjustment(position, format) * stageScale(stage);
 }
 
 export function applyFormatAdjustment(
   rawScore: number | undefined,
   position: string,
-  format: LeagueFormat
+  format: LeagueFormat,
+  stage: ScaleStage = "preDraft"
 ): number | undefined {
   if (rawScore === undefined) return undefined;
-  return Math.max(0, Math.min(100, rawScore + displayFormatAdjustment(position, format)));
+  return Math.max(0, Math.min(100, rawScore + displayFormatAdjustment(position, format, stage)));
 }

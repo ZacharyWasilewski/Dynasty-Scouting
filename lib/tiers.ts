@@ -1,5 +1,5 @@
 import type { Tier } from "@/types/prospect";
-import { SCORE_SCALE } from "@/lib/scoreScale";
+import { stageScale } from "@/lib/scoreScale";
 
 export interface TierDefinition {
   name: Tier;
@@ -92,7 +92,7 @@ export function getTierForStageScore(score: number | undefined, _stage?: string)
  * hit-rate analysis. These intentionally retain the original positional
  * calibration bands and are different from the newer DD Score tiers.
  */
-const scaleBand = (min: number): number => (min === 0 ? 0 : Math.round(min * SCORE_SCALE * 100) / 100);
+const scaleBand = (min: number): number => (min === 0 ? 0 : Math.round(min * stageScale("positional") * 100) / 100);
 export const POSITIONAL_TIER_DEFINITIONS: TierDefinition[] = [
   { name: "Elite", min: scaleBand(95), color: "#7C3AED" },
   { name: "Blue Chip", min: scaleBand(90), color: "#2563EB" },

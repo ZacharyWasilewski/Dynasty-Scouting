@@ -5,7 +5,7 @@ export type ScoreStage = "raw" | "preDraft" | "positional" | "opportunity" | "dd
 export function scoreAtStage(p: Prospect, stage: ScoreStage, format: LeagueFormat): number | undefined {
   if (stage === "dd") return p.hasDraftData === true ? getDDScore(p, format) : undefined;
   const value = stage === "raw" ? p.rawScore : stage === "preDraft" ? p.preDraftScore : stage === "opportunity" ? p.opportunityScore : p.grade?.overall ?? p.positionalScore;
-  return applyFormatAdjustment(value, p.position, format);
+  return applyFormatAdjustment(value, p.position, format, stage);
 }
 export function sharedScoreStage(a: Prospect, b: Prospect): ScoreStage {
   if (a.hasDraftData === true && b.hasDraftData === true) return "dd";

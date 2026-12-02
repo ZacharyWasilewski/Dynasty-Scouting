@@ -55,7 +55,7 @@ export function ModelScoresSection({
   const rawScore = scoreAtStage(prospect, "raw", format);
   const preDraftScore = scoreAtStage(prospect, "preDraft", format);
   const positionalScore = scoreAtStage(prospect, "positional", format);
-  const opportunityScore = applyFormatAdjustment(prospect.opportunityScore, prospect.position, format);
+  const opportunityScore = applyFormatAdjustment(prospect.opportunityScore, prospect.position, format, "opportunity");
 
   const progression = useMemo<ProgressPoint[]>(() => {
     if (classPool.length < 2) return [];

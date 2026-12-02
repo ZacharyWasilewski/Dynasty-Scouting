@@ -85,7 +85,7 @@ export function ClassSummaryTable({
         // matching ProfileHeader's exact pattern, so a QB and a WR
         // within the same 2028 fallback group are still compared on
         // equal footing rather than one being adjusted and the other not.
-        return preDraft ?? applyFormatAdjustment(p.rawScore, p.position, leagueFormat);
+        return preDraft ?? applyFormatAdjustment(p.rawScore, p.position, leagueFormat, "raw");
       };
       const ranked = [...group].sort((a, b) => {
         const av = scoreFor(a);

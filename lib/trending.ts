@@ -1,4 +1,5 @@
 import { fromDisplayScale, toDisplayScale } from "@/lib/scoreScale";
+const PRE = "preDraft" as const;
 import { query } from "@/lib/db";
 import type { Prospect } from "@/types/prospect";
 
@@ -32,7 +33,7 @@ function currentScores(prospects: Prospect[]): ScoreMap {
   for (const p of prospects) {
     if (p.hasDraftData === true) continue;
     // Stored in the sheet's own units so the saved baseline is unaffected by the display scale.
-    if (p.preDraftScore !== undefined) scores[p.id] = Math.round(fromDisplayScale(p.preDraftScore) * 1e6) / 1e6; // rounded so the scale round-trip never reads as a change
+    if (p.preDraftScore !== undefined) scores[p.id] = Math.round(fromDisplayScale(p.preDraftScore, PRE) * 1e6) / 1e6; // rounded so the scale round-trip never reads as a change
   }
   return scores;
 }
@@ -161,7 +162,7 @@ export async function getScoreMovers(
     if (delta === 0) continue;
     const p = byId.get(id);
     if (!p) continue;
-    moves.push({ id, name: p.name, position: p.position, school: p.school, schoolLogoUrl: p.schoolLogoUrl, score: toDisplayScale(score), delta: toDisplayScale(delta) });
+    moves.push({ id, name: p.name, position: p.position, school: p.school, schoolLogoUrl: p.schoolLogoUrl, score: toDisplayScale(score, PRE), delta: toDisplayScale(delta, PRE) });
   }
 
   moves.sort((a, b) => b.delta - a.delta);
@@ -192,7 +193,7 @@ export async function getScoreDeltas(prospects: Prospect[]): Promise<Map<string,
     const prev = baseline[id];
     if (prev === undefined) continue;
     const delta = score - prev;
-    if (delta !== 0) deltas.set(id, toDisplayScale(delta));
+    if (delta !== 0) deltas.set(id, toDisplayScale(delta, PRE));
   }
   return deltas;
 }

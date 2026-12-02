@@ -78,7 +78,7 @@ function displayedScore(p: Prospect, format: LeagueFormat): number | undefined {
 }
 
 function displayedRawScore(p: Prospect, format: LeagueFormat): number | undefined {
-  return applyFormatAdjustment(p.rawScore, p.position, format);
+  return applyFormatAdjustment(p.rawScore, p.position, format, "raw");
 }
 
 function displayedTier(p: Prospect, format: LeagueFormat, earlyWatchMode = false, scoreType: ScoreType = "auto"): Tier | undefined {
