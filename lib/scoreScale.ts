@@ -1,4 +1,5 @@
 import type { Prospect } from "@/types/prospect";
+import { belowTierLineSafe } from "@/lib/scoreDisplay";
 
 /**
  * The sheet caps every score at 100, so the very best players tie there even
@@ -60,7 +61,7 @@ export function applyScoreScale(prospects: Prospect[]): void {
       const capped = p[field];
       const value = p[unc] !== undefined ? Math.max(capped ?? 0, p[unc]!) : capped;
       best[field] = value;
-      if (value !== undefined) p[field] = toDisplayScale(value, stage);
+      if (value !== undefined) p[field] = belowTierLineSafe(toDisplayScale(value, stage));
     }
     if (p.grade) {
       const g = p.grade as unknown as Record<string, number | undefined>;
@@ -68,7 +69,7 @@ export function applyScoreScale(prospects: Prospect[]): void {
         if (typeof g[key] !== "number") continue;
         // Follow the uncapped value only when the sheet capped this grade field too.
         const v = best[field] !== undefined && (g[key] as number) >= 99.995 ? best[field]! : (g[key] as number);
-        g[key] = toDisplayScale(v, stage);
+        g[key] = belowTierLineSafe(toDisplayScale(v, stage));
       }
     }
   }

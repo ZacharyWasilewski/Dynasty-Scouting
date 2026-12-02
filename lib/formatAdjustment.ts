@@ -1,5 +1,6 @@
 import type { LeagueFormat } from "@/lib/ddScore";
 import { stageScale, type ScaleStage } from "@/lib/scoreScale";
+import { belowTierLineSafe } from "@/lib/scoreDisplay";
 
 // Extracted from lib/ddScore.ts, verbatim — not a new or changed
 // calibration, just moved so it can be reused by lib/prospects.ts
@@ -60,5 +61,5 @@ export function applyFormatAdjustment(
   stage: ScaleStage = "preDraft"
 ): number | undefined {
   if (rawScore === undefined) return undefined;
-  return Math.max(0, Math.min(100, rawScore + displayFormatAdjustment(position, format, stage)));
+  return belowTierLineSafe(Math.max(0, Math.min(100, rawScore + displayFormatAdjustment(position, format, stage))));
 }

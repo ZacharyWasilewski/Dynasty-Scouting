@@ -3,6 +3,7 @@ import { finishWeight } from "@/lib/analytics";
 import { formatAdjustment } from "@/lib/formatAdjustment";
 import { getDisplayedPreDraftScore } from "@/lib/prospects";
 import { DD_TIER_DEFINITIONS } from "@/lib/tiers";
+import { belowTierLineSafe } from "@/lib/scoreDisplay";
 import { DD_SCORE_CEILING, stageScale } from "@/lib/scoreScale";
 
 export type LeagueFormat = "1QB" | "1QB_TEP" | "SUPERFLEX" | "SUPERFLEX_TEP";
@@ -305,7 +306,7 @@ function calculateFormatScores(
     // Calibration above uses the sheet's (capped) score; the reported total uses
     // the uncapped one so players the sheet capped at 100 still separate.
     const base = Math.max(score, p.positionalScoreUncapped ?? score);
-    const total = Math.max(0, base + adjustment + formatAdjustment(p.position, format)) * DD_SCORE_SCALE;
+    const total = belowTierLineSafe(Math.max(0, base + adjustment + formatAdjustment(p.position, format)) * DD_SCORE_SCALE);
     raw.set(p.id, total);
 
     // positionProbability doesn't actually vary by format (only the

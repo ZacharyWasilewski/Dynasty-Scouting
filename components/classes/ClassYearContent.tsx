@@ -10,6 +10,7 @@ import { RankingsTable } from "@/components/rankings/RankingsTable";
 import { getDDTier, type LeagueFormat } from "@/lib/ddScore";
 import { getDisplayedPreDraftScore } from "@/lib/prospects";
 import { displayFormatAdjustment } from "@/lib/formatAdjustment";
+import { belowTierLineSafe } from "@/lib/scoreDisplay";
 import { getTierColor, getTierForScore, TIER_DEFINITIONS } from "@/lib/tiers";
 import { MIN_TRACKED_CLASS_YEAR } from "@/lib/classCycle";
 
@@ -51,7 +52,7 @@ function eliteRate(prospects: Prospect[], format: LeagueFormat): number | undefi
 // format adjustment currently applied to a live devy board.
 function preDraftScoreForComparison(p: Prospect, format: LeagueFormat): number | undefined {
   if (p.preDraftScore === undefined) return undefined;
-  return Math.max(0, Math.min(100, p.preDraftScore + displayFormatAdjustment(p.position, format)));
+  return belowTierLineSafe(Math.max(0, Math.min(100, p.preDraftScore + displayFormatAdjustment(p.position, format))));
 }
 
 function preDraftTierForComparison(p: Prospect, format: LeagueFormat): Tier | undefined {

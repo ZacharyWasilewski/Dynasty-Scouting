@@ -1,5 +1,6 @@
 import type { Position } from "@/types/prospect";
 import { displayFormatAdjustment } from "@/lib/formatAdjustment";
+import { belowTierLineSafe } from "@/lib/scoreDisplay";
 import type { LeagueFormat } from "@/lib/ddScore";
 export { ALL_TIERS } from "@/lib/tiers";
 
@@ -42,11 +43,11 @@ export function getDisplayedPreDraftScore(
   if (p.hasDraftData !== true) {
     if (p.preDraftScore === undefined) return undefined;
     if (format === undefined) return p.preDraftScore;
-    return Math.max(0, Math.min(100, p.preDraftScore + displayFormatAdjustment(p.position, format)));
+    return belowTierLineSafe(Math.max(0, Math.min(100, p.preDraftScore + displayFormatAdjustment(p.position, format))));
   }
   const positional = p.positionalScore ?? p.grade?.overall;
   if (format === undefined) return positional;
   return positional === undefined
     ? undefined
-    : Math.max(0, Math.min(100, positional + displayFormatAdjustment(p.position, format, "positional")));
+    : belowTierLineSafe(Math.max(0, Math.min(100, positional + displayFormatAdjustment(p.position, format, "positional"))));
 }
