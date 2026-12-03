@@ -37,7 +37,7 @@ export const TIER_DEFINITIONS: TierDefinition[] = [
   // 3.05:1 against the light background — clears WCAG's 3:1 large-text
   // floor but not the 4.5:1 this 11px badge text actually needs.
   // Recomputed and deepened further to #8A6608 (4.92:1).
-  { name: "Flex", min: 60, color: "#3F8F5F" }, // deepened green
+  { name: "Flex", min: 60, color: "#4D7C0F" }, // lime (4.66:1 on the light background); hue-separated from Starter green
   { name: "Upside Shot", min: 50, color: "#C99700" }, // brighter gold/yellow
   // Same problem as Flex/Upside Shot above, missed in that pass:
   // #FB923C computes to 2.11:1 against the light theme's background
@@ -97,7 +97,7 @@ export const POSITIONAL_TIER_DEFINITIONS: TierDefinition[] = [
   { name: "Elite", min: scaleBand(95), color: "#7C3AED" },
   { name: "Blue Chip", min: scaleBand(90), color: "#2563EB" },
   { name: "Starter", min: scaleBand(85), color: "#15803D" }, // see TIER_DEFINITIONS above
-  { name: "Flex", min: scaleBand(80), color: "#3F8F5F" },
+  { name: "Flex", min: scaleBand(80), color: "#4D7C0F" },
   { name: "Upside Shot", min: scaleBand(75), color: "#C99700" }, // see TIER_DEFINITIONS above
   { name: "Bench", min: scaleBand(70), color: "#A85A0F" }, // see TIER_DEFINITIONS above for the contrast fix reasoning
   { name: "Taxi Squad", min: scaleBand(60), color: "#EA580C" },
