@@ -304,19 +304,19 @@ export function Navbar({ featuredClassYear }: { featuredClassYear?: string }) {
                 href={featuredHref}
                 aria-label={`Open ${featuredClassYear} class`}
                 className={cn(
-                  "group/featured hidden h-11 items-center gap-3 border-l border-accent/30 pl-3 pr-2 transition-colors duration-200 lg:flex",
-                  featuredActive ? "text-accent" : "text-accent/90 hover:text-accent"
+                  "group/featured hidden items-center gap-2.5 rounded-lg border py-1 pl-1 pr-3 transition-colors duration-200 lg:flex",
+                  featuredActive
+                    ? "border-accent/50 bg-accent/10 text-accent"
+                    : "border-border bg-surface/60 text-ink-secondary hover:border-accent/40 hover:bg-accent/5"
                 )}
               >
-                <span className="relative flex h-8 w-8 items-center justify-center border border-accent/30 bg-accent/[0.03] transition-colors duration-200 group-hover/featured:border-accent/60 group-hover/featured:bg-accent/10">
-                  <ClassMark className="h-4 w-4" strokeWidth={1.6} />
-                  <span className="absolute -right-px -top-px h-1.5 w-1.5 border-l border-b border-accent/60" aria-hidden="true" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-md border border-accent/30 bg-accent/10 text-accent transition-colors duration-200 group-hover/featured:border-accent/60">
+                  <ClassMark className="h-4 w-4" strokeWidth={1.75} />
                 </span>
-                <span className="flex flex-col leading-none">
-                  <span className="font-mono text-[8px] uppercase tracking-[0.28em] text-ink-tertiary">Current class</span>
-                  <span className="mt-1 font-mono tabular-nums text-[11px] font-semibold uppercase tracking-[0.28em]">{featuredClassYear} class</span>
+                <span className="flex flex-col leading-tight">
+                  <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-ink-tertiary">Current class</span>
+                  <span className="font-mono text-[13px] font-semibold tabular-nums text-accent">{featuredClassYear}</span>
                 </span>
-                <span className="h-px w-4 bg-accent/50 transition-all duration-200 group-hover/featured:w-6" aria-hidden="true" />
               </Link>
             )}
 
