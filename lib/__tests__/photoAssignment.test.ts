@@ -169,3 +169,23 @@ describe("nflverse bio fallback", () => {
     expect(lookupNflverseBio(idx, "Mike Williams", "WR", 2017)?.heightIn).toBe(74);
   });
 });
+
+describe("ESPN search fallback for current college prospects", () => {
+  it("fills a photo and measurements the roster index missed, without overriding the roster photo", () => {
+    const rosterHit = prospect({ id: "a", name: "Roster Guy", hasDraftData: false, school: "OSU" });
+    const searchHit = prospect({ id: "b", name: "Search Guy", hasDraftData: false, school: "OSU" });
+    const collegePhotoIndex = new Map([["roster guy|OSU", "roster-url"]]);
+    const espnCollege = new Map([["roster guy", "search-url-1"], ["search guy", "search-url-2"]]);
+    const espnCollegeBio = new Map([["search guy", { heightIn: 74, weightLbs: 200 }]]);
+    assignProspectPhotos([rosterHit, searchHit], new Map(), collegePhotoIndex, new Map(), new Map(), new Map(), new Map(), new Map(), espnCollege, espnCollegeBio);
+    expect(rosterHit.photoUrl).toBe("roster-url");
+    expect(searchHit.photoUrl).toBe("search-url-2");
+    expect(searchHit.heightIn).toBe(74);
+  });
+
+  it("never gives a drafted player the college search photo", () => {
+    const p = prospect({ id: "c", name: "Search Guy", hasDraftData: true });
+    assignProspectPhotos([p], new Map(), new Map(), new Map(), new Map(), new Map(), new Map(), new Map(), new Map([["search guy", "college-url"]]));
+    expect(p.photoUrl).toBeUndefined();
+  });
+});

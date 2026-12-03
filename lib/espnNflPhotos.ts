@@ -35,6 +35,8 @@ const TIMEOUT_MS = 6000;
 
 type CacheEntry = { url: string | null; heightIn?: number; weightLbs?: number; expires: number };
 const cache = new Map<string, CacheEntry>();
+/** College prospects are cached apart from drafted players so a same-named pair can't share an entry. */
+const cacheKey = (name: string, college = false): string => (college ? "college:" : "") + matchKey(name);
 let inFlight: Promise<void> | null = null;
 let missLogged = 0;
 
@@ -165,7 +167,7 @@ async function fetchBio(id: string, leagueId: string): Promise<{ heightIn?: numb
   return out;
 }
 
-async function resolveOne(name: string, position: string): Promise<Resolved> {
+async function resolveOne(name: string, position: string, college = false): Promise<Resolved> {
   const key = matchKey(name);
   let anySearchOk = false;
   let candidates: Candidate[] = [];
@@ -191,9 +193,12 @@ async function resolveOne(name: string, position: string): Promise<Resolved> {
   if (!anySearchOk) return { url: null, outcome: "search-failed" };
   if (candidates.length === 0) return { url: null, outcome: "no-match" };
 
-  // Prefer NFL entries; fall back to college-football ones.
+  // Prefer NFL entries; fall back to college-football ones. Current college
+  // prospects only ever use college entries, so a same-named NFL player can
+  // never lend them his face.
   const nfl = candidates.filter((c) => c.leagueId === "28");
-  const pool = nfl.length > 0 ? nfl : candidates;
+  const pool = college ? candidates.filter((c) => c.leagueId === "23") : nfl.length > 0 ? nfl : candidates;
+  if (pool.length === 0) return { url: null, outcome: "no-match" };
   let ids = [...new Set(pool.map((c) => c.id))];
   if (ids.length > 1) {
     const byPos = pool.filter((c) => c.text.includes(position.toUpperCase()));
@@ -216,26 +221,26 @@ async function resolveOne(name: string, position: string): Promise<Resolved> {
   return img2 && img2.ok ? { url: combiner, outcome: "hit", ...bio } : { url: null, outcome: "image-missing", ...bio };
 }
 
-async function fillCache(targets: { name: string; position: string }[]): Promise<void> {
+async function fillCache(targets: { name: string; position: string; college?: boolean }[]): Promise<void> {
   for (let i = 0; i < targets.length; i += CONCURRENCY) {
     const batch = targets.slice(i, i + CONCURRENCY);
     await Promise.all(
-      batch.map(async ({ name, position }) => {
+      batch.map(async ({ name, position, college }) => {
         let url: string | null = null;
         let bio: { heightIn?: number; weightLbs?: number } = {};
         try {
-          const result = await resolveOne(name, position);
+          const result = await resolveOne(name, position, college);
           url = result.url;
           bio = { heightIn: result.heightIn, weightLbs: result.weightLbs };
           if (result.outcome !== "hit" && missLogged < 40) {
             missLogged++;
-            console.error(`[espn-nfl-photos] ${result.outcome}: ${name} (${position})`);
+            console.error(`[espn-nfl-photos] ${college ? "college " : ""}${result.outcome}: ${name} (${position})`);
           }
           outcomeCounts[result.outcome]++;
         } catch {
           outcomeCounts["search-failed"]++;
         }
-        cache.set(matchKey(name), { url, ...bio, expires: Date.now() + (url && bio.heightIn !== undefined && bio.weightLbs !== undefined ? HIT_TTL_MS : MISS_TTL_MS) });
+        cache.set(cacheKey(name, college), { url, ...bio, expires: Date.now() + (url && bio.heightIn !== undefined && bio.weightLbs !== undefined ? HIT_TTL_MS : MISS_TTL_MS) });
       })
     );
   }
@@ -275,7 +280,49 @@ export function getEspnNflPhotosIfReady(players: { name: string; position: strin
 export function getEspnNflBios(): Map<string, { heightIn?: number; weightLbs?: number }> {
   const out = new Map<string, { heightIn?: number; weightLbs?: number }>();
   for (const [key, e] of cache) {
+    if (key.startsWith("college:")) continue;
     if (e.heightIn !== undefined || e.weightLbs !== undefined) out.set(key, { heightIn: e.heightIn, weightLbs: e.weightLbs });
+  }
+  return out;
+}
+
+/**
+ * Same lookup for current college prospects. ESPN's roster endpoint (used by
+ * lib/collegePhotos.ts) rejects server requests with a 403, so this goes
+ * through ESPN's player search instead, restricted to college-football
+ * entries. Returns normalized name -> headshot URL for what is cached so far
+ * and starts a background lookup for the rest. Never waits on ESPN.
+ */
+export function getEspnCollegePhotosIfReady(players: { name: string; position: string }[]): Map<string, string> {
+  const now = Date.now();
+  const result = new Map<string, string>();
+  const todo: { name: string; position: string; college: boolean }[] = [];
+  const seen = new Set<string>();
+  for (const p of players) {
+    const key = matchKey(p.name);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const entry = cache.get(cacheKey(p.name, true));
+    if (entry && entry.expires > now) {
+      if (entry.url) result.set(key, entry.url);
+    } else {
+      todo.push({ ...p, college: true });
+    }
+  }
+  if (todo.length > 0 && !inFlight) {
+    inFlight = fillCache(todo).finally(() => {
+      inFlight = null;
+    });
+  }
+  return result;
+}
+
+/** Height/weight ESPN reported for college prospects already resolved. */
+export function getEspnCollegeBios(): Map<string, { heightIn?: number; weightLbs?: number }> {
+  const out = new Map<string, { heightIn?: number; weightLbs?: number }>();
+  for (const [key, e] of cache) {
+    if (!key.startsWith("college:")) continue;
+    if (e.heightIn !== undefined || e.weightLbs !== undefined) out.set(key.slice("college:".length), { heightIn: e.heightIn, weightLbs: e.weightLbs });
   }
   return out;
 }

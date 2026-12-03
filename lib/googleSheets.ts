@@ -13,7 +13,7 @@ import {
 } from "./opportunityScales";
 import { applyDDScores } from "./ddScore";
 import { isInactiveSleeperPhoto, getPlayerPhotoIndexIfReady, lookupPlayerPhoto, getSleeperBioIndexIfReady, lookupPlayerBio, type PlayerBio } from "./playerPhotos";
-import { getEspnNflPhotosIfReady, getEspnNflBios } from "./espnNflPhotos";
+import { getEspnNflPhotosIfReady, getEspnNflBios, getEspnCollegePhotosIfReady, getEspnCollegeBios } from "./espnNflPhotos";
 import { isMissStillInWindow } from "./outcomeWindow";
 import { applyScoreScale } from "./scoreScale";
 import { computeUncappedScores, mockWeight, parseScaleTables, prodGradeWeight, type ScaleTables, type UncappedRowInput } from "./uncappedScores";
@@ -665,7 +665,11 @@ export function assignProspectPhotos(
   /** ESPN height/weight (normalized name -> bio), used only to fill gaps. */
   espnBioIndex: Map<string, PlayerBio> = new Map(),
   /** nflverse combine measurements, the last resort for retired players. */
-  nflverseIndex: ReturnType<typeof getNflverseBiosIfReady> = new Map()
+  nflverseIndex: ReturnType<typeof getNflverseBiosIfReady> = new Map(),
+  /** ESPN search headshots for current college prospects the roster index missed. */
+  espnCollegeIndex: Map<string, string> = new Map(),
+  /** ESPN search height/weight for current college prospects, used only to fill gaps. */
+  espnCollegeBioIndex: Map<string, PlayerBio> = new Map()
 ): void {
   if (prospects.length > 50 && !prospects.some((p) => p.hasDraftData === true)) {
     console.error(
@@ -676,11 +680,17 @@ export function assignProspectPhotos(
   for (const p of prospects) {
     if (p.hasDraftData !== true) {
       const collegePhoto = lookupCollegePhoto(collegePhotoIndex, p.name, p.school);
-      if (collegePhoto) p.photoUrl = collegePhoto;
+      const photo = collegePhoto ?? espnCollegeIndex.get(matchKeyForLog(p.name));
+      if (photo) p.photoUrl = photo;
       const bio = lookupCollegeBio(collegeBioIndex, p.name, p.school);
       if (bio) {
         if (bio.heightIn !== undefined) p.heightIn = bio.heightIn;
         if (bio.weightLbs !== undefined) p.weightLbs = bio.weightLbs;
+      }
+      const espnBio = espnCollegeBioIndex.get(matchKeyForLog(p.name));
+      if (espnBio) {
+        if (p.heightIn === undefined && espnBio.heightIn !== undefined) p.heightIn = espnBio.heightIn;
+        if (p.weightLbs === undefined && espnBio.weightLbs !== undefined) p.weightLbs = espnBio.weightLbs;
       }
       continue;
     }
@@ -1592,7 +1602,18 @@ async function fetchLiveSheetData(): Promise<SheetData> {
       })
       .map((p) => ({ name: p.name, position: p.position }))
   );
-  assignProspectPhotos(prospects, photoIndex, collegePhotoIndex, bioIndex, collegeBioIndex, espnFallbackIndex, getEspnNflBios(), getNflverseBiosIfReady());
+  // Current college prospects the roster index couldn't match (ESPN's roster
+  // endpoint returns 403 to server requests) are looked up by name instead.
+  const espnCollegeIndex = getEspnCollegePhotosIfReady(
+    prospects
+      .filter((p) => {
+        if (p.hasDraftData === true) return false;
+        const cb = lookupCollegeBio(collegeBioIndex, p.name, p.school);
+        return !lookupCollegePhoto(collegePhotoIndex, p.name, p.school) || cb?.heightIn === undefined || cb?.weightLbs === undefined;
+      })
+      .map((p) => ({ name: p.name, position: p.position }))
+  );
+  assignProspectPhotos(prospects, photoIndex, collegePhotoIndex, bioIndex, collegeBioIndex, espnFallbackIndex, getEspnNflBios(), getNflverseBiosIfReady(), espnCollegeIndex, getEspnCollegeBios());
   assignSchoolLogos(prospects, logoIndex);
   // Targeted diagnostic for specific players confirmed to be matched
   // (present with a real photoUrl here) but still reported as showing
