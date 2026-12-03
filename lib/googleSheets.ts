@@ -13,6 +13,7 @@ import {
 } from "./opportunityScales";
 import { applyDDScores } from "./ddScore";
 import { isInactiveSleeperPhoto, getPlayerPhotoIndexIfReady, lookupPlayerPhoto, getSleeperBioIndexIfReady, lookupPlayerBio, type PlayerBio } from "./playerPhotos";
+import { getEspnSchoolLogosIfReady } from "./espnSchoolLogos";
 import { getEspnNflPhotosIfReady, getEspnNflBios, getEspnCollegePhotosIfReady, getEspnCollegeBios } from "./espnNflPhotos";
 import { isMissStillInWindow } from "./outcomeWindow";
 import { applyScoreScale } from "./scoreScale";
@@ -1614,6 +1615,9 @@ async function fetchLiveSheetData(): Promise<SheetData> {
       .map((p) => ({ name: p.name, position: p.position, school: p.school }))
   );
   assignProspectPhotos(prospects, photoIndex, collegePhotoIndex, bioIndex, collegeBioIndex, espnFallbackIndex, getEspnNflBios(), getNflverseBiosIfReady(), espnCollegeIndex, getEspnCollegeBios());
+  // Schools the team index couldn't resolve (its endpoint 403s from the server) get a name-search logo.
+  const missingLogoSchools = [...new Set(allSchools)].filter((sch) => !logoIndex.has(sch.toUpperCase()));
+  for (const [abbr, url] of getEspnSchoolLogosIfReady(missingLogoSchools)) logoIndex.set(abbr, url);
   assignSchoolLogos(prospects, logoIndex);
   // Targeted diagnostic for specific players confirmed to be matched
   // (present with a real photoUrl here) but still reported as showing
