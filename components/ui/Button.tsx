@@ -34,7 +34,7 @@ const variantStyles: Record<ButtonVariant, string> = {
 };
 
 const baseStyles =
-  "relative inline-flex items-center justify-center gap-2 rounded-sm px-5 py-3 text-sm font-semibold tracking-wide transition-all duration-200 ease-out focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-40 disabled:pointer-events-none active:scale-[0.97]";
+  "relative inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold tracking-wide transition-all duration-200 ease-out focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-40 disabled:pointer-events-none active:scale-[0.97]";
 
 export function Button(props: ButtonProps) {
   const { variant = "primary", children, className, loading, disabled } = props;

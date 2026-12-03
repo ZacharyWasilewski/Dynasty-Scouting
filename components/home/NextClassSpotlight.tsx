@@ -1,5 +1,6 @@
 "use client";
 
+import { Monogram } from "@/components/ui/Monogram";
 import { playerHref } from "@/lib/playerLinks";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -124,9 +125,7 @@ export function NextClassSpotlight({ prospects, classYear }: { prospects: Prospe
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center bg-surface">
-                  <User className="h-12 w-12 text-ink-tertiary" strokeWidth={1} />
-                </div>
+                <Monogram name={featured.prospect.name} className="text-4xl" />
               )}
             </div>
             {/* min-w-0 so this column can actually shrink within the
@@ -179,9 +178,7 @@ export function NextClassSpotlight({ prospects, classYear }: { prospects: Prospe
                     {p.photoUrl ? (
                       <Image src={p.photoUrl} alt="" width={56} height={56} unoptimized className="h-full w-full object-cover" />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-surface">
-                        <User className="h-6 w-6 text-ink-tertiary" strokeWidth={1} />
-                      </div>
+                      <Monogram name={p.name} className="text-lg" />
                     )}
                   </div>
                   <div className="min-w-0 flex-1">

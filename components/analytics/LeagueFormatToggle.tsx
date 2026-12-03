@@ -16,7 +16,7 @@ function SegButton({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`px-3 py-1.5 font-mono text-xs uppercase tracking-wide transition-colors duration-150 ${
+      className={`rounded-md px-3 py-1.5 font-mono text-xs uppercase tracking-wide transition-colors duration-150 ${
         active ? "bg-accent text-void" : "text-ink-tertiary hover:text-ink-secondary"
       }`}
     >
@@ -30,7 +30,7 @@ export function LeagueFormatToggle() {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="inline-flex border border-border bg-surface p-1">
+      <div className="inline-flex rounded-lg border border-border bg-surface p-1">
         <SegButton active={qbFormat === "1QB"} onClick={() => setQbFormat("1QB")}>
           1QB
         </SegButton>
@@ -38,7 +38,7 @@ export function LeagueFormatToggle() {
           SF
         </SegButton>
       </div>
-      <div className="inline-flex border border-border bg-surface p-1">
+      <div className="inline-flex rounded-lg border border-border bg-surface p-1">
         <SegButton active={tepFormat === "STANDARD"} onClick={() => setTepFormat("STANDARD")}>
           Standard
         </SegButton>

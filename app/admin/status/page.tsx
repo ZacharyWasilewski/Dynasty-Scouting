@@ -167,7 +167,7 @@ export default async function AdminStatusPage() {
                   <p className="text-sm font-medium text-ink">{SOURCE_LABEL[source] ?? source}</p>
                   <p className="mt-0.5 truncate text-xs text-ink-tertiary">{report?.message ?? "No report yet this process."}</p>
                   {report?.lastSuccessAt && (
-                    <p className="mt-0.5 font-mono text-[9px] text-ink-tertiary">
+                    <p className="mt-0.5 font-mono text-[10px] text-ink-tertiary">
                       Last success: {new Date(report.lastSuccessAt).toLocaleString("en-US", { timeZone: "America/Detroit", timeZoneName: "short" })}
                     </p>
                   )}
@@ -191,7 +191,7 @@ export default async function AdminStatusPage() {
           ) : (
             events.map((e, i) => (
               <div key={i} className="border-b border-border px-4 py-3 text-sm text-ink-secondary last:border-0">
-                <p className="font-data text-[9px] text-ink-tertiary">{new Date(e.at).toLocaleString("en-US", { timeZone: "America/Detroit", timeZoneName: "short" })}</p>
+                <p className="font-data text-[10px] text-ink-tertiary">{new Date(e.at).toLocaleString("en-US", { timeZone: "America/Detroit", timeZoneName: "short" })}</p>
                 <p className="mt-0.5">{e.message}</p>
               </div>
             ))

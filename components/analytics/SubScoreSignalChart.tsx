@@ -102,7 +102,7 @@ export function SubScoreSignalChart({ signals }: { signals: PositionSubScoreSign
                     >
                       {s.lift! >= 0 ? "+" : ""}{s.lift!.toFixed(0)} pts
                     </span>
-                    <span className="whitespace-nowrap text-center font-tech text-[9px] uppercase tracking-wide text-ink-tertiary">
+                    <span className="whitespace-nowrap text-center font-tech text-[10px] uppercase tracking-wide text-ink-tertiary">
                       {s.label}
                     </span>
                   </div>

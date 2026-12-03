@@ -68,7 +68,7 @@ export function AvailablePlayerRow({
             </span>
           </span>
           {isSuggested && (
-            <span className="mt-1 inline-flex rounded-full bg-accent/15 px-1.5 py-0.5 font-mono text-[8px] font-semibold uppercase tracking-widest2 text-accent">
+            <span className="mt-1 inline-flex rounded-full bg-accent/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest2 text-accent">
               Need
             </span>
           )}

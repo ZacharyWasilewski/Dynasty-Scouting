@@ -1133,7 +1133,7 @@ export function MockDraftExperience({
 
   if (step === "setup") {
     return (
-      <section className="mock-draft-setup mx-auto max-w-6xl px-0 pb-10 lg:pb-10">
+      <section className="mock-draft-setup mx-auto w-full max-w-[1600px] px-0 pb-10 pt-6 sm:px-6 lg:px-8 lg:pb-10 lg:pt-10">
         {/* Mobile clearance is supplied by the section itself; the outer page
             wrapper's generic tab-bar padding is removed for this setup page
             so the document ends a controlled distance below the CTA instead
@@ -1227,7 +1227,7 @@ export function MockDraftExperience({
         )}
 
         <div className="grid gap-5 lg:gap-6 lg:grid-cols-[1.05fr_.95fr]">
-          <div className="border border-border bg-surface p-5 sm:p-6">
+          <div className="rounded-lg border border-border bg-surface p-5 sm:p-6">
             <div className="flex items-center gap-2 text-[10px] font-semibold text-ink-tertiary">
               <span className="h-5 w-5 border border-border-strong bg-surface-raised text-center leading-5 text-accent">1</span>
               League settings
@@ -1278,7 +1278,7 @@ export function MockDraftExperience({
               ) : (
                 <div>
                   <label className="mb-2 block text-[10px] font-semibold text-ink-tertiary">Your draft slot</label>
-                  <select value={slot} onChange={(e) => setSlot(Number(e.target.value))} className="w-full border border-border-strong bg-surface-raised px-3 py-3 text-sm text-ink outline-none focus:border-accent">
+                  <select value={slot} onChange={(e) => setSlot(Number(e.target.value))} className="h-11 w-full rounded-lg border border-border-strong bg-surface-raised px-3 text-base font-medium text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/10 md:text-sm">
                     {Array.from({ length: teams }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n < 10 ? `1.0${n}` : `1.${n}`}</option>)}
                   </select>
                 </div>
@@ -1288,7 +1288,7 @@ export function MockDraftExperience({
                 <select
                   value={String(pickTimer)}
                   onChange={(e) => setPickTimer(parsePickTimer(e.target.value))}
-                  className="w-full border border-border-strong bg-surface-raised px-3 py-3 text-sm text-ink outline-none focus:border-accent"
+                  className="h-11 w-full rounded-lg border border-border-strong bg-surface-raised px-3 text-base font-medium text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/10 md:text-sm"
                 >
                   <option value="UNTIMED">Untimed</option>
                   <option value="15">15 seconds</option>
@@ -1302,27 +1302,27 @@ export function MockDraftExperience({
             </div>
           </div>
 
-          <div className="border border-border bg-surface p-5 sm:p-6">
+          <div className="rounded-lg border border-border bg-surface p-5 sm:p-6">
             <div className="flex items-center gap-2 text-[10px] font-semibold text-ink-tertiary">
               <span className="h-5 w-5 border border-border-strong bg-surface-raised text-center leading-5 text-accent">2</span>
               Draft engine
             </div>
             <div className="mt-4 grid gap-2.5 sm:mt-5 sm:gap-3">
               <EngineCard active={engine === "DD"} onClick={() => setEngine("DD")} title="Dynasty Database" short="DD" description={isPreDraftClass ? "Our live rankings, scores, tiers, and draft engine. This class uses Pre-Draft Score until real draft data is available." : "Our live rankings, scores, tiers, and draft engine."} />
-              <div className={cn("relative", isPreDraftClass && "opacity-50")}>
-                <EngineCard
-                  active={engine === "COMMUNITY"}
-                  onClick={() => { if (!isPreDraftClass) setEngine("COMMUNITY"); }}
-                  title="Community Rankings"
-                  short="CR"
-                  description="FantasyCalc market rankings drive the computer picks (TEP formats use the site’s percentile TE adjustment)."
-                />
+              <div>
+                <div className={cn(isPreDraftClass && "pointer-events-none opacity-55")}>
+                  <EngineCard
+                    active={engine === "COMMUNITY"}
+                    onClick={() => { if (!isPreDraftClass) setEngine("COMMUNITY"); }}
+                    title="Community Rankings"
+                    short="CR"
+                    description="FantasyCalc market rankings drive the computer picks (TEP formats use the site’s percentile TE adjustment)."
+                  />
+                </div>
                 {isPreDraftClass && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-surface/75 backdrop-blur-[1px]">
-                    <span className="border border-border-strong bg-surface px-3 py-1 font-mono text-[9px] font-semibold uppercase tracking-widest2 text-ink-tertiary">
-                      Coming soon, no {classYear} rankings yet
-                    </span>
-                  </div>
+                  <span className="mt-2 inline-block rounded-full border border-border-strong bg-surface-raised px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest2 text-ink-secondary">
+                    Coming soon, no {classYear} rankings yet
+                  </span>
                 )}
               </div>
             </div>
@@ -1432,7 +1432,7 @@ export function MockDraftExperience({
           >
             {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
           </button>)}
-          <div><div className="flex items-center gap-2"><h2 className="font-headline text-base uppercase tracking-tight text-ink">{classYear} Mock Draft</h2><span className="border border-accent/30 bg-accent/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-widest2 text-accent"><span className="sm:hidden">{engineLabelShort(engine)}</span><span className="hidden sm:inline">{engineLabel(engine)}</span></span>{paused && !draftComplete && <span className="border border-accent/30 bg-accent/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-widest2 text-accent">Paused</span>}</div><p className="mt-0.5 text-[11px] text-ink-tertiary">{[`${teams} teams`, qbFormat === "SUPERFLEX" ? "Superflex" : "1 QB", ...(teFormat === "TEP" ? ["TEP"] : []), formatPickTimerLabel(pickTimer), "Linear"].join(" · ")}</p></div>
+          <div><div className="flex items-center gap-2"><h2 className="font-headline text-base uppercase tracking-tight text-ink">{classYear} Mock Draft</h2><span className="border border-accent/30 bg-accent/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest2 text-accent"><span className="sm:hidden">{engineLabelShort(engine)}</span><span className="hidden sm:inline">{engineLabel(engine)}</span></span>{paused && !draftComplete && <span className="border border-accent/30 bg-accent/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest2 text-accent">Paused</span>}</div><p className="mt-0.5 text-[11px] text-ink-tertiary">{[`${teams} teams`, qbFormat === "SUPERFLEX" ? "Superflex" : "1 QB", ...(teFormat === "TEP" ? ["TEP"] : []), formatPickTimerLabel(pickTimer), "Linear"].join(" · ")}</p></div>
         </div>
         <div
           className={cn(
@@ -1484,7 +1484,7 @@ export function MockDraftExperience({
                 {draftComplete ? "Draft Complete" : <>Round {currentRound} · Pick {formatPick(currentOverall, teams)}</>}
               </p>
               {isUserTurn && (
-                <span className="inline-flex shrink-0 items-center gap-1 border border-accent/40 bg-accent/10 px-1.5 py-0.5 font-mono text-[8px] font-semibold uppercase tracking-widest2 text-accent">
+                <span className="inline-flex shrink-0 items-center gap-1 border border-accent/40 bg-accent/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest2 text-accent">
                   <span className="h-1.5 w-1.5 rounded-full bg-accent" /> Your Pick
                 </span>
               )}
@@ -1530,7 +1530,7 @@ export function MockDraftExperience({
                   <div key={team} className={cn("snap-start border-b border-r border-border bg-surface-raised px-1.5 py-1.5", team === slot && "mock-user-draft-column bg-accent/5")}>
                     <div className="flex items-center justify-between gap-2">
                       <span className="flex min-w-0 items-center gap-2">
-                        <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-data text-[9px] font-semibold", team === slot ? "border-accent bg-accent/10 text-accent" : "border-border-strong bg-surface-raised text-ink-tertiary")}>{team}</span>
+                        <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-data text-[10px] font-semibold", team === slot ? "border-accent bg-accent/10 text-accent" : "border-border-strong bg-surface-raised text-ink-tertiary")}>{team}</span>
                         <span className="truncate text-[10px] font-semibold text-ink-secondary">Team {team}</span>
                       </span>
                       {team === slot && <span className="text-[10px] text-accent">You</span>}
@@ -1571,7 +1571,7 @@ export function MockDraftExperience({
                         )}
                         style={pickTier ? { borderLeftColor: getTierColor(pickTier) } : undefined}
                       >
-                        <span className="absolute right-2 top-2 font-data text-[9px] text-ink-tertiary">{formatPick(overall, teams)}</span>
+                        <span className="absolute right-2 top-2 font-data text-[10px] text-ink-tertiary">{formatPick(overall, teams)}</span>
                         {player ? (
                           // Was a normal-flow text block with the photo
                           // absolutely pinned to the bottom-right corner
@@ -1591,7 +1591,7 @@ export function MockDraftExperience({
                           // regardless of how long the name is.
                           <div className="relative flex animate-fade-in items-start gap-1 pt-7 lg:block lg:pt-8">
                             <div className="min-w-0 flex-1 lg:pr-16">
-                              <span className={cn("absolute left-1.5 top-1.5 inline-flex border px-1.5 py-0.5 font-mono text-[8px] font-semibold", POSITION_CLASS[player.position])}>{player.position}</span>
+                              <span className={cn("absolute left-1.5 top-1.5 inline-flex border px-1.5 py-0.5 font-mono text-[10px] font-semibold", POSITION_CLASS[player.position])}>{player.position}</span>
                               <p className="line-clamp-2 break-words text-[11px] font-semibold leading-[1.15] text-ink">{player.name}</p>
                               <p className="mt-1 font-data text-[10px] font-semibold" style={{ color: pickTier ? getTierColor(pickTier) : undefined }}>{tierHistoryLabel(player, "mock")} {getScoreForFormat(player, qbFormat, teFormat)?.toFixed(1) ?? "TBD"}</p>
                             </div>
@@ -1628,7 +1628,7 @@ export function MockDraftExperience({
             {paused && !draftComplete ? (
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-xs text-ink-secondary"><Pause className="h-3.5 w-3.5 text-accent" /> Draft paused</div>
-                <button type="button" onClick={() => setPaused(false)} className="border border-accent/40 bg-accent/10 px-2.5 py-1 font-mono text-[9px] uppercase tracking-widest2 text-accent hover:bg-accent/20">Resume</button>
+                <button type="button" onClick={() => setPaused(false)} className="border border-accent/40 bg-accent/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest2 text-accent hover:bg-accent/20">Resume</button>
               </div>
             ) : draftComplete ? (
               <div className="flex items-center gap-2 text-xs text-ink-secondary"><Trophy className="h-3.5 w-3.5 text-accent" /> Draft complete</div>
@@ -1669,7 +1669,7 @@ export function MockDraftExperience({
             <nav aria-label="Mock draft player views" className="grid grid-cols-3 items-stretch">
               <button type="button" onClick={() => { closePlayerSearch(); setMobilePlayerTab("available"); setMobilePlayersExpanded(false); }} className={cn("min-h-9 border-r border-border px-2 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-widest2", mobilePlayerTab === "available" ? "text-accent" : "text-ink-tertiary")}>Players</button>
               <button type="button" onClick={() => { closePlayerSearch(); setMobilePlayerTab("queue"); setMobilePlayersExpanded(false); }} className={cn("min-h-9 border-r border-border px-2 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-widest2", mobilePlayerTab === "queue" ? "text-accent" : "text-ink-tertiary")}>
-                <span className="inline-flex items-center gap-1">Queue{queue.length > 0 && <span className="rounded-full bg-accent/15 px-1.5 py-0.5 text-[8px] text-accent">{queue.length}</span>}</span>
+                <span className="inline-flex items-center gap-1">Queue{queue.length > 0 && <span className="rounded-full bg-accent/15 px-1.5 py-0.5 text-[10px] text-accent">{queue.length}</span>}</span>
               </button>
               <button type="button" onClick={() => { closePlayerSearch(); setMobilePlayerTab("team"); setMobilePlayersExpanded(false); }} className={cn("min-h-9 px-2 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-widest2", mobilePlayerTab === "team" ? "text-accent" : "text-ink-tertiary")}>My Team</button>
             </nav>
@@ -1703,7 +1703,7 @@ export function MockDraftExperience({
                     <X className="h-4 w-4" />
                   </button>
                 )}
-                <button type="button" onClick={closePlayerSearch} className="shrink-0 px-1 py-1 font-mono text-[9px] font-semibold uppercase tracking-widest2 text-accent">Cancel</button>
+                <button type="button" onClick={closePlayerSearch} className="shrink-0 px-1 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest2 text-accent">Cancel</button>
               </div>
             ) : (
               <div className="flex items-center gap-2 overflow-x-auto">
@@ -1711,12 +1711,12 @@ export function MockDraftExperience({
                   <Search className="h-4 w-4" />
                 </button>
                 {activeSyncedNeeds && (
-                  <button type="button" onClick={() => setPositionFilter("SUGGESTED")} className={cn("shrink-0 border px-3 py-2 font-mono text-[9px] uppercase tracking-widest2 transition-colors", positionFilter === "SUGGESTED" ? "border-accent bg-accent text-white" : "border-accent/50 bg-accent/10 text-accent hover:bg-accent/20")}>
+                  <button type="button" onClick={() => setPositionFilter("SUGGESTED")} className={cn("shrink-0 border px-3 py-2 font-mono text-[10px] uppercase tracking-widest2 transition-colors", positionFilter === "SUGGESTED" ? "border-accent bg-accent text-white" : "border-accent/50 bg-accent/10 text-accent hover:bg-accent/20")}>
                     {activeSyncedNeeds.bpaMode ? "Best Available" : "Suggested"}
                   </button>
                 )}
                 {(["ALL", "QB", "RB", "WR", "TE"] as const).map((pos) => (
-                  <button key={pos} type="button" onClick={() => setPositionFilter(pos)} className={cn("flex h-10 shrink-0 items-center justify-center border px-4 font-mono text-[9px] uppercase tracking-widest2 transition-colors", positionFilter === pos ? "border-accent bg-accent text-white" : "border-border-strong bg-surface text-ink-secondary hover:text-ink")}>{pos === "ALL" ? "All" : pos}</button>
+                  <button key={pos} type="button" onClick={() => setPositionFilter(pos)} className={cn("flex h-10 shrink-0 items-center justify-center border px-4 font-mono text-[10px] uppercase tracking-widest2 transition-colors", positionFilter === pos ? "border-accent bg-accent text-white" : "border-border-strong bg-surface text-ink-secondary hover:text-ink")}>{pos === "ALL" ? "All" : pos}</button>
                 ))}
                 <Filter className="ml-auto h-4 w-4 shrink-0 text-ink-tertiary" />
               </div>
@@ -1774,7 +1774,7 @@ export function MockDraftExperience({
                     <div key={pos}>
                       <div className="flex items-center justify-between border-b border-border bg-surface-raised px-3 py-1.5 sm:px-4">
                         <span className="text-[10px] font-semibold text-ink-tertiary">{pos}</span>
-                        <span className="font-data text-[9px] text-ink-tertiary">{group.length}</span>
+                        <span className="font-data text-[10px] text-ink-tertiary">{group.length}</span>
                       </div>
                       {group.map((p) => (
                         <div key={p.id} className="flex items-center gap-3 border-b border-border px-3 py-2 sm:px-4">
@@ -1888,8 +1888,8 @@ export function MockDraftExperience({
             {engine === "COMMUNITY" && communitySource === "loading" ? (
               <div className="flex items-center gap-2 text-xs text-ink-secondary"><span className="h-2 w-2 animate-pulse rounded-full bg-accent" /> Loading Community Rankings before the computer starts drafting…</div>
             ) : engine === "COMMUNITY" && communitySource === "unavailable" ? (
-              <div className="flex items-center justify-between gap-3 text-xs text-ink-secondary"><span>FantasyCalc Community Rankings are currently unavailable, so computer picks are paused.</span><button type="button" onClick={() => window.location.reload()} className="shrink-0 border border-border-strong px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-widest2 text-ink hover:border-accent hover:text-accent">Retry</button></div>
-            ) : paused && !draftComplete ? <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-2 text-xs text-ink-secondary"><Pause className="h-3.5 w-3.5 text-accent" /> Draft paused</div><button type="button" onClick={() => setPaused(false)} className="border border-accent/40 bg-accent/10 px-2.5 py-1 font-mono text-[9px] uppercase tracking-widest2 text-accent hover:bg-accent/20">Resume</button></div> : draftComplete ? <div className="flex items-center gap-2 text-xs text-ink-secondary"><Trophy className="h-3.5 w-3.5 text-accent" /> Draft complete</div> : computerThinking ? <div className="flex items-center gap-2 text-xs text-ink-secondary"><span className="h-2 w-2 animate-pulse rounded-full bg-accent" /> {engineLabel(engine)} is making a pick…</div> : isUserTurn ? <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] text-accent">On the clock</p><p className="mt-1 text-sm font-semibold text-ink">Your pick: {formatPick(currentOverall, teams)}</p></div>{pickTimer === "UNTIMED" || remainingSeconds === null ? <span className="text-[10px] text-ink-tertiary">No timer</span> : <span className={cn("font-data text-2xl font-bold", remainingSeconds <= 10 ? "text-faller" : "text-ink")}>{formatCountdown(remainingSeconds)}</span>}</div> : <div className="text-xs text-ink-secondary">Waiting for the computer to select {formatPick(currentOverall, teams)}.</div>}
+              <div className="flex items-center justify-between gap-3 text-xs text-ink-secondary"><span>FantasyCalc Community Rankings are currently unavailable, so computer picks are paused.</span><button type="button" onClick={() => window.location.reload()} className="shrink-0 border border-border-strong px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-widest2 text-ink hover:border-accent hover:text-accent">Retry</button></div>
+            ) : paused && !draftComplete ? <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-2 text-xs text-ink-secondary"><Pause className="h-3.5 w-3.5 text-accent" /> Draft paused</div><button type="button" onClick={() => setPaused(false)} className="border border-accent/40 bg-accent/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest2 text-accent hover:bg-accent/20">Resume</button></div> : draftComplete ? <div className="flex items-center gap-2 text-xs text-ink-secondary"><Trophy className="h-3.5 w-3.5 text-accent" /> Draft complete</div> : computerThinking ? <div className="flex items-center gap-2 text-xs text-ink-secondary"><span className="h-2 w-2 animate-pulse rounded-full bg-accent" /> {engineLabel(engine)} is making a pick…</div> : isUserTurn ? <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] text-accent">On the clock</p><p className="mt-1 text-sm font-semibold text-ink">Your pick: {formatPick(currentOverall, teams)}</p></div>{pickTimer === "UNTIMED" || remainingSeconds === null ? <span className="text-[10px] text-ink-tertiary">No timer</span> : <span className={cn("font-data text-2xl font-bold", remainingSeconds <= 10 ? "text-faller" : "text-ink")}>{formatCountdown(remainingSeconds)}</span>}</div> : <div className="text-xs text-ink-secondary">Waiting for the computer to select {formatPick(currentOverall, teams)}.</div>}
           </div>
         </div>
       </div>
@@ -1942,7 +1942,7 @@ export function MockDraftExperience({
                       drafted by anyone yet, so there's no "1.08 · Team
                       8" to show for them. */}
                   {pick && (
-                    <p className="pr-8 font-tech text-[9px] uppercase tracking-widest2 text-ink-tertiary"><span className="font-data">{formatPick(pick.overall, teams)}</span> · Team <span className="font-data">{pick.slot}</span></p>
+                    <p className="pr-8 font-tech text-[10px] uppercase tracking-widest2 text-ink-tertiary"><span className="font-data">{formatPick(pick.overall, teams)}</span> · Team <span className="font-data">{pick.slot}</span></p>
                   )}
                   <div className={cn(pick && "mt-3")}>
                     <MockDraftPlayerCard

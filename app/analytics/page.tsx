@@ -1,3 +1,4 @@
+import { AnalyticsQuickNav } from "@/components/analytics/AnalyticsQuickNav";
 import { BarChart3 } from "@/components/ui/SiteIcons";
 import { Container } from "@/components/layout/Container";
 import { DashboardStats } from "@/components/analytics/DashboardStats";
@@ -110,19 +111,7 @@ export default async function AnalyticsPage() {
               overlap) whether the navbar is showing or not; z-40 keeps
               it stacked under the navbar's own z-50 if they ever touch
               during a fast scroll. */}
-          <nav
-            aria-label="Analytics sections"
-            id="analytics-quick-nav"
-            // transition-[top] duration-300, matching the header's own
-            // transition — same fix as the player profile's tab bar,
-            // same underlying reason: top: var(--nav-offset) used to
-            // snap instantly while the header was still mid-animation.
-            className="sticky top-[var(--nav-offset)] z-40 flex gap-x-5 overflow-x-auto border-b border-border bg-surface/95 px-4 py-3 font-mono text-[10px] uppercase tracking-widest2 text-ink-tertiary backdrop-blur-md transition-[top] duration-300 sm:px-6 lg:px-8"
-          >
-            <InPageAnchor targetId="performance" extraOffsetId="analytics-quick-nav" className="shrink-0 hover:text-accent">Performance</InPageAnchor>
-            <InPageAnchor targetId="score-quality" extraOffsetId="analytics-quick-nav" className="shrink-0 hover:text-accent">Score Quality</InPageAnchor>
-            <InPageAnchor targetId="historical" extraOffsetId="analytics-quick-nav" className="shrink-0 hover:text-accent">Historical</InPageAnchor>
-          </nav>
+          <AnalyticsQuickNav />
 
           {/* Scale/scope numbers now come before the individual
               Model Hit/Miss story cards below, not after — showing

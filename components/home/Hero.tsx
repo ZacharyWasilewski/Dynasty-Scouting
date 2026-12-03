@@ -129,14 +129,14 @@ export function Hero({ prospects, activeClassYear }: { prospects: Prospect[]; ac
               <Link
                 href={activeClassYear ? `/classes/${activeClassYear}` : "/players"}
                 prefetch={false}
-                className="flex min-h-11 items-center justify-center border border-accent bg-accent px-4 text-sm font-semibold text-white transition-colors hover:bg-accent-dim sm:flex-1"
+                className="flex min-h-12 items-center justify-center rounded-xl border border-accent bg-accent px-4 text-[15px] font-semibold text-white shadow-[0_1px_2px_rgba(37,99,235,0.4),0_10px_24px_-10px_rgba(37,99,235,0.6)] transition-all hover:bg-accent-dim sm:flex-1"
               >
                 {activeClassYear ? `Browse ${activeClassYear} rankings` : "Browse rankings"}
               </Link>
               <Link
                 href="/mock-draft"
                 prefetch={false}
-                className="flex min-h-11 items-center justify-center border border-border-strong bg-surface px-4 text-sm font-semibold text-ink-secondary transition-colors hover:border-accent/50 hover:text-ink sm:flex-1"
+                className="flex min-h-12 items-center justify-center rounded-xl border border-border-strong bg-surface px-4 text-[15px] font-semibold text-ink-secondary shadow-[0_1px_2px_rgba(20,22,27,0.05)] transition-colors hover:border-accent/50 hover:text-ink sm:flex-1"
               >
                 Start a mock draft
               </Link>
@@ -184,7 +184,7 @@ export function Hero({ prospects, activeClassYear }: { prospects: Prospect[]; ac
                             className="h-full w-full object-cover object-top"
                           />
                         ) : (
-                          <span className="flex h-full w-full items-center justify-center font-mono text-[9px] font-semibold text-ink-tertiary">
+                          <span className="flex h-full w-full items-center justify-center font-mono text-[10px] font-semibold text-ink-tertiary">
                             {item.prospect.position}
                           </span>
                         )}

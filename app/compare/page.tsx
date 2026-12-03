@@ -1,5 +1,7 @@
 "use client";
 
+import { SectionIntro } from "@/components/layout/SectionIntro";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { Users, ArrowRight } from "@/components/ui/SiteIcons";
@@ -145,26 +147,26 @@ export default function ComparePage() {
 
   return (
     <main>
-      <section className="border-b border-border bg-surface">
-        <Container className="py-4 sm:py-5">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-accent/40 bg-accent/10 text-accent">
-              <Users className="h-4 w-4" strokeWidth={1.75} />
-            </span>
-            <h1 className="font-headline text-2xl uppercase leading-none tracking-tight text-ink sm:text-3xl">
-              Compare two same-position prospects
-            </h1>
-          </div>
-          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-ink-secondary sm:text-sm">
-            Pick Player A, then a Player B at the same position. Both are scored at a shared evaluation stage so the numbers are like-for-like.
-          </p>
-        </Container>
-      </section>
+      <SectionIntro
+        variant="utility"
+        icon={Users}
+        eyebrow="Head to head"
+        title="Compare two same-position prospects"
+        description="Pick Player A, then a Player B at the same position. Both are scored at a shared evaluation stage so the numbers are like-for-like."
+      />
 
       <section className="py-6 sm:py-8">
         <Container>
           {loading ? (
-            <p className="text-sm text-ink-tertiary">Loading prospects…</p>
+            <div role="status" aria-label="Loading prospects" className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
+              {[0, 1].map((i) => (
+                <div key={i} className="rounded-lg border border-border bg-surface p-5">
+                  <Skeleton className="h-4 w-24 rounded" />
+                  <Skeleton className="mt-4 h-11 w-full rounded-lg" />
+                  <Skeleton className="mt-6 h-24 w-full rounded-lg" />
+                </div>
+              ))}
+            </div>
           ) : loadError ? (
             <p className="text-sm text-ink-tertiary">
               Couldn&apos;t load prospects right now. Try again shortly.

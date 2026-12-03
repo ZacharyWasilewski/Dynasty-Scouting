@@ -15,7 +15,7 @@ export function FilterSelect({ label, className, children, ...props }: FilterSel
       <select
         {...props}
         className={cn(
-          "appearance-none border border-border-strong bg-surface py-2 pl-3 pr-9 text-base text-ink transition-colors duration-150 hover:border-border-strong focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/10",
+          "h-10 appearance-none rounded-lg border border-border-strong bg-surface py-0 pl-3 pr-9 text-base font-medium text-ink md:text-sm transition-colors duration-150 hover:border-border-strong focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/10",
           className
         )}
       >

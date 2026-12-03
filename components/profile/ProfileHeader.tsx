@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, type ReactNode } from "react";
-import { User, CheckCircle2, XCircle, MinusCircle, HelpCircle, ArrowLeft, BookOpen, ArrowRight } from "@/components/ui/SiteIcons";
+import { CheckCircle2, XCircle, MinusCircle, HelpCircle, ArrowLeft, BookOpen, ArrowRight } from "@/components/ui/SiteIcons";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/Badge";
 import { TierBadge } from "@/components/rankings/TierBadge";
@@ -276,20 +276,20 @@ export function ProfileHeader({
             <div className="inline-flex h-8 shrink-0 border border-border-strong bg-surface p-0.5" role="group" aria-label="League format">
               {(["1QB", "SUPERFLEX"] as const).map((value) => {
                 const active = isSuperflex === (value === "SUPERFLEX");
-                return <button key={value} type="button" onClick={() => setFormat(value === "SUPERFLEX" ? (isTEP ? "SUPERFLEX_TEP" : "SUPERFLEX") : (isTEP ? "1QB_TEP" : "1QB"))} aria-pressed={active} className={cn("px-2.5 font-mono text-[9px] font-semibold uppercase tracking-[0.16em]", active ? "bg-accent text-white" : "text-ink-secondary hover:text-ink")}>{value === "1QB" ? "1QB" : "Superflex"}</button>;
+                return <button key={value} type="button" onClick={() => setFormat(value === "SUPERFLEX" ? (isTEP ? "SUPERFLEX_TEP" : "SUPERFLEX") : (isTEP ? "1QB_TEP" : "1QB"))} aria-pressed={active} className={cn("px-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em]", active ? "bg-accent text-white" : "text-ink-secondary hover:text-ink")}>{value === "1QB" ? "1QB" : "Superflex"}</button>;
               })}
             </div>
-            <button type="button" onClick={() => setFormat(isSuperflex ? (isTEP ? "SUPERFLEX" : "SUPERFLEX_TEP") : (isTEP ? "1QB" : "1QB_TEP"))} className={cn("h-8 shrink-0 border border-border-strong px-2.5 font-mono text-[9px] font-semibold uppercase tracking-[0.16em]", isTEP ? "bg-accent text-white" : "bg-surface text-ink-secondary")} aria-pressed={isTEP}>TEP</button>
+            <button type="button" onClick={() => setFormat(isSuperflex ? (isTEP ? "SUPERFLEX" : "SUPERFLEX_TEP") : (isTEP ? "1QB" : "1QB_TEP"))} className={cn("h-8 shrink-0 border border-border-strong px-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em]", isTEP ? "bg-accent text-white" : "bg-surface text-ink-secondary")} aria-pressed={isTEP}>TEP</button>
           </div>
 
           <div className="hidden flex-wrap gap-2 md:flex">
             <div className="inline-flex h-7 border border-border-strong bg-surface p-0.5" role="group" aria-label="League format">
               {(["1QB", "SUPERFLEX"] as const).map((value) => {
                 const active = isSuperflex === (value === "SUPERFLEX");
-                return <button key={value} type="button" onClick={() => setFormat(value === "SUPERFLEX" ? (isTEP ? "SUPERFLEX_TEP" : "SUPERFLEX") : (isTEP ? "1QB_TEP" : "1QB"))} aria-pressed={active} className={cn("px-2.5 font-mono text-[9px] font-semibold uppercase tracking-[0.16em]", active ? "bg-accent text-white" : "text-ink-secondary hover:text-ink")}>{value === "1QB" ? "1QB" : "Superflex"}</button>;
+                return <button key={value} type="button" onClick={() => setFormat(value === "SUPERFLEX" ? (isTEP ? "SUPERFLEX_TEP" : "SUPERFLEX") : (isTEP ? "1QB_TEP" : "1QB"))} aria-pressed={active} className={cn("px-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em]", active ? "bg-accent text-white" : "text-ink-secondary hover:text-ink")}>{value === "1QB" ? "1QB" : "Superflex"}</button>;
               })}
             </div>
-            <button type="button" onClick={() => setFormat(isSuperflex ? (isTEP ? "SUPERFLEX" : "SUPERFLEX_TEP") : (isTEP ? "1QB" : "1QB_TEP"))} className={cn("h-7 border border-border-strong px-3 font-mono text-[9px] font-semibold uppercase tracking-[0.16em]", isTEP ? "bg-accent text-white" : "bg-surface text-ink-secondary")} aria-pressed={isTEP}>TEP</button>
+            <button type="button" onClick={() => setFormat(isSuperflex ? (isTEP ? "SUPERFLEX" : "SUPERFLEX_TEP") : (isTEP ? "1QB" : "1QB_TEP"))} className={cn("h-7 border border-border-strong px-3 font-mono text-[10px] font-semibold uppercase tracking-[0.16em]", isTEP ? "bg-accent text-white" : "bg-surface text-ink-secondary")} aria-pressed={isTEP}>TEP</button>
           </div>
         </div>
 
@@ -339,14 +339,14 @@ export function ProfileHeader({
                 column can afford to be narrower again. Using the same
                 152px the sm: step already had rather than inventing
                 a new one-off size for mobile specifically. */}
-            <div className="grid grid-cols-[152px_minmax(0,1fr)] items-start gap-2 max-[374px]:grid-cols-[116px_minmax(0,1fr)] sm:items-center sm:gap-5 lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-6">
+            <div className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 max-[374px]:grid-cols-[96px_minmax(0,1fr)] sm:grid-cols-[152px_minmax(0,1fr)] sm:items-center sm:gap-5 lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-6">
               <div className="min-w-0">
-                <div className="relative h-[152px] w-[152px] max-[374px]:h-[116px] max-[374px]:w-[116px] lg:h-[190px] lg:w-[190px]">
+                <div className="relative h-[112px] w-[112px] max-[374px]:h-[96px] max-[374px]:w-[96px] sm:h-[152px] sm:w-[152px] lg:h-[190px] lg:w-[190px]">
                   <div className="h-full w-full overflow-hidden rounded-xl border-2 bg-surface" style={{ borderColor: tier ? getTierColor(tier) : "var(--color-border-strong)" }}>
                     {prospect.photoUrl && !photoFailed ? (
                       <Image src={prospect.photoUrl} alt={prospect.name} width={240} height={240} className="h-full w-full object-cover object-top" unoptimized onError={() => setPhotoFailed(true)} />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center"><User className="h-12 w-12 text-ink-tertiary" strokeWidth={1} /></div>
+                      <div className="flex h-full w-full items-center justify-center font-headline text-4xl tracking-tight sm:text-5xl" style={{ color: tier ? getTierColor(tier) : "var(--color-ink-tertiary)", backgroundColor: "var(--color-surface-raised)" }} aria-label={prospect.name}>{prospect.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</div>
                     )}
                   </div>
                   {prospect.schoolLogoUrl && (
@@ -360,7 +360,7 @@ export function ProfileHeader({
 
               <div className="min-w-0 self-start">
                 <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1">
-                  <h1 className="min-w-0 max-w-full break-words font-headline text-[30px] uppercase leading-[0.97] tracking-tight text-ink max-[374px]:text-[26px] sm:text-5xl lg:text-[56px]">
+                  <h1 className="min-w-0 max-w-full break-words font-headline text-[28px] uppercase leading-[0.97] tracking-tight text-ink max-[374px]:text-[24px] sm:text-5xl lg:text-[56px]">
                     {prospect.name}
                   </h1>
                   <WatchlistButton prospectId={prospect.id} className="row-span-2 shrink-0 !m-0 border border-border bg-surface p-1.5 md:row-span-1 md:relative md:ml-auto" iconClassName="h-3.5 w-3.5" />
@@ -527,7 +527,7 @@ export function ProfileHeader({
           <ProfileTabPanel id="overview">
             <div id="overview" className="grid gap-4 p-4 pt-4 scroll-mt-[calc(var(--nav-offset)+56px)] sm:p-5 lg:grid-cols-[0.82fr_1.28fr_0.9fr] lg:p-6">
               <div className="rounded-xl border border-border bg-void/15 p-4">
-                <div className="mb-3 flex items-center justify-between gap-3"><p className="text-[10px] font-semibold text-ink-secondary">Prospect Profile</p><span className="font-mono text-[8px] text-ink-tertiary">Percentile · 0–100</span></div>
+                <div className="mb-3 flex items-center justify-between gap-3"><p className="text-[10px] font-semibold text-ink-secondary">Prospect Profile</p><span className="font-mono text-[10px] text-ink-tertiary">Percentile · 0–100</span></div>
                 {numericScores.length >= 3 ? <div className="flex min-h-[225px] items-center justify-center sm:min-h-[245px]"><SubScoreRadar points={numericScores} position={prospect.position} size={220} color={tier ? getTierColor(tier) : "#2563EB"} /></div> : <div className="flex min-h-[230px] items-center justify-center text-sm text-ink-tertiary">Profile data is still loading.</div>}
               </div>
 
@@ -545,7 +545,7 @@ export function ProfileHeader({
               <div id="model-summary" className="rounded-xl border border-border bg-void/15 p-4">
                 <p className="text-[10px] font-semibold text-ink-secondary">Model Summary</p>
                 <div className="mt-3 divide-y divide-border">
-                  {summaryRows.map(({ label, value, highlighted }, index) => <div key={`${label}-${index}`} className="flex items-center justify-between gap-3 py-3 first:pt-0"><span className={cn("font-mono text-[8px] uppercase tracking-wide", highlighted ? "text-accent" : "text-ink-tertiary")}>{label}</span><span className={cn("font-data text-sm font-semibold tabular-nums", highlighted ? "text-accent" : "text-ink")}>{typeof value === "number" && Number.isFinite(value) ? value.toFixed(1) : "—"}</span></div>)}
+                  {summaryRows.map(({ label, value, highlighted }, index) => <div key={`${label}-${index}`} className="flex items-center justify-between gap-3 py-3 first:pt-0"><span className={cn("font-mono text-[10px] uppercase tracking-wide", highlighted ? "text-accent" : "text-ink-tertiary")}>{label}</span><span className={cn("font-data text-sm font-semibold tabular-nums", highlighted ? "text-accent" : "text-ink")}>{typeof value === "number" && Number.isFinite(value) ? value.toFixed(1) : "—"}</span></div>)}
                 </div>
               </div>
             </div>

@@ -45,9 +45,10 @@ export default function SignupPage() {
 
   return (
     <main className="flex min-h-[calc(100dvh-4rem)] items-center bg-grid-columns py-12">
-      <Container className="max-w-sm">
+      <Container className="max-w-md">
+        <div className="rounded-2xl border border-border bg-surface p-6 shadow-[0_8px_30px_-12px_rgba(20,22,27,0.18)] sm:p-8">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center border border-accent/40 bg-accent/10 text-accent">
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-accent/40 bg-accent/10 text-accent">
             <UserPlus className="h-4 w-4" strokeWidth={1.75} />
           </span>
           <h1 className="font-display text-2xl font-semibold tracking-tightest text-ink">
@@ -76,7 +77,7 @@ export default function SignupPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 w-full border border-border-strong bg-surface px-3 py-2.5 text-base text-ink placeholder:text-ink-tertiary transition-colors duration-150 focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/10"
+              className="mt-1.5 h-11 w-full rounded-lg border border-border-strong bg-void px-3 py-0 text-base text-ink placeholder:text-ink-tertiary transition-colors duration-150 focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/10"
             />
           </div>
           <div>
@@ -91,7 +92,7 @@ export default function SignupPage() {
               autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 w-full border border-border-strong bg-surface px-3 py-2.5 text-base text-ink placeholder:text-ink-tertiary transition-colors duration-150 focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/10"
+              className="mt-1.5 h-11 w-full rounded-lg border border-border-strong bg-void px-3 py-0 text-base text-ink placeholder:text-ink-tertiary transition-colors duration-150 focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/10"
             />
             <p className="mt-1.5 text-xs text-ink-tertiary">At least 8 characters.</p>
           </div>
@@ -121,6 +122,7 @@ export default function SignupPage() {
             Log in
           </Link>
         </p>
+      </div>
       </Container>
     </main>
   );

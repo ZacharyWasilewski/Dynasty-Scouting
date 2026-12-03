@@ -50,7 +50,7 @@ export function Differentiation() {
 
         <div className="mt-14 flex flex-col divide-y divide-border border-t border-border">
           {ROWS.map((row) => (
-            <div key={row.label} className="grid grid-cols-1 gap-1 py-6 sm:grid-cols-[220px_1fr] sm:gap-6 sm:py-8">
+            <div key={row.label} className="grid grid-cols-1 gap-1 py-6 sm:grid-cols-[220px_1fr] sm:gap-6 sm:py-8 lg:grid-cols-[220px_minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center lg:gap-10">
               <p className="font-headline text-sm uppercase text-ink-tertiary">{row.label}</p>
               <div>
                 <p className="text-base text-ink-tertiary line-through decoration-faller/50 decoration-2">
@@ -59,8 +59,9 @@ export function Differentiation() {
                 <p className="mt-1.5 font-headline text-2xl uppercase leading-tight text-ink sm:text-3xl">
                   {row.model}
                 </p>
-                <p className="mt-2 max-w-lg text-sm leading-relaxed text-ink-secondary">{row.detail}</p>
+                <p className="mt-2 max-w-lg text-sm leading-relaxed text-ink-secondary lg:hidden">{row.detail}</p>
               </div>
+              <p className="hidden max-w-md border-l border-border pl-6 text-sm leading-relaxed text-ink-secondary lg:block">{row.detail}</p>
             </div>
           ))}
         </div>

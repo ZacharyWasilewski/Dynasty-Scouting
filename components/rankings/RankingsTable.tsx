@@ -27,6 +27,7 @@ import { buildRanksWithinCollection, getDDScore, getDDTier, getRankForFormat, ty
 import { playerHref } from "@/lib/playerLinks";
 import { PhotoPrefetchTrigger } from "@/components/rankings/PhotoPrefetchTrigger";
 import { usePullToRefresh } from "@/lib/usePullToRefresh";
+import { ScoreBar } from "@/components/ui/ScoreBar";
 import { PullToRefreshIndicator } from "@/components/ui/PullToRefreshIndicator";
 import { wasRecentBackNavigation, getSavedFormatForPath, saveFormatForPath } from "@/lib/formatPersistence";
 import { getGlobalFormat, reportFormatUsed, parseFormatParam } from "@/lib/globalFormat";
@@ -551,12 +552,12 @@ function RankingsTableInner({
             onChange={(e) => handleQueryChange(e.target.value)}
             placeholder="Search player or school"
             aria-label="Search player or school"
-            className="w-full border border-border-strong bg-surface py-2.5 pl-9 pr-3 text-base text-ink placeholder:text-ink-tertiary transition-colors duration-150 focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/10"
+            className="h-10 w-full rounded-lg border border-border-strong bg-surface py-0 pl-9 pr-3 text-base text-ink md:text-sm placeholder:text-ink-tertiary transition-colors duration-150 focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/10"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex h-9 border border-border-strong bg-surface p-0.5" role="group" aria-label="Quarterback format">
+          <div className="inline-flex h-10 rounded-lg border border-border-strong bg-surface p-0.5" role="group" aria-label="Quarterback format">
               {(["1QB", "SUPERFLEX"] as const).map((value) => (
                 <button
                   key={value}
@@ -568,7 +569,7 @@ function RankingsTableInner({
                     applyFormat(nextFormat);
                   }}
                   className={cn(
-                    "h-full whitespace-nowrap px-2.5 font-mono text-[10px] font-semibold uppercase tracking-widest2 transition-colors sm:px-3 sm:text-[11px]",
+                    "h-full whitespace-nowrap rounded-md px-2.5 font-mono text-[10px] font-semibold uppercase tracking-widest2 transition-colors sm:px-3 sm:text-[11px]",
                     (format === value || (value === "1QB" && format === "1QB_TEP") || (value === "SUPERFLEX" && format === "SUPERFLEX_TEP"))
                       ? "bg-accent text-white" : "text-ink-secondary hover:text-ink"
                   )}
@@ -579,7 +580,7 @@ function RankingsTableInner({
               ))}
             </div>
 
-          <div className="inline-flex h-9 border border-border-strong bg-surface p-0.5">
+          <div className="inline-flex h-10 rounded-lg border border-border-strong bg-surface p-0.5">
             <button
               type="button"
               onClick={() => {
@@ -592,7 +593,7 @@ function RankingsTableInner({
               }}
               aria-pressed={format === "1QB_TEP" || format === "SUPERFLEX_TEP"}
               className={cn(
-                "h-full whitespace-nowrap px-3 font-mono text-[10px] font-semibold uppercase tracking-widest2 transition-colors duration-150",
+                "h-full whitespace-nowrap rounded-md px-3 font-mono text-[10px] font-semibold uppercase tracking-widest2 transition-colors duration-150",
                 format === "1QB_TEP" || format === "SUPERFLEX_TEP"
                   ? "bg-accent text-white"
                   : "text-ink-secondary hover:text-ink"
@@ -621,7 +622,7 @@ function RankingsTableInner({
           {filtersActive && (
             <button
               onClick={clearFilters}
-              className="flex items-center gap-1.5 border border-border px-3 py-2.5 text-sm text-ink-secondary transition-colors duration-150 hover:border-accent/50 hover:text-accent"
+              className="flex h-10 items-center gap-1.5 rounded-lg border border-border px-3 text-sm text-ink-secondary transition-colors duration-150 hover:border-accent/50 hover:text-accent"
             >
               <X className="h-3.5 w-3.5" />
               Clear
@@ -678,7 +679,7 @@ function RankingsTableInner({
         {sorted.length === 0 ? "0 results" : `Showing ${rangeStart}–${rangeEnd} of ${sorted.length}`}
       </p>
       <div ref={rankingsListTopRef} id="rankings-list-top" className="scroll-mt-24" />
-      <div className="mt-3 hidden overflow-x-auto border border-border sm:block">
+      <div className="mt-3 hidden overflow-x-auto rounded-lg border border-border sm:block">
         <table className="w-full min-w-0 border-collapse text-sm sm:min-w-[700px]">
           <thead>
             <tr className="bg-surface-raised">
@@ -835,7 +836,7 @@ function RankingsTableInner({
                       >
                         <WatchlistButton prospectId={p.id} />
                       </td>
-                      <td className="w-9 px-1.5 py-4 font-data text-ink-tertiary sm:w-16 sm:px-4">{pick ?? "—"}{rankScope !== "collection" && <span className="block text-[8px]">{p.hasDraftData === true ? "DD" : p.draftClass}</span>}</td>
+                      <td className="w-9 px-1.5 py-4 font-data text-ink-tertiary sm:w-16 sm:px-4">{pick ?? "—"}{rankScope !== "collection" && <span className="block text-[10px]">{p.hasDraftData === true ? "DD" : p.draftClass}</span>}</td>
                       <td className="min-w-[96px] px-1.5 py-4 font-semibold text-ink sm:min-w-[200px] sm:px-4">
                         {/* Was prefetch={false} — that fully disables
                             Next's own viewport-based prefetching (it
@@ -883,13 +884,18 @@ function RankingsTableInner({
                       )}
                       {showScores && (
                         <td className="px-1.5 py-4 text-right sm:px-4">
-                          <span
-                            className="font-data text-base font-bold sm:text-lg"
-                            style={{ color: currentTier ? getTierColor(currentTier) : undefined }}
-                          >
-                            {scoreValue(p)?.toFixed(1) ?? unavailableText(p)}
-                          </span>
-                          {scoreStageTag(p) && <span className="ml-1 text-[10px] font-semibold uppercase text-ink-tertiary">{scoreStageTag(p)}</span>}
+                          <div className="flex flex-col items-end gap-1.5">
+                            <div>
+                              <span
+                                className="font-data text-base font-bold sm:text-lg"
+                                style={{ color: currentTier ? getTierColor(currentTier) : undefined }}
+                              >
+                                {scoreValue(p)?.toFixed(1) ?? unavailableText(p)}
+                              </span>
+                              {scoreStageTag(p) && <span className="ml-1 text-[11px] font-semibold uppercase text-ink-tertiary">{scoreStageTag(p)}</span>}
+                            </div>
+                            <ScoreBar value={scoreValue(p)} color={currentTier ? getTierColor(currentTier) : undefined} />
+                          </div>
                         </td>
                       )}
                       {showScores && <td className="px-1.5 py-4 sm:px-4">{currentTier ? <TierBadge tier={currentTier} perfectScore={isGenerationalScore(scoreValue(p))} /> : "—"}</td>}
@@ -1010,8 +1016,9 @@ function RankingsTableInner({
                             number rather than falling back to "TBD"
                             with no score visible anywhere on mobile. */}
                         {scoreValue(p)?.toFixed(1) ?? unavailableText(p)}
-                        {scoreStageTag(p) && <span className="ml-1 text-[10px] font-semibold uppercase text-ink-tertiary">{scoreStageTag(p)}</span>}
+                        {scoreStageTag(p) && <span className="ml-1 text-[11px] font-semibold uppercase text-ink-tertiary">{scoreStageTag(p)}</span>}
                       </span>
+                      <ScoreBar value={scoreValue(p)} color={currentTier ? getTierColor(currentTier) : undefined} className="w-14" />
                       {currentTier ? (
                         <TierBadge tier={currentTier} perfectScore={isGenerationalScore(scoreValue(p))} />
                       ) : (

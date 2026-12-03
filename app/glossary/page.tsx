@@ -92,10 +92,10 @@ export default function GlossaryPage() {
       </SectionIntro>
 
       <section className="py-8 sm:py-14">
-        <Container className="max-w-2xl">
-          <div className="flex flex-col divide-y divide-border border border-border">
+        <Container>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {TERMS.map((t) => (
-              <div key={t.term} className="px-5 py-4">
+              <div key={t.term} className="rounded-lg border border-border bg-surface px-5 py-4">
                 <p className="font-display text-base font-semibold text-ink">{t.term}</p>
                 <p className="mt-1 text-sm leading-relaxed text-ink-secondary">{t.blurb}</p>
               </div>
@@ -109,7 +109,7 @@ export default function GlossaryPage() {
              , reused rather than re-invented, and pulling directly
               from DD_TIER_DEFINITIONS rather than a second hardcoded
               copy of it. */}
-          <div className="mt-4 flex h-10 w-full overflow-hidden">
+          <div className="mt-4 flex h-10 w-full overflow-hidden rounded-md">
             {DD_TIER_DEFINITIONS.map((tier, i) => {
               const max = i === 0 ? 100 : DD_TIER_DEFINITIONS[i - 1]!.min;
               return (
@@ -123,9 +123,9 @@ export default function GlossaryPage() {
             })}
           </div>
 
-          <div className="mt-4 flex flex-col divide-y divide-border border border-border">
+          <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
             {DD_TIER_DEFINITIONS.map((t) => (
-              <div key={t.name} className="flex items-center gap-3 px-5 py-3">
+              <div key={t.name} className="flex items-center gap-3 rounded-lg border border-border bg-surface px-5 py-3">
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: t.color }} />
                 <div className="min-w-0">
                   <p className="text-sm font-semibold" style={{ color: t.color }}>{t.name} <span className="font-data text-xs text-ink-tertiary">{t.min}+</span></p>

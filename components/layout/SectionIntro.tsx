@@ -29,7 +29,7 @@ export function SectionIntro({
       <Container className={utility ? "py-9 sm:py-11" : "flex flex-col items-start py-20 lg:py-24"}>
         {utility ? (
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-accent/35 bg-surface text-accent">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-accent/35 bg-surface text-accent">
               <Icon className="h-4 w-4" strokeWidth={1.75} />
             </span>
             <div>
@@ -41,7 +41,7 @@ export function SectionIntro({
           </div>
         ) : (
           <>
-            <span className="flex h-12 w-12 items-center justify-center border border-accent/40 bg-accent/10 text-accent">
+            <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-accent/40 bg-accent/10 text-accent">
               <Icon className="h-5 w-5" strokeWidth={1.75} />
             </span>
             <span className="mt-6 font-headline text-sm uppercase text-accent">{eyebrow}</span>

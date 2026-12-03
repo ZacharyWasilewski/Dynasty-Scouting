@@ -35,19 +35,19 @@ export function ModelOverview() {
           {segments.map((tier) => (
             <div
               key={tier.name}
-              className="relative h-full shrink-0"
+              className="relative h-full shrink-0 border-r-2 border-void last:border-r-0"
               style={{ width: `${tier.width}%`, backgroundColor: tier.color }}
               title={`${tier.name}: ${tier.min}–${tier.max}${tier.max === 100 ? " inclusive" : " (upper bound excluded)"}`}
             />
           ))}
         </div>
 
-        <div className="relative mt-1 h-5 font-data text-[10px] text-ink-tertiary" aria-label="Score axis: 0 to 100">
-          {[0, 25, 50, 75, 100].map((score) => (
+        <div className="relative mt-1 h-5 font-data text-[10px] text-ink-tertiary" aria-label="Score axis: tier boundaries 30 to 90">
+          {[30, 40, 50, 60, 70, 80, 90].map((score) => (
             <span
               key={score}
               className="absolute top-0 border-t border-border pt-1"
-              style={{ left: `${score}%`, transform: score === 0 ? undefined : score === 100 ? "translateX(-100%)" : "translateX(-50%)" }}
+              style={{ left: `${score}%`, transform: "translateX(-50%)" }}
             >
               {score}
             </span>

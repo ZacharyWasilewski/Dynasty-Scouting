@@ -83,10 +83,10 @@ export function OpportunityHitRateChart({ data }: { data: PositionOpportunityHit
                         style={{ height: barPx, backgroundColor: color }}
                       />
                     </div>
-                    <span className="whitespace-nowrap font-mono text-[9px] uppercase tracking-wide text-ink-tertiary">
+                    <span className="whitespace-nowrap font-mono text-[10px] uppercase tracking-wide text-ink-tertiary">
                       {o.label}
                     </span>
-                    <span className="whitespace-nowrap font-mono text-[9px] text-ink-tertiary">
+                    <span className="whitespace-nowrap font-mono text-[10px] text-ink-tertiary">
                       n={o.count}{o.lowSample ? " · small" : ""}
                     </span>
                   </div>

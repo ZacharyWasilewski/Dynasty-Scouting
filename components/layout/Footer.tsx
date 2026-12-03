@@ -43,7 +43,7 @@ export function Footer({ lastDataRefresh }: { lastDataRefresh: string | null }) 
   return (
     <footer className="border-t border-border bg-void">
       <Container className="py-16">
-        <div className="lg:flex lg:items-start lg:gap-24">
+        <div className="lg:flex lg:items-start lg:justify-between lg:gap-24">
           {/* Branding on its own row rather than sharing a grid with
               the link columns — the old layout had it eating 2 of 4
               grid columns on row 1, which left the second row (Model,

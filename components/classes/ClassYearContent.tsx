@@ -389,7 +389,7 @@ export function ClassYearContent({
                           <button
                             type="button"
                             onClick={() => setTierDistributionExpanded(true)}
-                            className="mt-3 font-mono text-[9px] uppercase tracking-widest2 text-accent transition-opacity hover:opacity-70"
+                            className="mt-3 font-mono text-[10px] uppercase tracking-widest2 text-accent transition-opacity hover:opacity-70"
                             aria-expanded={false}
                           >
                             View full distribution ↓
@@ -401,7 +401,7 @@ export function ClassYearContent({
                             <button
                               type="button"
                               onClick={() => setTierDistributionExpanded(false)}
-                              className="mt-4 font-mono text-[9px] uppercase tracking-widest2 text-accent transition-opacity hover:opacity-70"
+                              className="mt-4 font-mono text-[10px] uppercase tracking-widest2 text-accent transition-opacity hover:opacity-70"
                               aria-expanded={true}
                             >
                               Show less ↑

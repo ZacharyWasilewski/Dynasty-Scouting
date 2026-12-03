@@ -43,11 +43,11 @@ export function ModelValidationStory({ prospects }: { prospects: Prospect[] }) {
 
   return (
     <section className="border-y border-border bg-void py-14 sm:py-16">
-      <div className="mx-auto max-w-[1600px] px-4 sm:px-6">
+      <div className="mx-auto max-w-[1600px] px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-[.9fr_1.1fr] lg:items-start">
           <div>
             <span className="font-headline text-sm uppercase text-accent">Validation story</span>
-            <h2 className="mt-2 font-display text-3xl font-semibold tracking-tightest text-ink sm:text-4xl">The good calls matter. The misses matter too.</h2>
+            <h2 className="mt-3 font-headline text-4xl uppercase leading-[0.95] tracking-tight text-ink sm:text-5xl">The good calls matter. The misses matter too.</h2>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-secondary">This is the model facing its own track record. There are no hand-picked success stories. The same live sheet data that powers the rankings determines the sample, the scores, and the outcomes shown here.</p>
             <div className="mt-6 grid grid-cols-2 gap-px border border-border bg-border">
               <div className="bg-surface p-4"><Target className="h-4 w-4 text-accent" /><p className="mt-3 font-headline text-3xl text-ink">{scored.length}</p><p className="mt-1 text-[10px] text-ink-tertiary">Resolved grades</p></div>

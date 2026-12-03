@@ -558,7 +558,7 @@ export function TeamSyncContent() {
                 {ordinalSuffix(n.percentile)}
                 <span className="ml-1 text-xs font-normal text-ink-tertiary">pctl</span>
               </p>
-              <p className="mt-0.5 font-mono text-[9px] text-ink-tertiary">
+              <p className="mt-0.5 font-mono text-[10px] text-ink-tertiary">
                 {n.totalValue.toLocaleString()} val · lg avg {n.leagueAvgValue.toLocaleString()} · {n.rosteredCount} rostered
               </p>
               {n.needScore > 0 ? (
@@ -577,7 +577,7 @@ export function TeamSyncContent() {
               {ordinalSuffix(result.pickPercentile)}
               <span className="ml-1 text-xs font-normal text-ink-tertiary">pctl</span>
             </p>
-            <p className="mt-0.5 font-mono text-[9px] text-ink-tertiary">
+            <p className="mt-0.5 font-mono text-[10px] text-ink-tertiary">
               {result.pickValue.toLocaleString()} val · 2027–28, rds 1–4
             </p>
             {result.pickPercentile < 50 ? (

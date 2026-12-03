@@ -46,15 +46,15 @@ export function SavedDraftBoard({ picks, teams, slot, format }: { picks?: SavedB
                 <td key={overall} className={cn("border-b border-r border-border p-0 align-top", pick?.userPick ? "bg-accent/10" : round % 2 ? "bg-void/[0.025]" : "bg-surface")}>
                   {pick ? <Link href={playerHref(pick.playerId, format)} aria-label={`${formatPick(overall, teams)}, ${pick.playerName}, ${pick.position}${pick.userPick ? ", your pick" : ""}`} className="block h-full min-h-[104px] border-l-[3px] border-transparent p-1.5 hover:bg-surface-raised focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" style={pick.tier ? { borderLeftColor: getTierColor(pick.tier) } : undefined}>
                     <div className="flex items-center justify-between gap-1">
-                      <span className={cn("border px-1 py-0.5 font-mono text-[8px] font-semibold", POSITION_CLASS[pick.position])}>{pick.position}</span>
-                      <span className="font-mono text-[9px] text-ink-tertiary">{formatPick(overall, teams)}</span>
+                      <span className={cn("border px-1 py-0.5 font-mono text-[10px] font-semibold", POSITION_CLASS[pick.position])}>{pick.position}</span>
+                      <span className="font-mono text-[10px] text-ink-tertiary">{formatPick(overall, teams)}</span>
                     </div>
                     <div className="mt-2 flex items-start gap-1">
                       <span className="min-w-0 flex-1 break-words text-[11px] font-semibold leading-tight">{pick.playerName}</span>
                       {pick.photoUrl && <Image src={pick.photoUrl} alt="" width={24} height={24} unoptimized className="h-6 w-6 shrink-0 rounded-full object-cover" />}
                     </div>
                     <p className="mt-1 text-[10px] font-semibold" style={pick.tier ? { color: getTierColor(pick.tier) } : undefined}>{pick.scoreLabel ?? "Score"} {pick.score?.toFixed(1) ?? "TBD"}</p>
-                    {pick.userPick && <span className="text-[9px] font-semibold text-accent">Your pick</span>}
+                    {pick.userPick && <span className="text-[10px] font-semibold text-accent">Your pick</span>}
                   </Link> : <span className="block min-h-[104px] p-2 text-[10px] text-ink-tertiary">{formatPick(overall, teams)} · Not recorded</span>}
                 </td>
               );

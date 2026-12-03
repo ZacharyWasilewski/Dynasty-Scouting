@@ -1,5 +1,6 @@
 "use client";
 
+import { Monogram } from "@/components/ui/Monogram";
 import { scoreAtStage, sharedScoreStage } from "@/lib/scoreStage";
 import { DialogSurface } from "@/components/ui/DialogSurface";
 import { useEffect, useMemo, useState } from "react";
@@ -34,7 +35,7 @@ function ComparisonThumb({ prospect, size }: { prospect: Prospect; size: number 
           className="h-full w-full object-cover"
         />
       ) : (
-        <User className="h-1/2 w-1/2 text-ink-tertiary" strokeWidth={1.5} />
+        <Monogram name={prospect.name} className="text-sm" />
       )}
     </div>
   );

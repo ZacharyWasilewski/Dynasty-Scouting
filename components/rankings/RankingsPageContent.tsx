@@ -80,11 +80,11 @@ export function RankingsPageContent({ prospects }: { prospects: Prospect[] }) {
                     at the breakpoint where the chart sits beside the
                     text instead of stacked above the list, so it
                     never costs extra scroll there in the first place. */}
-                <span className="font-mono text-[9px] uppercase tracking-widest text-accent lg:hidden">
-                  {hierarchyExpanded ? "Hide ↑" : "View Full Distribution ↓"}
+                <span className="whitespace-nowrap font-mono text-[11px] uppercase tracking-wide text-accent lg:hidden">
+                  {hierarchyExpanded ? "Hide ↑" : "View distribution ↓"}
                 </span>
               </button>
-              <div className={cn("mt-3 grid grid-cols-[minmax(0,1fr)_max-content] items-center gap-x-2 gap-y-1.5", !hierarchyExpanded && "hidden lg:grid")}>
+              <div className={cn("mt-3 grid grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-3 gap-y-2", !hierarchyExpanded && "hidden lg:grid")}>
                 {TIER_DEFINITIONS.map((tier) => {
                   const count = tierCounts[tier.name] ?? 0;
                   const widthPct = maxCount > 0 ? (count / maxCount) * 100 : 0;
@@ -94,15 +94,15 @@ export function RankingsPageContent({ prospects }: { prospects: Prospect[] }) {
                       href={`/players?tier=${encodeURIComponent(tier.name)}`}
                       className="group contents"
                     >
+                      <span className="whitespace-nowrap text-right font-mono text-[11px] uppercase tracking-wide text-ink-secondary group-hover:text-ink">
+                        {tier.name} <span className="text-ink-tertiary">({count})</span>
+                      </span>
                       <div className="min-w-0">
                         <span
-                          className="block h-4 max-w-full transition-[width] duration-300"
+                          className="block h-4 max-w-full rounded-r transition-[width] duration-300"
                           style={{ width: `${widthPct}%`, backgroundColor: tier.color }}
                         />
                       </div>
-                      <span className="whitespace-nowrap font-mono text-[9px] uppercase tracking-wide text-ink-tertiary group-hover:text-ink">
-                        {tier.name} ({count})
-                      </span>
                     </Link>
                   );
                 })}

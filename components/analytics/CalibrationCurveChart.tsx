@@ -72,7 +72,7 @@ export function CalibrationCurveChart({ prospects }: { prospects: Prospect[] }) 
           ))}
         </div>
       </div>
-      <p className="mb-5 font-mono text-[9px] uppercase tracking-widest text-ink-tertiary">
+      <p className="mb-5 font-mono text-[10px] uppercase tracking-widest text-ink-tertiary">
         The same curve is used for 1QB and Superflex because Positional Score is not format-dependent.
       </p>
 

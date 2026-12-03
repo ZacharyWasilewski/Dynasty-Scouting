@@ -1200,3 +1200,13 @@
     min-width: 0;
   }
 }
+
+/* Small uppercase labels (section eyebrows, card captions) read poorly in the
+   ultra-condensed headline face at 12-14px, where the letters crowd together.
+   Keep that face for real headlines and set small labels in the text face. */
+.font-headline.uppercase.text-xs,
+.font-headline.uppercase.text-sm {
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
