@@ -57,11 +57,13 @@ export function pickTeamId(abbreviation: string, items: Item[]): string | undefi
 async function resolveLogo(abbreviation: string): Promise<string | null> {
   const name = SCHOOL_NAMES[abbreviation];
   if (!name) return null;
-  const q = encodeURIComponent(name);
-  const urls = [
-    `https://site.web.api.espn.com/apis/search/v2?region=us&lang=en&query=${q}&limit=10&mode=prefix&page=1`,
-    `https://site.web.api.espn.com/apis/common/v3/search?query=${q}&limit=10&type=team&sport=football`,
-  ];
+  const urls = [name, `${name} football`, `${name} college football`].flatMap((term) => {
+    const q = encodeURIComponent(term);
+    return [
+      `https://site.web.api.espn.com/apis/search/v2?region=us&lang=en&query=${q}&limit=25&mode=prefix&page=1`,
+      `https://site.web.api.espn.com/apis/common/v3/search?query=${q}&limit=25&type=team&sport=football`,
+    ];
+  });
   for (const url of urls) {
     const res = await get(url);
     if (!res || !res.ok) continue;
