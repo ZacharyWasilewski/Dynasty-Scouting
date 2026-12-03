@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { ArrowRight } from "@/components/ui/SiteIcons";
 import { useSearchParams } from "next/navigation";
 import { SectionHeading } from "@/components/layout/SectionHeading";
+import { GENERATIONAL_MIN } from "@/lib/scoreDisplay";
 import { ScoreRing } from "@/components/profile/ScoreRing";
 import { getTierColor, getPositionalTierForScore } from "@/lib/tiers";
 import { scoreAtStage } from "@/lib/scoreStage";
@@ -153,6 +154,7 @@ export function ModelScoresSection({
                       label={stage.label}
                       value={score}
                       size={68}
+                      perfectMin={GENERATIONAL_MIN}
                       info={stageInfo[stage.key]}
                       color={score !== undefined ? stageColor(score) : undefined}
                       infoPosition="label"
@@ -189,9 +191,9 @@ export function ModelScoresSection({
           </div>
         ) : (
           <div className="mt-7 grid grid-cols-2 gap-5 rounded-2xl border border-border bg-void/30 p-5 sm:grid-cols-4">
-            <ScoreRing label="Raw" value={rawScore} size={96} info={stageInfo.raw} color={rawScore !== undefined ? stageColor(rawScore) : undefined} />
-            <ScoreRing label="Pre-Draft" value={preDraftScore} size={96} info={stageInfo.preDraft} color={preDraftScore !== undefined ? stageColor(preDraftScore) : undefined} />
-            <ScoreRing label="Positional" value={positionalScore} size={96} info={stageInfo.positional} color={positionalScore !== undefined ? stageColor(positionalScore) : undefined} />
+            <ScoreRing label="Raw" value={rawScore} size={96} perfectMin={GENERATIONAL_MIN} info={stageInfo.raw} color={rawScore !== undefined ? stageColor(rawScore) : undefined} />
+            <ScoreRing label="Pre-Draft" value={preDraftScore} size={96} perfectMin={GENERATIONAL_MIN} info={stageInfo.preDraft} color={preDraftScore !== undefined ? stageColor(preDraftScore) : undefined} />
+            <ScoreRing label="Positional" value={positionalScore} size={96} perfectMin={GENERATIONAL_MIN} info={stageInfo.positional} color={positionalScore !== undefined ? stageColor(positionalScore) : undefined} />
             {(() => {
               const ddScore = prospect.hasDraftData ? getDDScore(prospect, format) : undefined;
               return (
@@ -199,6 +201,7 @@ export function ModelScoresSection({
                   label="DD Score"
                   value={ddScore}
                   size={96}
+                  perfectMin={GENERATIONAL_MIN}
                   info={stageInfo.dd}
                   color={ddScore !== undefined ? stageColor(ddScore) : undefined}
                 />

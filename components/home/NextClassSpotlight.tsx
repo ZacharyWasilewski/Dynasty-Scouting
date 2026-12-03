@@ -13,6 +13,7 @@ import { getDisplayedPreDraftScore } from "@/lib/prospects";
 import { GLOBAL_FORMAT_EVENT, getGlobalFormat } from "@/lib/globalFormat";
 import type { LeagueFormat } from "@/lib/ddScore";
 import type { Prospect } from "@/types/prospect";
+import { isGenerationalScore } from "@/lib/scoreDisplay";
 
 /**
  * The single highest-leverage section this homepage was missing —
@@ -152,7 +153,7 @@ export function NextClassSpotlight({ prospects, classYear }: { prospects: Prospe
                 <span className="font-headline text-4xl sm:text-5xl" style={{ color: featuredColor }}>
                   {featured.score.toFixed(1)}
                 </span>
-                {featuredTier && <TierBadge tier={featuredTier} perfectScore={featured.score === 100} />}
+                {featuredTier && <TierBadge tier={featuredTier} perfectScore={isGenerationalScore(featured.score)} />}
               </div>
             </div>
           </Link>

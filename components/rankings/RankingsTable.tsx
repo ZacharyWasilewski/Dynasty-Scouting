@@ -34,6 +34,7 @@ import { WatchlistButton } from "@/components/watchlist/WatchlistButton";
 import { ScoreTypeSelect } from "@/components/rankings/ScoreTypeSelect";
 import { STAGE_SHORT_LABELS, autoStageFor, describeScoreType, parseScoreType, scoreForType, type ScoreType } from "@/lib/scoreType";
 import type { Position, Tier, Prospect } from "@/types/prospect";
+import { isGenerationalScore } from "@/lib/scoreDisplay";
 
 type SortKey =
   | "rank"
@@ -891,7 +892,7 @@ function RankingsTableInner({
                           {scoreStageTag(p) && <span className="ml-1 text-[10px] font-semibold uppercase text-ink-tertiary">{scoreStageTag(p)}</span>}
                         </td>
                       )}
-                      {showScores && <td className="px-1.5 py-4 sm:px-4">{currentTier ? <TierBadge tier={currentTier} perfectScore={scoreValue(p) === 100} /> : "—"}</td>}
+                      {showScores && <td className="px-1.5 py-4 sm:px-4">{currentTier ? <TierBadge tier={currentTier} perfectScore={isGenerationalScore(scoreValue(p))} /> : "—"}</td>}
                     </tr>
                   </Fragment>
                 );
@@ -1012,7 +1013,7 @@ function RankingsTableInner({
                         {scoreStageTag(p) && <span className="ml-1 text-[10px] font-semibold uppercase text-ink-tertiary">{scoreStageTag(p)}</span>}
                       </span>
                       {currentTier ? (
-                        <TierBadge tier={currentTier} perfectScore={scoreValue(p) === 100} />
+                        <TierBadge tier={currentTier} perfectScore={isGenerationalScore(scoreValue(p))} />
                       ) : (
                         <span className="text-xs text-ink-tertiary">—</span>
                       )}

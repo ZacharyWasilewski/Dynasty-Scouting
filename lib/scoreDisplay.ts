@@ -18,3 +18,10 @@ export function belowTierLineSafe(value: number): number {
   }
   return value;
 }
+
+/** Scores at or above this get the gold "perfect" treatment (rings, badges).
+ * Used to be exactly 100, but with every stage scaled so only its single best
+ * player reads 100, the gold treatment would almost never appear. */
+export const GENERATIONAL_MIN = 95;
+export const isGenerationalScore = (value: number | undefined | null): boolean =>
+  typeof value === "number" && value >= GENERATIONAL_MIN;

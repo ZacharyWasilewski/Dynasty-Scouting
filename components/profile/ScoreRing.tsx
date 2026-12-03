@@ -12,6 +12,7 @@ export function ScoreRing({
   value,
   text,
   size = 128,
+  perfectMin = 100,
   accent = false,
   color,
   decimals = 1,
@@ -27,6 +28,8 @@ export function ScoreRing({
   value?: number;
   text?: string;
   size?: number;
+  /** Value at or above which the gold ring shows. */
+  perfectMin?: number;
   accent?: boolean;
   color?: string;
   decimals?: number;
@@ -88,7 +91,7 @@ export function ScoreRing({
   // sizes (still h-4 w-4), so the plain percentage alone left it
   // crowding the score text inside 48px rings specifically.
   const infoOffset = -Math.round(size * 0.19) - (size < 100 ? 3 : 0);
-  const isPerfect = value === 100;
+  const isPerfect = typeof value === "number" && value >= perfectMin;
 
   return (
     <div className="flex flex-col items-center gap-2">

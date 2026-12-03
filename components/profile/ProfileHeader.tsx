@@ -26,6 +26,7 @@ import { InPageAnchor } from "@/components/ui/InPageAnchor";
 import { forceHeaderCollapse } from "@/lib/programmaticScroll";
 import type { Prospect } from "@/types/prospect";
 import type { TierHitRateDatum } from "@/lib/analytics";
+import { isGenerationalScore } from "@/lib/scoreDisplay";
 
 export function ProfileHeader({
   prospect,
@@ -382,14 +383,14 @@ export function ProfileHeader({
                 <div className="mt-2 flex flex-wrap items-end gap-x-3 gap-y-1 sm:mt-3">
                   <div
                     className="px-2 py-0.5"
-                    style={displayScore === 100 ? { WebkitTextStroke: "1.5px #FACC15", paintOrder: "stroke fill" } : undefined}
+                    style={isGenerationalScore(displayScore) ? { WebkitTextStroke: "1.5px #FACC15", paintOrder: "stroke fill" } : undefined}
                   >
                     <div className="font-headline text-5xl leading-[0.78] tabular-nums sm:text-6xl" style={{ color: tier ? getTierColor(tier) : undefined }}>{typeof animatedScore === "number" ? animatedScore.toFixed(1) : "—"}</div>
                   </div>
                   <div className="pb-1">
                     <div
                       className="inline-block px-1.5"
-                      style={displayScore === 100 && tier === "Elite" ? { WebkitTextStroke: "1px #FACC15", paintOrder: "stroke fill" } : undefined}
+                      style={isGenerationalScore(displayScore) && tier === "Elite" ? { WebkitTextStroke: "1px #FACC15", paintOrder: "stroke fill" } : undefined}
                     >
                       <div className="font-headline text-lg uppercase leading-none sm:text-xl" style={{ color: tier ? getTierColor(tier) : undefined }}>{tier ?? "—"}</div>
                     </div>

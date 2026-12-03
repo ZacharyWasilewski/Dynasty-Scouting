@@ -4,6 +4,7 @@ import { DialogSurface } from "@/components/ui/DialogSurface";
 import { useEffect, useRef, useState } from "react";
 import { Info, X } from "@/components/ui/SiteIcons";
 import { cn } from "@/lib/utils";
+import { isGenerationalScore } from "@/lib/scoreDisplay";
 
 /**
  * The primary grade, presented as typography rather than a ring —
@@ -29,7 +30,7 @@ export function GradeDisplay({
   const [showPopup, setShowPopup] = useState(false);
   const [displayValue, setDisplayValue] = useState(value);
   const previousValue = useRef(value);
-  const isPerfect = value === 100 && tierLabel === "Elite";
+  const isPerfect = isGenerationalScore(value) && tierLabel === "Elite";
 
   useEffect(() => {
     const from = previousValue.current;

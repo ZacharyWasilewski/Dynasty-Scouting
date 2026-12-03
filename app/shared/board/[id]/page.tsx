@@ -9,6 +9,7 @@ import { getTierColor } from "@/lib/tiers";
 import { getDDScore, getDDTier } from "@/lib/ddScore";
 import { query } from "@/lib/db";
 import { getProspects } from "@/lib/googleSheets";
+import { isGenerationalScore } from "@/lib/scoreDisplay";
 
 export const dynamic = "force-dynamic";
 
@@ -79,7 +80,7 @@ export default async function SharedBoardPage({ params }: { params: { id: string
                   >
                     {score?.toFixed(1) ?? "—"}
                   </span>
-                  {tier && <TierBadge tier={tier} perfectScore={score === 100} />}
+                  {tier && <TierBadge tier={tier} perfectScore={isGenerationalScore(score)} />}
                 </Link>
               );
             })}

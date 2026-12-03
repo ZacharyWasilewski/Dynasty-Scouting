@@ -27,6 +27,7 @@ import { getTierColor, getTierForStageScore } from "@/lib/tiers";
 import { WatchlistButton } from "@/components/watchlist/WatchlistButton";
 import type { Tier, Prospect } from "@/types/prospect";
 import type { PositionTheme } from "@/lib/positionThemes";
+import { isGenerationalScore } from "@/lib/scoreDisplay";
 
 type SortKey = "rank" | "name" | "school" | "preDraftScore" | "score" | "tier" | "draftClass";
 
@@ -491,7 +492,7 @@ export function PositionExplorer({
                     {currentTier ? (
                       <TierBadge
                         tier={currentTier}
-                        perfectScore={(scoreType === "auto" ? getDDScore(p, format) : scoreForType(p, scoreType, format)) === 100}
+                        perfectScore={isGenerationalScore(scoreType === "auto" ? getDDScore(p, format) : scoreForType(p, scoreType, format))}
                       />
                     ) : (
                       "—"
@@ -546,7 +547,7 @@ export function PositionExplorer({
                   </span>
                   <DeltaIndicator delta={scoreDeltas[p.id]} />
                   {currentTier ? (
-                    <TierBadge tier={currentTier} perfectScore={(scoreType === "auto" ? getDDScore(p, format) : scoreForType(p, scoreType, format)) === 100} />
+                    <TierBadge tier={currentTier} perfectScore={isGenerationalScore(scoreType === "auto" ? getDDScore(p, format) : scoreForType(p, scoreType, format))} />
                   ) : (
                     <span className="text-xs text-ink-tertiary">—</span>
                   )}
