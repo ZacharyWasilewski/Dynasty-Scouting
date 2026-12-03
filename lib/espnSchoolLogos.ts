@@ -57,13 +57,16 @@ export function pickTeamId(abbreviation: string, items: Item[]): string | undefi
 async function resolveLogo(abbreviation: string): Promise<string | null> {
   const name = SCHOOL_NAMES[abbreviation];
   if (!name) return null;
-  const urls = [name, `${name} football`, `${name} college football`].flatMap((term) => {
+  // The plain-name searches resolved 123/128 schools; the football-qualified ones are only a fallback
+  // for the stragglers, tried last so they never crowd out (or rate-limit) the first two.
+  const mk = (term: string, limit: number) => {
     const q = encodeURIComponent(term);
     return [
-      `https://site.web.api.espn.com/apis/search/v2?region=us&lang=en&query=${q}&limit=25&mode=prefix&page=1`,
-      `https://site.web.api.espn.com/apis/common/v3/search?query=${q}&limit=25&type=team&sport=football`,
+      `https://site.web.api.espn.com/apis/search/v2?region=us&lang=en&query=${q}&limit=${limit}&mode=prefix&page=1`,
+      `https://site.web.api.espn.com/apis/common/v3/search?query=${q}&limit=${limit}&type=team&sport=football`,
     ];
-  });
+  };
+  const urls = [...mk(name, 10), ...mk(`${name} football`, 25)];
   for (const url of urls) {
     const res = await get(url);
     if (!res || !res.ok) continue;
@@ -100,6 +103,20 @@ async function fill(todo: string[]): Promise<void> {
         cache.set(abbr, { url, expires: Date.now() + (url ? TTL_HIT_MS : TTL_MISS_MS) });
       })
     );
+  }
+  // One slower retry for anything that missed (often a timeout or throttle, not a real miss).
+  for (const abbr of [...missed]) {
+    let url: string | null = null;
+    try {
+      url = await resolveLogo(abbr);
+    } catch {
+      url = null;
+    }
+    if (url) {
+      hit++;
+      missed.splice(missed.indexOf(abbr), 1);
+      cache.set(abbr, { url, expires: Date.now() + TTL_HIT_MS });
+    }
   }
   console.error(`[espn-school-logos] lookup pass done: ${hit}/${todo.length} schools resolved${missed.length ? `; unresolved: ${missed.join(", ")}` : ""}`);
 }
