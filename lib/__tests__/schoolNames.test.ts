@@ -22,3 +22,13 @@ describe("schoolMatchesSubtitle", () => {
     expect(schoolMatchesSubtitle("OSU", "Free Agent")).toBeNull();
   });
 });
+
+describe("schoolMatchesSubtitle: accents and punctuation", () => {
+  it("handles San José State and Hawai'i", () => {
+    expect(schoolMatchesSubtitle("SJSU", "San José State Spartans")).toBe(true);
+    expect(schoolMatchesSubtitle("HAW", "Hawai'i Rainbow Warriors")).toBe(true);
+    expect(schoolMatchesSubtitle("SDSU", "San Diego State Aztecs")).toBe(true);
+    expect(schoolMatchesSubtitle("MIAMI OH", "Miami (OH) RedHawks")).toBe(true);
+    expect(schoolMatchesSubtitle("MIA", "Miami Hurricanes")).toBe(true);
+  });
+});

@@ -83,6 +83,7 @@ async function resolveLogo(abbreviation: string): Promise<string | null> {
 
 async function fill(todo: string[]): Promise<void> {
   let hit = 0;
+  const missed: string[] = [];
   for (let i = 0; i < todo.length; i += CONCURRENCY) {
     await Promise.all(
       todo.slice(i, i + CONCURRENCY).map(async (abbr) => {
@@ -93,11 +94,12 @@ async function fill(todo: string[]): Promise<void> {
           url = null;
         }
         if (url) hit++;
+        else missed.push(abbr);
         cache.set(abbr, { url, expires: Date.now() + (url ? TTL_HIT_MS : TTL_MISS_MS) });
       })
     );
   }
-  console.error(`[espn-school-logos] lookup pass done: ${hit}/${todo.length} schools resolved`);
+  console.error(`[espn-school-logos] lookup pass done: ${hit}/${todo.length} schools resolved${missed.length ? `; unresolved: ${missed.join(", ")}` : ""}`);
 }
 
 /** Cached logos (uppercase abbreviation -> URL) for `schools`; starts a background lookup for the rest. */
