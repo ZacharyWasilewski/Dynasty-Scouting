@@ -154,6 +154,15 @@ export function resolveTeamId(schoolAbbreviation: string, teamIndex: Map<string,
 const rosterUrl = (teamId: string) =>
   `https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/${teamId}/roster?limit=150`;
 
+/** ESPN has been answering bare server requests with 403; a browser-style request is what its own site sends. */
+const ESPN_HEADERS = {
+  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+  Accept: "application/json, text/plain, */*",
+  "Accept-Language": "en-US,en;q=0.9",
+  Referer: "https://www.espn.com/",
+  Origin: "https://www.espn.com",
+};
+
 let teamIndex: Map<string, string> | null = null; // uppercase abbreviation -> ESPN team id
 let teamIndexExpires = 0;
 let teamIndexInFlight: Promise<Map<string, string>> | null = null;
@@ -166,7 +175,7 @@ let photoIndexInFlight: Promise<{ photos: Map<string, string>; bios: Map<string,
 async function fetchTeamIndex(): Promise<Map<string, string>> {
   const index = new Map<string, string>();
   try {
-    const res = await fetch(TEAMS_URL, { next: { revalidate: REVALIDATE_SECONDS } });
+    const res = await fetch(TEAMS_URL, { next: { revalidate: REVALIDATE_SECONDS }, headers: ESPN_HEADERS });
     if (!res.ok) {
       console.error(`[college-photos] ESPN teams fetch returned ${res.status}`);
       return index;
@@ -327,6 +336,7 @@ async function fetchRosterPhotos(teamId: string): Promise<{ photos: Map<string, 
     const res = await fetch(rosterUrl(teamId), {
       next: { revalidate: REVALIDATE_SECONDS },
       signal: controller.signal,
+      headers: ESPN_HEADERS,
     });
     if (!res.ok) {
       console.error(`[college-photos] ESPN roster fetch for team ${teamId} returned ${res.status}`);

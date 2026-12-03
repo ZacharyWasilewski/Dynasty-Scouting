@@ -1,4 +1,5 @@
 import { matchKey } from "@/lib/collegePhotos";
+import { schoolMatchesSubtitle } from "@/lib/schoolNames";
 
 /**
  * Last-resort headshots for drafted players Sleeper no longer lists
@@ -38,6 +39,8 @@ const cache = new Map<string, CacheEntry>();
 /** College prospects are cached apart from drafted players so a same-named pair can't share an entry. */
 const cacheKey = (name: string, college = false): string => (college ? "college:" : "") + matchKey(name);
 let inFlight: Promise<void> | null = null;
+/** College lookups run on their own slot so they are never queued behind the (much larger) drafted-player pass. */
+let collegeInFlight: Promise<void> | null = null;
 let missLogged = 0;
 
 interface SearchItem {
@@ -85,6 +88,7 @@ interface Candidate {
   id: string;
   leagueId: string;
   text: string;
+  subtitle: string;
 }
 
 function toCandidates(items: SearchItem[], key: string): Candidate[] {
@@ -102,7 +106,7 @@ function toCandidates(items: SearchItem[], key: string): Candidate[] {
     if (uid && !uid.includes("~a:")) continue;
     const leagueId = /~l:(\d+)/.exec(uid)?.[1] ?? (item.league === "nfl" ? "28" : "");
     if (leagueId !== "28" && leagueId !== "23") continue;
-    out.push({ id, leagueId, text: `${item.position ?? ""} ${item.subtitle ?? ""} ${item.description ?? ""}`.toUpperCase() });
+    out.push({ id, leagueId, text: `${item.position ?? ""} ${item.subtitle ?? ""} ${item.description ?? ""}`.toUpperCase(), subtitle: item.subtitle ?? "" });
   }
   return out;
 }
@@ -167,7 +171,7 @@ async function fetchBio(id: string, leagueId: string): Promise<{ heightIn?: numb
   return out;
 }
 
-async function resolveOne(name: string, position: string, college = false): Promise<Resolved> {
+async function resolveOne(name: string, position: string, college = false, school?: string): Promise<Resolved> {
   const key = matchKey(name);
   let anySearchOk = false;
   let candidates: Candidate[] = [];
@@ -202,7 +206,16 @@ async function resolveOne(name: string, position: string, college = false): Prom
   let ids = [...new Set(pool.map((c) => c.id))];
   if (ids.length > 1) {
     const byPos = pool.filter((c) => c.text.includes(position.toUpperCase()));
-    ids = [...new Set(byPos.map((c) => c.id))];
+    // For college prospects, a same-named player at a different school is not him.
+    // Only ever narrows: unknown schools or unreadable subtitles leave the set alone.
+    const bySchool = (list: Candidate[]) => (college ? list.filter((c) => schoolMatchesSubtitle(school, c.subtitle) !== false) : list);
+    const narrowed = bySchool(byPos);
+    ids = [...new Set((narrowed.length > 0 ? narrowed : byPos.length === 0 ? bySchool(pool) : byPos).map((c) => c.id))];
+    if (ids.length > 1 && college) {
+      const exact = pool.filter((c) => schoolMatchesSubtitle(school, c.subtitle) === true && (byPos.length === 0 || byPos.includes(c)));
+      const exactIds = [...new Set(exact.map((c) => c.id))];
+      if (exactIds.length === 1) ids = exactIds;
+    }
   }
   if (ids.length !== 1) return { url: null, outcome: "ambiguous" };
   const chosen = pool.find((c) => c.id === ids[0])!;
@@ -221,15 +234,15 @@ async function resolveOne(name: string, position: string, college = false): Prom
   return img2 && img2.ok ? { url: combiner, outcome: "hit", ...bio } : { url: null, outcome: "image-missing", ...bio };
 }
 
-async function fillCache(targets: { name: string; position: string; college?: boolean }[]): Promise<void> {
+async function fillCache(targets: { name: string; position: string; college?: boolean; school?: string }[]): Promise<void> {
   for (let i = 0; i < targets.length; i += CONCURRENCY) {
     const batch = targets.slice(i, i + CONCURRENCY);
     await Promise.all(
-      batch.map(async ({ name, position, college }) => {
+      batch.map(async ({ name, position, college, school }) => {
         let url: string | null = null;
         let bio: { heightIn?: number; weightLbs?: number } = {};
         try {
-          const result = await resolveOne(name, position, college);
+          const result = await resolveOne(name, position, college, school);
           url = result.url;
           bio = { heightIn: result.heightIn, weightLbs: result.weightLbs };
           if (result.outcome !== "hit" && missLogged < 40) {
@@ -293,10 +306,10 @@ export function getEspnNflBios(): Map<string, { heightIn?: number; weightLbs?: n
  * entries. Returns normalized name -> headshot URL for what is cached so far
  * and starts a background lookup for the rest. Never waits on ESPN.
  */
-export function getEspnCollegePhotosIfReady(players: { name: string; position: string }[]): Map<string, string> {
+export function getEspnCollegePhotosIfReady(players: { name: string; position: string; school?: string }[]): Map<string, string> {
   const now = Date.now();
   const result = new Map<string, string>();
-  const todo: { name: string; position: string; college: boolean }[] = [];
+  const todo: { name: string; position: string; college: boolean; school?: string }[] = [];
   const seen = new Set<string>();
   for (const p of players) {
     const key = matchKey(p.name);
@@ -309,9 +322,9 @@ export function getEspnCollegePhotosIfReady(players: { name: string; position: s
       todo.push({ ...p, college: true });
     }
   }
-  if (todo.length > 0 && !inFlight) {
-    inFlight = fillCache(todo).finally(() => {
-      inFlight = null;
+  if (todo.length > 0 && !collegeInFlight) {
+    collegeInFlight = fillCache(todo).finally(() => {
+      collegeInFlight = null;
     });
   }
   return result;

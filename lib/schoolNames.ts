@@ -1,0 +1,52 @@
+/**
+ * School abbreviations used in the sheet -> the school name ESPN prints in a
+ * player's search-result subtitle (e.g. "Ohio State Buckeyes"). Used only to
+ * break ties when several college players share a name and position.
+ */
+export const SCHOOL_NAMES: Record<string, string> = {
+  ARI: "arizona", ARK: "arkansas", ASU: "arizona state", AUB: "auburn", BAMA: "alabama", BAY: "baylor",
+  BC: "boston college", BSU: "boise state", BYU: "byu", CAL: "california", CIN: "cincinnati", CLEM: "clemson",
+  COL: "colorado", CUSE: "syracuse", DUKE: "duke", ECU: "east carolina", FLA: "florida", "FRES ST.": "fresno state",
+  FSU: "florida state", "GA ST.": "georgia state", "GA TECH": "georgia tech", HOU: "houston", ILL: "illinois",
+  IOWA: "iowa", ISU: "iowa state", IU: "indiana", KAN: "kansas", KSU: "kansas state", "LA TECH": "louisiana tech",
+  LIB: "liberty", LOU: "louisville", LSU: "lsu", MARY: "maryland", MEM: "memphis", MIA: "miami",
+  MICH: "michigan", MINN: "minnesota", MISS: "ole miss", "MISS ST.": "mississippi state", MIZZ: "missouri",
+  NAVY: "navy", "NC ST.": "nc state", ND: "notre dame", NDSU: "north dakota state", NEB: "nebraska",
+  NW: "northwestern", "OK ST.": "oklahoma state", ORE: "oregon", OSU: "ohio state", OU: "oklahoma",
+  PITT: "pittsburgh", PSU: "penn state", PUR: "purdue", RUT: "rutgers", SC: "south carolina", SMU: "smu",
+  STAN: "stanford", TAMU: "texas a&m", TCU: "tcu", TEM: "temple", TENN: "tennessee", TEX: "texas",
+  TOL: "toledo", TTU: "texas tech", UAB: "uab", UCF: "ucf", UCLA: "ucla", UCONN: "uconn", UGA: "georgia",
+  UK: "kentucky", UNC: "north carolina", UNLV: "unlv", UNT: "north texas", USC: "usc", UTAH: "utah",
+  UTSA: "utsa", "VA TECH": "virginia tech", VAN: "vanderbilt", WAKE: "wake forest", WASH: "washington",
+  WF: "wake forest", WIS: "wisconsin", WVU: "west virginia",
+};
+
+/** Names that share a prefix with one above; only used so the longest-prefix rule can tell them apart. */
+const EXTRA_NAMES = [
+  "michigan state", "miami oh", "miami ohio", "ohio", "oregon state", "utah state", "washington state",
+  "southern miss", "usf", "south florida", "georgia southern", "north carolina a&t", "north carolina central",
+  "texas state", "texas san antonio", "kansas city", "iowa western", "arizona western", "boston university",
+];
+
+const norm = (s: string): string =>
+  s.toLowerCase().replace(/\([^)]*\)/g, (m) => m.replace(/[^a-z]/g, "")).replace(/&/g, " and ").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+
+const ALL_NAMES = [...new Set([...Object.values(SCHOOL_NAMES), ...EXTRA_NAMES])].map((n) => norm(n)).sort((a, b) => b.length - a.length);
+
+/**
+ * true  -> the subtitle names this school
+ * false -> the subtitle names a different school
+ * null  -> unknown school, or a subtitle we can't read; callers must not use it to decide
+ */
+export function schoolMatchesSubtitle(schoolAbbreviation: string | undefined, subtitle: string | undefined): boolean | null {
+  if (!schoolAbbreviation || !subtitle) return null;
+  const target = SCHOOL_NAMES[schoolAbbreviation.toUpperCase()];
+  if (!target) return null;
+  const sub = norm(subtitle);
+  if (!sub) return null;
+  const targetNorm = norm(target);
+  // The longest known school name that prefixes the subtitle is the school it names.
+  const best = ALL_NAMES.find((n) => sub === n || sub.startsWith(n + " "));
+  if (!best) return null;
+  return best === targetNorm;
+}

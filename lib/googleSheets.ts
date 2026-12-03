@@ -1611,7 +1611,7 @@ async function fetchLiveSheetData(): Promise<SheetData> {
         const cb = lookupCollegeBio(collegeBioIndex, p.name, p.school);
         return !lookupCollegePhoto(collegePhotoIndex, p.name, p.school) || cb?.heightIn === undefined || cb?.weightLbs === undefined;
       })
-      .map((p) => ({ name: p.name, position: p.position }))
+      .map((p) => ({ name: p.name, position: p.position, school: p.school }))
   );
   assignProspectPhotos(prospects, photoIndex, collegePhotoIndex, bioIndex, collegeBioIndex, espnFallbackIndex, getEspnNflBios(), getNflverseBiosIfReady(), espnCollegeIndex, getEspnCollegeBios());
   assignSchoolLogos(prospects, logoIndex);
