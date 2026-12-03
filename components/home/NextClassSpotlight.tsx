@@ -144,7 +144,9 @@ export function NextClassSpotlight({ prospects, classYear }: { prospects: Prospe
                 {featured.prospect.position}
                 {featured.prospect.school && (
                   <>
-                    · <SchoolLogo url={featured.prospect.schoolLogoUrl} size={13} /> {featured.prospect.school}
+                    <span aria-hidden="true">·</span>
+                    <SchoolLogo url={featured.prospect.schoolLogoUrl} size={13} />
+                    <span>{featured.prospect.school}</span>
                   </>
                 )}
               </p>
@@ -187,7 +189,9 @@ export function NextClassSpotlight({ prospects, classYear }: { prospects: Prospe
                       {p.position}
                       {p.school && (
                         <>
-                          · <SchoolLogo url={p.schoolLogoUrl} size={10} /> {p.school}
+                          <span aria-hidden="true">·</span>
+                          <SchoolLogo url={p.schoolLogoUrl} size={10} />
+                          <span>{p.school}</span>
                         </>
                       )}
                     </p>

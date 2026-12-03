@@ -17,7 +17,9 @@ function MoverRow({ mover, positive }: { mover: ScoreMover; positive: boolean })
           {mover.position}
           {mover.school && (
             <>
-              · <SchoolLogo url={mover.schoolLogoUrl} size={12} /> {mover.school}
+              <span aria-hidden="true">·</span>
+              <SchoolLogo url={mover.schoolLogoUrl} size={12} />
+              <span>{mover.school}</span>
             </>
           )}
         </p>
@@ -37,16 +39,18 @@ export function Trending({ risers, fallers }: { risers: ScoreMover[]; fallers: S
   const hasMovers = risers.length > 0 || fallers.length > 0;
 
   return (
-    <section className={`border-b border-border bg-surface ${hasMovers ? "py-12 sm:py-24" : "py-14"}`}>
+    <section className={`border-b border-border bg-surface ${hasMovers ? "py-12 sm:py-24" : "py-10"}`}>
       <Container>
         <div className="max-w-2xl">
           <span className="font-headline text-sm uppercase text-accent">Pre-Draft Movers</span>
-          <h2 className="mt-3 font-headline text-4xl uppercase leading-[0.95] tracking-tight text-ink sm:text-5xl">
+          <h2 className={`mt-3 font-headline uppercase leading-[0.95] tracking-tight text-ink ${hasMovers ? "text-4xl sm:text-5xl" : "text-3xl sm:text-4xl"}`}>
             Trending
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-ink-secondary">
-            Pre-Draft Score movement for devy prospects, a sheet update, a new data point, or a re-grade.
-          </p>
+          {hasMovers && (
+            <p className="mt-4 text-base leading-relaxed text-ink-secondary">
+              Pre-Draft Score movement for devy prospects, a sheet update, a new data point, or a re-grade.
+            </p>
+          )}
         </div>
 
         {!hasMovers ? (
@@ -56,7 +60,7 @@ export function Trending({ risers, fallers }: { risers: ScoreMover[]; fallers: S
           // has moved since the last one. Reduced section padding
           // (py-14 vs. the full py-24) so this doesn't hold as much
           // homepage real estate as the populated version would.
-          <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-dashed border-border-strong bg-surface px-4 py-3">
             <p className="text-sm text-ink-tertiary">
               No movement recorded since the last update yet. The board updates when new data changes a
               prospect&apos;s grade.

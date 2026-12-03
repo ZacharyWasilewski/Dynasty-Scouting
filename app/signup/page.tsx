@@ -51,7 +51,7 @@ export default function SignupPage() {
           <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-accent/40 bg-accent/10 text-accent">
             <UserPlus className="h-4 w-4" strokeWidth={1.75} />
           </span>
-          <h1 className="font-display text-2xl font-semibold tracking-tightest text-ink">
+          <h1 className="font-headline text-3xl uppercase leading-none tracking-tight text-ink">
             Create an account
           </h1>
         </div>

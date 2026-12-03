@@ -122,7 +122,7 @@ export function DraftProjection({
             <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
               <div>
                 <p className="font-headline text-sm uppercase text-ink-tertiary">Model tier span</p>
-                <h3 className="mt-2 font-headline text-4xl uppercase leading-none text-ink sm:text-5xl">
+                <h3 className="mt-2 font-headline text-4xl uppercase leading-none text-balance text-ink sm:text-[44px]">
                   {projection.label}
                 </h3>
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-ink-tertiary">

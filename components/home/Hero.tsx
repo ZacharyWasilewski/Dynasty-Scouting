@@ -54,8 +54,6 @@ export function Hero({ prospects, activeClassYear }: { prospects: Prospect[]; ac
   }, []);
 
   const featured = topByPosition(prospects, format);
-  const featuredTop = featured.length > 0 ? featured[0] : undefined;
-  const topScore = featuredTop ? Math.round(featuredTop.score) : undefined;
 
   // Positions are based on real score, but with only ~340px of
   // height and up to 4 labels, two positions with genuinely close
@@ -87,28 +85,13 @@ export function Hero({ prospects, activeClassYear }: { prospects: Prospect[]; ac
 
   return (
     <section className="relative overflow-hidden border-b border-border bg-void bg-rule-lines">
-      {/* Mobile's own version of the data-as-imagery moment — not
-          the full scale visual (there's no room to put that beside
-          the headline at phone width without cramping both), just a
-          big ghost numeral sitting behind the text as texture.
-          Purely decorative and behind the content (pointer-events-
-          none, negative z-index), so there's no risk of it
-          interfering with the actual, interactive hero content in
-          front of it. */}
-      {topScore !== undefined && (
-        <div
-          className="pointer-events-none absolute -right-16 -top-10 select-none font-headline text-[220px] leading-none text-ink opacity-[0.04] lg:hidden"
-        >
-          {topScore}
-        </div>
-      )}
       <Container className="relative grid grid-cols-1 gap-10 py-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-12 lg:py-20 xl:gap-20 xl:py-24">
         <div className="animate-fade-in-up [animation-delay:0ms]">
           <Badge tone="outline" className="animate-fade-in-up [animation-delay:0ms]">
             {activeClassYear ? `${activeClassYear} Draft Cycle · In Progress` : "Live Prospect Database"}
           </Badge>
 
-          <h1 className="mt-4 animate-fade-in-up font-headline text-4xl uppercase leading-[0.9] tracking-tight text-ink [animation-delay:120ms] sm:text-6xl lg:text-7xl xl:text-8xl">
+          <h1 className="mt-4 animate-fade-in-up font-headline text-[clamp(40px,14vw,54px)] uppercase leading-[0.9] tracking-tight text-ink [animation-delay:120ms] sm:text-6xl lg:text-7xl xl:text-8xl">
             <span className="whitespace-nowrap">Every Prospect.</span>
             <br />
             <span className="text-accent">One Score.</span>

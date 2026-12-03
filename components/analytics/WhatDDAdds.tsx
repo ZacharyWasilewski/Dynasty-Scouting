@@ -39,7 +39,7 @@ export function WhatDDAdds({ prospects }: { prospects: Prospect[] }) {
         Draft capital is known only after the NFL Draft. DD&apos;s pre-draft evaluation is designed to use information available before that event; the final DD Score can then incorporate post-draft context such as draft capital and opportunity. These are different questions, so this page keeps them separate rather than pretending one number answers both.
       </p>
 
-      <div className="mt-6 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-6 grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
         {[
           ["Pre-Draft Score", "Before the NFL Draft", "Prospect signals without actual NFL draft position."],
           ["O.I.S.", "Opportunity-independent", "Quantitative evaluation without qualitative opportunity."],

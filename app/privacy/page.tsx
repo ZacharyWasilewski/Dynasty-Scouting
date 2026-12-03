@@ -11,7 +11,7 @@ export default function PrivacyPage() {
   return (
     <main className="py-10 sm:py-16">
       <Container className="max-w-3xl">
-        <h1 className="font-display text-3xl font-semibold tracking-tightest text-ink">Privacy &amp; Data Handling</h1>
+        <h1 className="font-headline text-5xl uppercase leading-[0.95] tracking-tight text-ink sm:text-6xl">Privacy &amp; Data Handling</h1>
         <p className="mt-3 text-sm text-ink-tertiary">Updated September 19, 2026</p>
         <p className="mt-5 text-base leading-relaxed text-ink-secondary">This page describes how the Dynasty Database application handles information when you research prospects, create an account, and use saved tools.</p>
         <div className="mt-8 space-y-8 text-sm leading-relaxed text-ink-secondary">

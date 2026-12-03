@@ -63,13 +63,13 @@ export function SubScoreSignalChart({ signals }: { signals: PositionSubScoreSign
             Scroll to see all →
           </p>
           <div className="overflow-x-auto pb-1">
-            <div className="flex items-end gap-4" style={{ minWidth: withData.length * GROUP_WIDTH }}>
+            <div className="flex items-end gap-2" style={{ minWidth: withData.length * 92 }}>
               {withData.map((s) => {
                 const bottomPx = mounted ? ((s.bottomHitRate ?? 0) / 100) * drawable : 0;
                 const topPx = mounted ? ((s.topHitRate ?? 0) / 100) * drawable : 0;
 
                 return (
-                  <div key={s.index} className="flex shrink-0 flex-col items-center gap-2" style={{ width: GROUP_WIDTH }}>
+                  <div key={s.index} className="flex min-w-0 flex-1 flex-col items-center gap-2" style={{ minWidth: 84, maxWidth: GROUP_WIDTH }}>
                     <div className="flex items-end gap-2" style={{ height: BAR_AREA_HEIGHT }}>
                       <div className="relative flex flex-col items-center justify-end" style={{ width: BAR_WIDTH, height: BAR_AREA_HEIGHT }}>
                         <span

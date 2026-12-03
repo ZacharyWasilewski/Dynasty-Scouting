@@ -15,6 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import { TierBadge } from "@/components/rankings/TierBadge";
 import { SchoolLogo } from "@/components/ui/SchoolLogo";
+import { ScoreBar } from "@/components/ui/ScoreBar";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FilterSelect } from "@/components/rankings/FilterSelect";
 import { ScoreTypeSelect } from "@/components/rankings/ScoreTypeSelect";
@@ -315,14 +316,14 @@ export function PositionExplorer({
             onChange={(e) => handleQueryChange(e.target.value)}
             placeholder={`Search ${theme.label.toLowerCase()} or school`}
             aria-label={`Search ${theme.label.toLowerCase()} or school`}
-            className="w-full border border-border-strong bg-surface py-2.5 pl-9 pr-3 text-base text-ink placeholder:text-ink-tertiary transition-colors duration-150 focus:outline-none"
+            className="h-10 w-full rounded-lg border border-border-strong bg-surface py-0 pl-9 pr-3 text-base text-ink md:text-sm placeholder:text-ink-tertiary transition-colors duration-150 focus:outline-none"
             onFocus={(e) => (e.currentTarget.style.borderColor = theme.accent)}
             onBlur={(e) => (e.currentTarget.style.borderColor = "")}
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex h-9 border border-border-strong bg-surface p-0.5" role="group" aria-label="Quarterback format">
+          <div className="inline-flex h-10 rounded-lg border border-border-strong bg-surface p-0.5" role="group" aria-label="Quarterback format">
               {(["1QB", "SUPERFLEX"] as const).map((value) => (
                 <button
                   key={value}
@@ -333,7 +334,7 @@ export function PositionExplorer({
                     replaceListingParams((params) => { params.delete("page"); });
                   }}
                   className={cn(
-                    "h-full whitespace-nowrap px-2.5 font-mono text-[10px] font-semibold uppercase tracking-widest2 transition-colors sm:px-3 sm:text-[11px]",
+                    "h-full whitespace-nowrap rounded-md px-2.5 font-mono text-[10px] font-semibold uppercase tracking-widest2 transition-colors sm:px-3 sm:text-[11px]",
                     qbFormat === value ? "bg-accent text-white" : "text-ink-secondary hover:text-ink"
                   )}
                   aria-pressed={qbFormat === value}
@@ -343,7 +344,7 @@ export function PositionExplorer({
               ))}
             </div>
 
-          <div className="inline-flex h-9 border border-border-strong bg-surface p-0.5">
+          <div className="inline-flex h-10 rounded-lg border border-border-strong bg-surface p-0.5">
             <button
               type="button"
               onClick={() => {
@@ -353,7 +354,7 @@ export function PositionExplorer({
               }}
               aria-pressed={tep}
               className={cn(
-                "h-full whitespace-nowrap px-3 font-mono text-[10px] font-semibold uppercase tracking-widest2 transition-colors duration-150",
+                "h-full whitespace-nowrap rounded-md px-3 font-mono text-[10px] font-semibold uppercase tracking-widest2 transition-colors duration-150",
                 tep ? "bg-accent text-white" : "text-ink-secondary hover:text-ink"
               )}
             >
@@ -392,7 +393,7 @@ export function PositionExplorer({
           {filtersActive && (
             <button
               onClick={clearFilters}
-              className="flex items-center gap-1.5 border border-border px-3 py-2.5 text-sm text-ink-secondary transition-colors duration-150 hover:text-ink"
+              className="flex h-10 items-center gap-1.5 rounded-lg border border-border px-3 text-sm text-ink-secondary transition-colors duration-150 hover:text-ink"
             >
               <X className="h-3.5 w-3.5" />
               Clear
@@ -440,7 +441,7 @@ export function PositionExplorer({
           forcing horizontal scroll. */}
       <div ref={listingTopRef} className="scroll-mt-24" />
       {pageItems.length > 0 && (
-        <div className="mt-3 hidden overflow-x-auto border border-border sm:block">
+        <div className="mt-3 hidden overflow-x-auto rounded-lg border border-border sm:block">
           <table className="w-full min-w-0 border-collapse text-sm sm:min-w-[720px]">
             <thead>
               <tr className="bg-surface-raised">
@@ -487,6 +488,11 @@ export function PositionExplorer({
                       : scoreForType(p, scoreType, format))?.toFixed(1) ?? unavailableText(p)}
                     {stageTag(p) && <span className="ml-1 text-[10px] font-semibold uppercase text-ink-tertiary">{stageTag(p)}</span>}
                     {scoreType === "auto" && <DeltaIndicator delta={scoreDeltas[p.id]} />}
+                    <ScoreBar
+                      className="ml-auto mt-1"
+                      value={(scoreType === "auto" ? getDDScore(p, format) ?? getDisplayedPreDraftScore(p, format) : scoreForType(p, scoreType, format)) ?? undefined}
+                      color={currentTier ? getTierColor(currentTier) : undefined}
+                    />
                   </td>
                   <td className="whitespace-nowrap px-1.5 py-4 sm:px-4">
                     {currentTier ? (
@@ -508,7 +514,7 @@ export function PositionExplorer({
 
       {/* MOBILE CARD LIST — below sm, replaces the table above entirely. */}
       {pageItems.length > 0 && (
-        <div className="mt-3 border border-border sm:hidden">
+        <div className="mt-3 overflow-hidden rounded-lg border border-border sm:hidden">
           {pageItems.map((p) => {
             const currentTier = tierFor(p);
             return (
@@ -546,6 +552,11 @@ export function PositionExplorer({
                     {stageTag(p) && <span className="ml-1 text-[10px] font-semibold uppercase text-ink-tertiary">{stageTag(p)}</span>}
                   </span>
                   <DeltaIndicator delta={scoreDeltas[p.id]} />
+                  <ScoreBar
+                    className="w-14"
+                    value={(scoreType === "auto" ? getDDScore(p, format) ?? getDisplayedPreDraftScore(p, format) : scoreForType(p, scoreType, format)) ?? undefined}
+                    color={currentTier ? getTierColor(currentTier) : undefined}
+                  />
                   {currentTier ? (
                     <TierBadge tier={currentTier} perfectScore={isGenerationalScore(scoreType === "auto" ? getDDScore(p, format) : scoreForType(p, scoreType, format))} />
                   ) : (

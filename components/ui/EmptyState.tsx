@@ -30,7 +30,11 @@ export function EmptyState({ icon: Icon, title, description, action, children, c
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-3 border border-border bg-surface px-6 py-16 text-center",
+        "flex flex-col items-center gap-3 rounded-lg border border-border bg-surface px-6 py-16 text-center",
+        // Logged-out "Log in to…" gates share one compact, centred
+        // card on every page instead of stretching to the page width.
+        action?.href.startsWith("/login") &&
+          "mx-auto w-full max-w-md rounded-xl py-12 shadow-[0_8px_30px_-12px_rgba(20,22,27,0.18)]",
         className
       )}
     >

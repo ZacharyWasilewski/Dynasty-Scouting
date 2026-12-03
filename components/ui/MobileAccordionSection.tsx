@@ -24,10 +24,13 @@ export function MobileAccordionSection({
   title,
   defaultOpen = false,
   children,
+  contentClassName,
 }: {
   title: string;
   defaultOpen?: boolean;
   children: ReactNode;
+  /** Desktop (sm+) layout for the content wrapper, e.g. a grid so several cards sit side by side. Defaults to a plain block. */
+  contentClassName?: string;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const [mounted, setMounted] = useState(defaultOpen);
@@ -55,7 +58,7 @@ export function MobileAccordionSection({
       </button>
       <div
         id={contentId}
-        className={cn(open ? "block" : "hidden", "sm:!block")}
+        className={cn(open ? "block" : "hidden", contentClassName ?? "sm:!block")}
       >
         {mounted ? children : null}
       </div>

@@ -179,8 +179,8 @@ export default async function AnalyticsPage() {
                 </p>
               </div>
 
-              <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-2">
-                <MobileAccordionSection title="Model Inputs">
+              <div className="mt-8">
+                <MobileAccordionSection title="Model Inputs" contentClassName="sm:!grid sm:gap-5 lg:grid-cols-2">
                   <DashboardCard title="Positional Score and Historical Outcomes">
                     <CalibrationCurveChart prospects={prospects} />
                   </DashboardCard>
@@ -190,8 +190,8 @@ export default async function AnalyticsPage() {
                 </MobileAccordionSection>
               </div>
 
-              <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)]">
-                <MobileAccordionSection title="Tier Hit Rates">
+              <div className="mt-5">
+                <MobileAccordionSection title="Tier Hit Rates" contentClassName="sm:!grid sm:gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)]">
                   <DashboardCard title="Tier Hit Rates">
                     <TierHitRates prospects={prospects} />
                   </DashboardCard>

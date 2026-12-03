@@ -97,7 +97,7 @@ export function ClassesIndex({ prospects }: { prospects: Prospect[] }) {
             <span className="hidden font-headline text-sm uppercase text-ink-tertiary sm:block">Live evaluation timeline</span>
           </div>
 
-          <div className="mt-8 grid gap-px border border-border bg-border lg:grid-cols-3">
+          <div className="mt-8 grid gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-3">
             {featured.map((year, index) => {
               const count = counts.get(year) ?? 0;
               const meta = classMeta(year, count, currentYear);

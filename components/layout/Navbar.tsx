@@ -314,7 +314,7 @@ export function Navbar({ featuredClassYear }: { featuredClassYear?: string }) {
                   <ClassMark className="h-4 w-4" strokeWidth={1.75} />
                 </span>
                 <span className="flex flex-col leading-tight">
-                  <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-ink-tertiary">Current class</span>
+                  <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-ink-tertiary">Upcoming class</span>
                   <span className="font-mono text-[13px] font-semibold tabular-nums text-accent">{featuredClassYear}</span>
                 </span>
               </Link>

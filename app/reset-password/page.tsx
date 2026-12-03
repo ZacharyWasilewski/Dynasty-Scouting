@@ -71,7 +71,7 @@ export default function ResetPasswordPage() {
           <span className="mx-auto flex h-10 w-10 items-center justify-center border border-riser/40 bg-riser/10 text-riser">
             <CheckCircle2 className="h-4 w-4" strokeWidth={1.75} />
           </span>
-          <h1 className="mt-3 font-display text-xl font-semibold text-ink">Password updated</h1>
+          <h1 className="mt-3 font-headline text-3xl uppercase leading-none tracking-tight text-ink">Password updated</h1>
           <p className="mt-2 text-sm text-ink-secondary">Taking you to log in…</p>
         </Container>
       </main>
@@ -86,7 +86,7 @@ export default function ResetPasswordPage() {
           <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-accent/40 bg-accent/10 text-accent">
             <KeyRound className="h-4 w-4" strokeWidth={1.75} />
           </span>
-          <h1 className="font-display text-2xl font-semibold tracking-tightest text-ink">
+          <h1 className="font-headline text-3xl uppercase leading-none tracking-tight text-ink">
             Set a new password
           </h1>
         </div>

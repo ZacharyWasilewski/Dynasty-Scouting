@@ -509,13 +509,13 @@ export function ProfileHeader({
                 }}
                 aria-current={activeTab === id ? "page" : undefined}
                 className={cn(
-                  "flex items-center justify-center px-1 py-4 font-mono text-[10px] uppercase tracking-wide text-ink-secondary hover:bg-surface hover:text-accent sm:py-2.5 sm:text-[11px] sm:tracking-widest2",
+                  "flex items-center justify-center px-1 py-4 text-xs font-medium text-ink-secondary hover:bg-surface hover:text-accent sm:py-3 sm:text-sm",
                   // Just the blue text, no underline/background — the
                   // divider lines between cells already give this bar
                   // its structure; the underline plus background swap
                   // on top of that was reported as looking heavier and
                   // worse than the plain inactive tabs, not better.
-                  activeTab === id && "text-accent"
+                  activeTab === id && "font-semibold text-accent"
                 )}
               >
                 <span className="sm:hidden">{short}</span>
