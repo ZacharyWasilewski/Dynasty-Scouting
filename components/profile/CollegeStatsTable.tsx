@@ -1,9 +1,41 @@
 import { STATS_COLUMNS, careerTotals, type CollegeSeasonRow, type StatsPosition } from "@/lib/collegeStatsModel";
 import { cn } from "@/lib/utils";
 
+const TWO_WORD_MASCOTS = new Set([
+  "horned frogs", "crimson tide", "fighting irish", "red raiders", "golden eagles", "blue devils", "yellow jackets", "mean green",
+  "green wave", "rainbow warriors", "scarlet knights", "nittany lions", "tar heels", "demon deacons", "wolf pack", "sun devils",
+  "black knights", "golden gophers", "golden bears", "golden flashes", "golden hurricane", "red storm", "fighting illini", "blue hens",
+  "red wolves", "red hawks", "blue raiders", "ragin cajuns", "thundering herd", "mountain hawks", "river hawks", "flying dutchmen",
+  "razorbacks", "blue jays", "big green", "black bears", "gray wolves", "sea hawks", "war eagles", "fighting hawks", "purple eagles",
+  "fighting camels", "golden lions", "crimson hawks", "green hornets", "orange men", "mountain lions", "blue demons", "red foxes",
+  "great danes", "bald eagles", "yellow jackets", "delta devils", "fighting saints", "wild cats", "blue hose", "big red", "tigers cats",
+]);
+const ONE_WORD_MASCOTS = new Set([
+  "vandals", "wildcats", "bulldogs", "tigers", "bears", "bruins", "buckeyes", "badgers", "boilermakers", "broncos", "cardinals", "cougars",
+  "cowboys", "ducks", "eagles", "falcons", "gators", "hawkeyes", "hokies", "hoosiers", "huskies", "jayhawks", "knights", "longhorns",
+  "midshipmen", "miners", "mountaineers", "aggies", "owls", "panthers", "rebels", "seminoles", "sooners", "spartans", "terrapins",
+  "trojans", "utes", "volunteers", "vols", "wolverines", "wolfpack", "commodores", "gamecocks", "orange", "hurricanes", "cyclones",
+  "cavaliers", "hoyas", "pirates", "rams", "rockets", "zips", "bobcats", "bearcats", "bison", "blazers", "chippewas", "cardinal",
+  "cornhuskers", "huskers", "colonels", "cowgirls", "dukes", "49ers", "flames", "friars", "grizzlies", "hornets", "huskies",
+  "lancers", "lobos", "lumberjacks", "matadors", "mavericks", "minutemen", "monarchs", "mustangs", "norse", "paladins", "patriots",
+  "penguins", "phoenix", "raiders", "ramblers", "ravens", "redhawks", "roadrunners", "salukis", "seawolves", "skyhawks", "spiders",
+  "tribe", "toreros", "vikings", "warhawks", "warriors", "wolves", "yellowjackets", "anteaters", "aztecs", "beavers", "billikens",
+  "bluejays", "buccaneers", "camels", "catamounts", "chanticleers", "cougar", "crusaders", "dragons", "explorers", "gaels", "govs",
+  "governors", "greyhounds", "highlanders", "hilltoppers", "hornet", "jaguars", "jackrabbits", "lakers", "leathernecks", "lions",
+  "mocs", "musketeers", "nighthawks", "peacocks", "pioneers", "retrievers", "saints", "seahawks", "sharks", "tars",
+  "thunderbirds", "titans", "tommies", "tritons", "zags", "bengals", "pack", "rattlers", "braves",
+  "bulls", "cadets", "demons", "devils", "gophers", "bearkats", "fightin", "hatters", "blackbirds", "jaspers", "peacocks", "stags",
+]);
+
+/** Ensures only the school name shows: drops a trailing mascot ("Idaho Vandals" -> "Idaho"). */
 function prettyTeam(slug: string | undefined): string {
   if (!slug) return "";
-  return slug.split("-").map((w) => (w.length <= 3 ? w.toUpperCase() : w[0]!.toUpperCase() + w.slice(1))).join(" ");
+  let words = slug.split("-").filter(Boolean);
+  if (words.length > 2 && TWO_WORD_MASCOTS.has(words.slice(-2).join(" ").toLowerCase())) words = words.slice(0, -2);
+  else if (words.length > 1 && TWO_WORD_MASCOTS.has(words.slice(-2).join(" ").toLowerCase()) && words.length === 2) words = words.slice(0, -2);
+  else if (words.length > 1 && ONE_WORD_MASCOTS.has(words[words.length - 1]!.toLowerCase())) words = words.slice(0, -1);
+  if (words.length === 0) return "";
+  return words.map((w) => (w.length <= 3 ? w.toUpperCase() : w[0]!.toUpperCase() + w.slice(1))).join(" ");
 }
 
 /**
