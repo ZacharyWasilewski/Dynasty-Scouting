@@ -51,7 +51,7 @@ const TERMS: { term: string; blurb: string }[] = [
   },
   {
     term: "Opportunity",
-    blurb: "The qualitative NFL role/context input used after a player reaches the league. It is distinct from the prospect's underlying pre-draft signals.",
+    blurb: "A qualitative read of the player's landing spot, set on draft night from the team's roster, depth chart and contract situation at the position. It is never revised using later NFL results, and it is distinct from the prospect's underlying college signals.",
   },
   {
     term: "Tier",
@@ -59,7 +59,7 @@ const TERMS: { term: string; blurb: string }[] = [
   },
   {
     term: "Community Rank",
-    blurb: "An alternate ranking sourced from FantasyCalc's crowd-sourced dynasty values, shown for comparison alongside the model's own rank.",
+    blurb: "An alternate ranking sourced from FantasyCalc's dynasty values, which FantasyCalc derives from completed fantasy trades. It is shown for comparison alongside the model's own rank.",
   },
   {
     term: "Team Sync Grade",

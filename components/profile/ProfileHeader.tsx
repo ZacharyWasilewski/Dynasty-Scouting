@@ -423,14 +423,14 @@ export function ProfileHeader({
                   <p className="mt-1 text-xs sm:text-[10px] text-ink-tertiary">{positionRank?.total ?? "—"} in class</p>
                 </div>
                 <div className="row-span-3 grid grid-rows-subgrid border-l border-border p-3 sm:p-4">
-                  <div className="flex items-center gap-1"><p className="text-xs sm:text-[10px] text-ink-tertiary">{tierHistoryLabel(prospect)} Tier Hit Rate</p><TierHitRateInfo stage={tierHistoryLabel(prospect)} position={prospect.position} tier={tier} format={selectedFormat.replace("SUPERFLEX", "Superflex").replace("_TEP", " · TEP")} count={tierHitRate?.count ?? 0} /></div>
+                  <div className="flex items-center gap-1"><p className="text-xs sm:text-[10px] text-ink-tertiary">{tierHistoryLabel(prospect)} Tier Hit Rate</p><TierHitRateInfo stage={tierHistoryLabel(prospect)} position={prospect.position} tier={tier} format={selectedFormat.replace("SUPERFLEX", "Superflex").replace("_TEP", " · TEP")} count={tierHitRate?.count ?? 0} hits={tierHitRate && tierHitRate.hitRate !== null ? Math.round(((tierHitRate.hitRate as number) / 100) * tierHitRate.count) : undefined} /></div>
                   <p className="mt-1 font-headline text-2xl leading-none tabular-nums sm:text-3xl" title={`Historical players at this position in the same ${tierHistoryLabel(prospect)} score tier and league format. HIT / (HIT + MISS); pushes and unresolved outcomes are excluded. This is a cohort rate, not an individual prediction.`} style={{ color: tier && hasTierHitRate ? getTierColor(tier) : undefined }}>{tier && hasTierHitRate && tierHitRate ? `${Math.round(tierHitRate.hitRate as number)}%` : "—"}</p>
                   <p className="mt-1 text-xs sm:text-[10px] text-ink-tertiary">{tier && hasTierHitRate && tierHitRate ? `${Math.round(((tierHitRate.hitRate as number) / 100) * tierHitRate.count)} of ${tierHitRate.count} hit${tierHitRate.count < 10 ? " · Small sample" : ""}` : "No resolved sample"}</p>
                 </div>
               </div>
               {(prospect.finish || prospect.hitMiss) && (
                 <div className="mt-3 flex items-center justify-between gap-4 rounded-xl border border-border bg-void/20 px-4 py-3">
-                  <div><p className="text-xs sm:text-[10px] text-ink-tertiary">Career Outcome</p><div className="mt-1.5">{prospect.finish && <Badge tone="neutral">{prospect.finish}</Badge>}</div></div>
+                  <div><p className="text-xs sm:text-[10px] text-ink-tertiary">Early-Career Outcome</p><div className="mt-1.5">{prospect.finish && <Badge tone="neutral">{prospect.finish}</Badge>}</div></div>
                   {/* hitMiss only ever holds HIT or MISS (never RP —
                       that's stored on `finish` instead, e.g. the
                       test fixture finish: "RP"), which is exactly

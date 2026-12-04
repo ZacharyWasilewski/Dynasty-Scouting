@@ -152,12 +152,12 @@ export function computeCombinedHitRate(
   prospects: Prospect[],
   tiers: string[],
   format: LeagueFormatSelection = DEFAULT_FORMAT
-): { hitRate: number; sampleSize: number } | null {
+): { hitRate: number; sampleSize: number; hits: number } | null {
   const inTiers = prospects.filter((p) => tiers.includes(tierForFormat(p, format) ?? ""));
   const resolved = inTiers.filter((p) => p.hitMiss === "HIT" || p.hitMiss === "MISS");
   if (resolved.length === 0) return null;
   const hits = resolved.filter((p) => p.hitMiss === "HIT").length;
-  return { hitRate: (hits / resolved.length) * 100, sampleSize: resolved.length };
+  return { hitRate: (hits / resolved.length) * 100, sampleSize: resolved.length, hits };
 }
 
 export function computeHitRateByTier(

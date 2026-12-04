@@ -87,7 +87,8 @@ export function OpportunityHitRateChart({ data }: { data: PositionOpportunityHit
             Each bar is the real historical hit rate for every{" "}
             {position} who actually carried that exact Opportunity
             label, the same label you see on a player&apos;s profile,
-            not a converted score. Grayed-out bars have fewer than 4
+            not a converted score. Labels are set on draft night from the
+            team&apos;s roster and contract situation, never from later NFL results. Grayed-out bars have fewer than 4
             resolved players behind them, so a single outcome can swing
             the number a lot; read those as a starting point, not a
             settled result.

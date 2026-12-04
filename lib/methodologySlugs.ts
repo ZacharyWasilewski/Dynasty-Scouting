@@ -22,7 +22,7 @@ export const SUBSCORE_DESCRIPTIONS: Record<string, Record<string, string>> = {
     "Ball Security": "Percentage of passes thrown resulting in an INT.",
     Rushing: "A college QB's rushing yards per game (min. 9 gp.)",
     "Draft Capital": "How early did this player get drafted?",
-    Opportunity: "A qualitative measure of a player's opportunity in the NFL.",
+    Opportunity: "A qualitative read of the player's landing spot on draft night: the team's roster, depth chart and contracts at the position when he was drafted. It is never revised using what happened in the NFL afterward.",
   },
   RB: {
     Size: "BMI",
@@ -30,7 +30,7 @@ export const SUBSCORE_DESCRIPTIONS: Record<string, Record<string, string>> = {
     Receiving: "Shows how effective a RB is at catching passes.",
     Age: "Age of the player at the time of their first NFL game.",
     "Draft Capital": "How early did this player get drafted?",
-    Opportunity: "A qualitative measure of a player's opportunity in the NFL.",
+    Opportunity: "A qualitative read of the player's landing spot on draft night: the team's roster, depth chart and contracts at the position when he was drafted. It is never revised using what happened in the NFL afterward.",
   },
   WR: {
     Production: "How many receiving yards a player put up in their best year.",
@@ -43,7 +43,7 @@ export const SUBSCORE_DESCRIPTIONS: Record<string, Record<string, string>> = {
     // the class independently, then averaged.
     Size: "Height and weight percentile among the class, blended together — not BMI.",
     "Draft Capital": "How early did this player get drafted?",
-    Opportunity: "A qualitative measure of a player's opportunity in the NFL.",
+    Opportunity: "A qualitative read of the player's landing spot on draft night: the team's roster, depth chart and contracts at the position when he was drafted. It is never revised using what happened in the NFL afterward.",
   },
   TE: {
     Production: "How many receiving yards a player put up in their best year.",
@@ -51,7 +51,7 @@ export const SUBSCORE_DESCRIPTIONS: Record<string, Record<string, string>> = {
     "Redzone Threat": "How many touchdowns this player scored.",
     Athleticism: "How athletic a player is relative to their size.",
     "Draft Capital": "How early did this player get drafted?",
-    Opportunity: "A qualitative measure of a player's opportunity in the NFL.",
+    Opportunity: "A qualitative read of the player's landing spot on draft night: the team's roster, depth chart and contracts at the position when he was drafted. It is never revised using what happened in the NFL afterward.",
   },
 };
 

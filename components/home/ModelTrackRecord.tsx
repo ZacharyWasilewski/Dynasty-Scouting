@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Target, Database, Layers, TrendingUp } from "@/components/ui/SiteIcons";
 import { Container } from "@/components/layout/Container";
+import { formatInterval } from "@/lib/wilson";
 import { computeCombinedHitRate, overallStats, selectionFromLeagueFormat } from "@/lib/analytics";
 import { GLOBAL_FORMAT_EVENT, getGlobalFormat } from "@/lib/globalFormat";
 import type { LeagueFormat } from "@/lib/ddScore";
@@ -96,7 +97,10 @@ export function ModelTrackRecord({ prospects }: { prospects: Prospect[] }) {
                 Blue Chip+ Tier Hit Rate
               </p>
               <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-tertiary">
-                Across {topTier.sampleSize} resolved Elite/Blue Chip grades since 2010.
+                Across {topTier.sampleSize} resolved Elite/Blue Chip grades since 2010{formatInterval(topTier.hits, topTier.sampleSize) ? `, with a 95% range of ${formatInterval(topTier.hits, topTier.sampleSize)}` : ""}.
+              </p>
+              <p className="mt-2 max-w-xs text-xs leading-relaxed text-ink-tertiary">
+                A historical group rate, not the chance any one player hits.
               </p>
             </div>
           )}
