@@ -21,6 +21,7 @@ import { MobileAccordionSection } from "@/components/ui/MobileAccordionSection";
 import { InPageAnchor } from "@/components/ui/InPageAnchor";
 import { ModelVsCapitalSummary } from "@/components/analytics/ModelVsCapitalSummary";
 import { WhatDDAdds } from "@/components/analytics/WhatDDAdds";
+import { ValidationLadder } from "@/components/analytics/ValidationLadder";
 import { getProspects } from "@/lib/googleSheets";
 import { getDataFreshness } from "@/lib/dbMetadata";
 import { isClassMature } from "@/lib/classMaturity";
@@ -152,6 +153,7 @@ export default async function AnalyticsPage() {
                 <div className="mt-8">
                   <ModelVsCapitalSummary prospects={prospects} />
                   <div className="mt-5"><WhatDDAdds prospects={prospects} /></div>
+                  <div className="mt-5"><ValidationLadder /></div>
                 </div>
 
                 <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(360px,.85fr)]">

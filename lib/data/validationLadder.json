@@ -1,0 +1,169 @@
+{
+ "testYears": [
+  2015,
+  2023
+ ],
+ "n": 679,
+ "hits": 136,
+ "baseRate": 0.2,
+ "method": "Each class from 2015 to 2023 is scored by a model that was fit only on classes before it (walk-forward). Published scores are shown as published (fixed weights, not refit), so they carry some hindsight in how the weights were chosen.",
+ "postDraft": [
+  {
+   "key": "capital",
+   "label": "NFL draft pick only",
+   "kind": "refit",
+   "note": "Baseline: where the player was drafted.",
+   "auc": 0.836,
+   "ci": [
+    0.795,
+    0.872
+   ]
+  },
+  {
+   "key": "cap_metrics",
+   "label": "Draft pick + college metrics",
+   "kind": "refit",
+   "note": "Adds the college-metric portion of the score.",
+   "auc": 0.838,
+   "ci": [
+    0.796,
+    0.874
+   ]
+  },
+  {
+   "key": "cap_opp",
+   "label": "Draft pick + opportunity label",
+   "kind": "refit",
+   "note": "Adds the draft-night landing-spot label.",
+   "auc": 0.866,
+   "ci": [
+    0.833,
+    0.895
+   ]
+  },
+  {
+   "key": "cap_metrics_opp",
+   "label": "Draft pick + metrics + opportunity",
+   "kind": "refit",
+   "note": "All three inputs, weights refit each year.",
+   "auc": 0.869,
+   "ci": [
+    0.833,
+    0.898
+   ]
+  },
+  {
+   "key": "pro",
+   "label": "Published Prospect Score",
+   "kind": "published",
+   "note": "The score as published on the site.",
+   "auc": 0.855,
+   "ci": [
+    0.818,
+    0.888
+   ]
+  }
+ ],
+ "preDraft": [
+  {
+   "key": "mock",
+   "label": "Mock-draft slot only",
+   "kind": "refit",
+   "note": "Baseline: consensus mock position before the draft.",
+   "auc": 0.837,
+   "ci": [
+    0.792,
+    0.875
+   ]
+  },
+  {
+   "key": "mock_metrics",
+   "label": "Mock slot + college metrics",
+   "kind": "refit",
+   "note": "Adds the college-metric portion.",
+   "auc": 0.837,
+   "ci": [
+    0.791,
+    0.872
+   ]
+  },
+  {
+   "key": "raw",
+   "label": "Published Raw Score",
+   "kind": "published",
+   "note": "College metrics only, no draft information.",
+   "auc": 0.666,
+   "ci": [
+    0.609,
+    0.715
+   ]
+  },
+  {
+   "key": "pre",
+   "label": "Published Pre-Draft Score",
+   "kind": "published",
+   "note": "Metrics plus mock slot, as published.",
+   "auc": 0.797,
+   "ci": [
+    0.749,
+    0.837
+   ]
+  }
+ ],
+ "deltas": [
+  {
+   "a": "cap_opp",
+   "b": "capital",
+   "delta": 0.03,
+   "ci": [
+    0.009,
+    0.052
+   ]
+  },
+  {
+   "a": "cap_metrics",
+   "b": "capital",
+   "delta": 0.002,
+   "ci": [
+    -0.014,
+    0.019
+   ]
+  },
+  {
+   "a": "cap_metrics_opp",
+   "b": "capital",
+   "delta": 0.033,
+   "ci": [
+    0.01,
+    0.058
+   ]
+  },
+  {
+   "a": "pro",
+   "b": "capital",
+   "delta": 0.02,
+   "ci": [
+    -0.01,
+    0.049
+   ]
+  },
+  {
+   "a": "mock_metrics",
+   "b": "mock",
+   "delta": -0.001,
+   "ci": [
+    -0.016,
+    0.014
+   ]
+  },
+  {
+   "a": "pre",
+   "b": "mock",
+   "delta": -0.041,
+   "ci": [
+    -0.075,
+    -0.006
+   ]
+  }
+ ]
+}
