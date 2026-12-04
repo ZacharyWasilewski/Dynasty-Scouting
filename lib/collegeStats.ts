@@ -490,11 +490,19 @@ export async function probePlayer(target: SweepTarget): Promise<Record<string, u
       `https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/athletes/${id}`,
       `https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/athletes/${id}`,
       `https://site.api.espn.com/apis/common/v3/sports/football/college-football/athletes/${id}/stats`,
+      `https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/athletes/${id}/stats?region=us&lang=en&contentorigin=espn&seasontype=2&league=college-football`,
+      `https://site.web.api.espn.com/apis/common/v3/sports/football/college-football/athletes/${id}/stats?region=us&lang=en&contentorigin=espn&league=college-football`,
+      `https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/athletes/${id}/splits?league=college-football`,
+      `https://cdn.espn.com/core/college-football/player/stats/_/id/${id}?xhr=1`,
+      `https://cdn.espn.com/core/nfl/player/stats/_/id/${id}/league/college-football?xhr=1`,
+      `https://www.espn.com/college-football/player/stats/_/id/${id}`,
+      `https://www.espn.com/nfl/player/stats/_/id/${id}`,
     ];
     extras = [];
     for (const url of urls) {
       const r = await fetchJson(url);
-      extras.push({ url: url.replace("https://", ""), status: r.status, bodyStart: (r.text ?? "").slice(0, 300) });
+      const body = r.text ?? "";
+      extras.push({ url: url.replace("https://", ""), status: r.status, length: body.length, hasStatsJson: /receptions|rushingYards|passingYards|"labels"/i.test(body), hasNcaa: /NCAA|college-football/i.test(body), bodyStart: body.slice(0, 200) });
     }
   }
   return { step: "stats", lastCollegeSeason: last, attempts, extras };
