@@ -178,7 +178,7 @@ function collegeCandidates(json: unknown, key: string, fuzzyTarget = ""): Candid
 export interface AthleteChoice { espnId: string; league: "23" | "28" }
 
 export type ResolveResult =
-  | { ok: true; choices: AthleteChoice[] }
+  | { ok: true; choices: AthleteChoice[]; pool?: Candidate[] }
   | { ok: false; outcome: "no-match" | "ambiguous" | "error"; detail: string };
 
 /** What an NFL record says about where the player came from and when he was drafted. */
@@ -291,7 +291,7 @@ export async function resolveCollegeAthlete(name: string, position: string, scho
     const n = new Set(candidates.map((c) => c.id)).size;
     return { ok: false, outcome: n > 1 ? "ambiguous" : "no-match", detail: n > 1 ? `${n} entries match and none could be tied to ${school ?? "the school"}: ${candidates.slice(0, 6).map((c) => `${c.league === "28" ? "nfl" : "cfb"} ${c.id} ${c.subtitle || c.text.trim()}`).join(" ;; ")}` : `the only ESPN record does not match ${school ?? "the school"}` };
   }
-  return { ok: true, choices };
+  return { ok: true, choices, pool: candidates };
 }
 
 /** Does a season's production fit the position (QB passes, RB rushes, WR/TE catches)? */
@@ -308,24 +308,28 @@ function fitsPosition(row: CollegeSeasonRow, position: string): boolean {
  * last college season is draftClass-1 and whose numbers fit the position qualifies. Exactly one
  * must qualify, otherwise nothing is guessed.
  */
-async function pickByStats(candidates: Candidate[], position: string, draftClass?: string): Promise<AthleteChoice[] | null> {
+async function pickByStats(candidates: Candidate[], position: string, draftClass?: string, exclude: string[] = []): Promise<AthleteChoice[] | null> {
   const lastSeason = Number(draftClass) - 1;
   if (!Number.isFinite(lastSeason)) return null;
   const targets = new Map<string, AthleteChoice>();
   for (const c of candidates) {
     if (targets.size >= 10) break;
-    if (c.league === "23") targets.set(c.id, { espnId: c.id, league: "23" });
+    if (c.league === "23") targets.set(`23:${c.id}`, { espnId: c.id, league: "23" });
     else {
       const linked = await linkedCollegeId(c.id);
-      if (linked) targets.set(linked, { espnId: linked, league: "23" });
+      // Current pros share one record for college and NFL; read its college view directly.
+      if (linked) targets.set(`23:${linked}`, { espnId: linked, league: "23" });
+      else targets.set(`28:${c.id}`, { espnId: c.id, league: "28" });
     }
   }
   const passing: AthleteChoice[] = [];
   for (const choice of targets.values()) {
-    for (const url of STATS_URLS(choice.espnId, "23")) {
+    if (exclude.includes(choice.espnId)) continue;
+    for (const url of STATS_URLS(choice.espnId, choice.league)) {
       const r = await fetchJson(url);
       if (r.status !== 200 || !r.json) continue;
-      const rows = parseAthleteStatsResponse(r.json).filter(hasProduction);
+      // Pro seasons on an NFL record are not college seasons.
+      const rows = parseAthleteStatsResponse(r.json).filter(hasProduction).filter((x) => choice.league === "23" || x.season <= lastSeason);
       if (rows.length === 0) continue;
       const last = Math.max(...rows.map((x) => x.season));
       if (last === lastSeason && rows.some((x) => x.season === last && fitsPosition(x, position))) passing.push(choice);
@@ -497,6 +501,15 @@ export async function sweepPlayer(target: SweepTarget): Promise<StatsOutcome> {
       const got = await fetchCollegeStats(choice, seasons, last);
       notes.push(got.detail);
       if (got.rows.length > 0) { fetched = got; used = choice; break; }
+    }
+    if (!fetched && resolved.pool && resolved.pool.length > 1) {
+      // The record we picked had no stats; another same-name record may be the right player.
+      const alt = await pickByStats(resolved.pool, target.position, target.draftClass, resolved.choices.map((c) => c.espnId));
+      for (const choice of alt ?? []) {
+        const got = await fetchCollegeStats(choice, seasons, last);
+        notes.push(`alt ${got.detail}`);
+        if (got.rows.length > 0) { fetched = got; used = choice; break; }
+      }
     }
     if (!fetched) {
       await recordOutcome(target.id, used.espnId, "no-stats", notes.join(" | ").slice(0, 600));
