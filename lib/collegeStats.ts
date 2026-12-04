@@ -139,6 +139,13 @@ async function nflRecordInfo(id: string): Promise<{ college?: string; draftYear?
   return { college: a?.college?.name ?? a?.college?.displayName ?? a?.college?.shortName, draftYear: Number.isFinite(year) && year > 1990 ? year : undefined };
 }
 
+/** The college-football record an NFL record links to ("collegeAthlete" in ESPN's core API). */
+async function linkedCollegeId(nflId: string): Promise<string | undefined> {
+  const r = await fetchJson(`https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/athletes/${nflId}`);
+  const body = r.text ?? "";
+  return /collegeAthlete[^}]*?athletes\/(\d+)/.exec(body)?.[1];
+}
+
 function narrow(pool: Candidate[], position: string, school: string | undefined, bySubtitle: boolean): string[] {
   let ids = [...new Set(pool.map((c) => c.id))];
   if (ids.length <= 1) return ids;
@@ -200,7 +207,12 @@ export async function resolveCollegeAthlete(name: string, position: string, scho
     }
     nflIds = verified;
   }
-  if (nflIds.length === 1) choices.push({ espnId: nflIds[0]!, league: "28" });
+  if (nflIds.length === 1) {
+    // Retired players' college stats sit under a separate college record that the NFL record links to.
+    const linked = await linkedCollegeId(nflIds[0]!);
+    if (linked && !choices.some((c) => c.espnId === linked)) choices.push({ espnId: linked, league: "23" });
+    choices.push({ espnId: nflIds[0]!, league: "28" });
+  }
 
   if (choices.length === 0) {
     const n = new Set(candidates.map((c) => c.id)).size;
@@ -502,7 +514,7 @@ export async function probePlayer(target: SweepTarget): Promise<Record<string, u
     for (const url of urls) {
       const r = await fetchJson(url);
       const body = r.text ?? "";
-      extras.push({ url: url.replace("https://", ""), status: r.status, length: body.length, hasStatsJson: /receptions|rushingYards|passingYards|"labels"/i.test(body), hasNcaa: /NCAA|college-football/i.test(body), bodyStart: body.slice(0, 200) });
+      extras.push({ collegeLink: /collegeAthlete[^}]*?athletes\/(\d+)/.exec(body)?.[1] ?? null, url: url.replace("https://", ""), status: r.status, length: body.length, hasStatsJson: /receptions|rushingYards|passingYards|"labels"/i.test(body), hasNcaa: /NCAA|college-football/i.test(body), bodyStart: body.slice(0, 200) });
     }
   }
   return { step: "stats", lastCollegeSeason: last, attempts, extras };
