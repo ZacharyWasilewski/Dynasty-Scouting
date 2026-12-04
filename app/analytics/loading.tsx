@@ -35,7 +35,7 @@ export default function Loading() {
         <Container>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="border border-border bg-surface p-7">
+              <div key={i} className="rounded-xl border border-border bg-surface p-7">
                 <Skeleton className="h-5 w-48" />
                 <Skeleton className="mt-2 h-3 w-64" />
                 <Skeleton className="mt-6 h-48 w-full" />

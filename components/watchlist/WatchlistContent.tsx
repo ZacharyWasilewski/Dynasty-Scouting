@@ -68,6 +68,7 @@ export function WatchlistContent({ prospects }: { prospects: Prospect[] }) {
               icon={LogIn}
               title="Log in to see your watchlist."
               description="Saved players are tied to your account, so they follow you across devices."
+              preview={{ heading: "Your watchlist" }}
               action={{ label: "Log in", href: `/login?redirect=${encodeURIComponent("/watchlist")}` }}
             />
           ) : !hydrated ? (

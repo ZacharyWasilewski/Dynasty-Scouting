@@ -139,7 +139,7 @@ export function ModelScoresSection({
               <div className="font-headline text-sm uppercase text-ink-tertiary">
                 First to latest stage
               </div>
-              <div className="rounded-full border border-border bg-surface px-3 py-1.5 font-mono text-[10px] uppercase tracking-wide text-accent sm:text-xs">
+              <div className="rounded-full border border-border bg-surface px-3 py-1.5 font-mono text-xs uppercase tracking-wide text-accent sm:text-xs">
                 {movementLabel}
               </div>
             </div>
@@ -162,7 +162,7 @@ export function ModelScoresSection({
                     <div className="mt-1.5 font-data text-xl font-semibold leading-none text-accent sm:text-2xl">
                       {point ? `#${point.rank}` : "—"}
                     </div>
-                    <div className="mt-1 whitespace-nowrap text-[10px] leading-none text-ink-tertiary sm:text-xs">
+                    <div className="mt-1 whitespace-nowrap text-xs leading-none text-ink-tertiary sm:text-xs">
                       {point ? `of ${point.total}` : "Awaiting data"}
                     </div>
                   </div>,

@@ -1,5 +1,6 @@
 "use client";
 
+import { ToggleGroup } from "@/components/ui/ToggleGroup";
 import { useEffect, useMemo, useState } from "react";
 import type { Prospect } from "@/types/prospect";
 import { getCalibrationCurves, type PositionCalibration } from "@/lib/ddScore";
@@ -56,21 +57,7 @@ export function CalibrationCurveChart({ prospects }: { prospects: Prospect[] }) 
             ? "How good the outcome was at each score, on average"
             : "How often players at each score actually hit"}
         </p>
-        <div className="inline-flex border border-border bg-surface p-1">
-          {POSITIONS.map((pos) => (
-            <button
-              key={pos}
-              type="button"
-              onClick={() => setPosition(pos)}
-              aria-pressed={position === pos}
-              className={`px-3 py-1.5 font-mono text-xs uppercase tracking-wide transition-colors duration-150 ${
-                position === pos ? "bg-accent text-void" : "text-ink-tertiary hover:text-ink-secondary"
-              }`}
-            >
-              {pos}
-            </button>
-          ))}
-        </div>
+        <ToggleGroup ariaLabel="Position" options={POSITIONS.map((pos) => ({ value: pos, label: pos }))} value={position} onChange={setPosition} />
       </div>
       <p className="mb-5 font-mono text-[10px] uppercase tracking-widest text-ink-tertiary">
         The same curve is used for 1QB and Superflex because Positional Score is not format-dependent.

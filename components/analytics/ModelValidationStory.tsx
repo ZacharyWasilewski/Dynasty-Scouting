@@ -59,7 +59,7 @@ export function ModelValidationStory({ prospects }: { prospects: Prospect[] }) {
             {stories.map(({ eyebrow, player, score, tone, copy }) => {
               const tier = tierForFormat(player, selection);
               const Icon = tone === "positive" ? TrendingUp : tone === "negative" ? TrendingDown : Target;
-              return <Link key={`${eyebrow}-${player.id}`} href={playerHref(player.id, leagueFormatFromSelection(selection))} className="group border border-border bg-surface p-5 transition-colors hover:border-accent/50 hover:bg-surface-raised">
+              return <Link key={`${eyebrow}-${player.id}`} href={playerHref(player.id, leagueFormatFromSelection(selection))} className="group rounded-xl border border-border bg-surface p-5 transition-colors hover:border-accent/50 hover:bg-surface-raised">
                 <div className="flex items-center justify-between gap-3"><span className="text-[10px] text-ink-tertiary">{eyebrow}</span><Icon className={`h-4 w-4 ${tone === "negative" ? "text-faller" : tone === "positive" ? "text-riser" : "text-accent"}`} /></div>
                 <p className="mt-5 font-headline text-2xl uppercase leading-none text-ink group-hover:text-accent">{player.name}</p>
                 <p className="mt-2 text-xs text-ink-secondary">{player.position} · DD {score.toFixed(1)}</p>

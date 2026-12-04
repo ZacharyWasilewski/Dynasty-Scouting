@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function TeamSyncPage() {
   return (
-    <main className="py-10">
+    <main className="pb-10 pt-9">
       <Container>
         <SectionHeading
           eyebrow="Beta"

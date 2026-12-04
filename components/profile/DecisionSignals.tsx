@@ -45,7 +45,7 @@ export function DecisionSignals({ subScores }: { subScores: SubScore[] | undefin
 
   return (
     <div className="border-t border-border bg-void/15 px-4 py-3 sm:px-5 lg:px-6">
-      <p className="text-[10px] font-semibold text-ink-secondary">
+      <p className="text-xs sm:text-[10px] font-semibold text-ink-secondary">
         Strongest &amp; Weakest Signals
       </p>
       <p className="mt-1.5 text-xs leading-relaxed text-ink-tertiary sm:text-sm">

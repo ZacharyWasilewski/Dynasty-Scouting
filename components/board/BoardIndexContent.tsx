@@ -36,6 +36,7 @@ export function BoardIndexContent({ classYears }: { classYears: string[] }) {
               icon={LogIn}
               title="Log in to build your own board."
               description="Reorder any class into your own personal ranking. It is saved to your account and visible only to you."
+              preview={{ heading: "Your board" }}
               action={{ label: "Log in", href: `/login?redirect=${encodeURIComponent("/board")}` }}
             />
           ) : (

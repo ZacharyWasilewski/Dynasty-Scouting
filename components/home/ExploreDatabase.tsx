@@ -76,7 +76,7 @@ export function ExploreDatabase({ prospects }: { prospects: Prospect[] }) {
                       <span className="font-headline text-4xl leading-none text-ink transition-colors duration-200 group-hover:text-accent sm:text-5xl">
                         {year}
                       </span>
-                      <Badge tone="outline" className="mt-6 w-fit">
+                      <Badge tone="outline" className="mt-6 w-fit whitespace-nowrap px-2 tracking-[0.04em]">
                         {count > 0 ? `${count} prospects` : "Early Look"}
                       </Badge>
                     </CornerFrame>

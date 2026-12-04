@@ -15,7 +15,7 @@ export function DashboardCard({
   className?: string;
 }) {
   return (
-    <div className={`group border border-border bg-surface p-6 transition-all duration-200 ease-out hover:border-border-strong sm:p-7 ${className ?? ""}`}>
+    <div className={`group rounded-xl border border-border bg-surface p-6 transition-all duration-200 ease-out hover:border-border-strong sm:p-7 ${className ?? ""}`}>
       <div className="flex items-start justify-between gap-4">
         <div>
           <h3 className="font-display text-lg font-semibold text-ink">{title}</h3>

@@ -33,6 +33,12 @@ const GAP_CLOSE = 26; // wider distance when the two values are close, so labels
 const SHORT_LABEL: Record<string, string> = {
   "Rounds 4–5": "Rds 4–5",
   "Rounds 6–7+": "Rds 6–7+",
+  // Overall pick-range tiers: the shared word "Picks" made neighbouring axis labels run together.
+  "Picks 1–32": "1–32",
+  "Picks 33–64": "33–64",
+  "Picks 65–100": "65–100",
+  "Picks 101–180": "101–180",
+  "Picks 181+": "181+",
 };
 
 function capitalValue(d: CapitalVsModelDatum, weighted: boolean): number | null {

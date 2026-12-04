@@ -7,6 +7,7 @@ import Link from "next/link";
 import {
   X,
   Layers,
+  ListOrdered,
   GitCompareArrows,
   BarChart3,
   LayoutGrid,
@@ -40,8 +41,13 @@ const TOOL_LINKS = [
 // Classes moved into Research instead of being left alone in a
 // section that would otherwise have had exactly one item.
 
-const MODEL_LINKS = [
+// Same grouping as the desktop nav: Database (Players, Classes), Tools, Research.
+const DATABASE_LINKS = [
+  { label: "Players", href: "/players", icon: ListOrdered },
   { label: "Classes", href: "/classes", icon: Layers },
+];
+
+const MODEL_LINKS = [
   { label: "Analytics", href: "/analytics", icon: BarChart3 },
   { label: "Methodology", href: "/methodology", icon: BookOpen },
   // Was BookOpen here too — the same icon for two different concepts
@@ -111,6 +117,21 @@ export function MobileMoreSheet({ open, onClose }: { open: boolean; onClose: () 
             </div>
           </div>
         )}
+
+        <div className="border-b border-border py-2">
+          <p className="px-4 py-2 text-[10px] text-ink-tertiary">Database</p>
+          {DATABASE_LINKS.map((link) => (
+            <Link
+              key={link.label}
+              href={withFormatParam(link.href, formatQuery)}
+              onClick={handleLinkClick}
+              className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-surface-raised hover:text-ink"
+            >
+              <link.icon className="h-4 w-4" strokeWidth={1.75} />
+              {link.label}
+            </Link>
+          ))}
+        </div>
 
         <div className="border-b border-border py-2">
           <p className="px-4 py-2 text-[10px] text-ink-tertiary">Tools</p>

@@ -37,7 +37,7 @@ function DraftTrack({ projection, color }: { projection: DraftProjectionResult; 
 
   return (
     <div className="mt-7">
-      <div className="mb-2 flex items-center justify-between gap-4 text-[10px] text-ink-tertiary">
+      <div className="mb-2 flex items-center justify-between gap-4 text-xs sm:text-[10px] text-ink-tertiary">
         <span>Rookie draft board</span>
         <span>12-team · 4 rounds</span>
       </div>
@@ -105,7 +105,7 @@ export function DraftProjection({
               <p className="font-headline text-sm uppercase text-accent">Model pick equivalent</p>
             </div>
           </div>
-          <span className="border border-border-strong bg-surface-raised px-3 py-1.5 font-mono text-[10px] uppercase tracking-widest2 text-ink-tertiary">
+          <span className="border border-border-strong bg-surface-raised px-3 py-1.5 font-mono text-xs sm:text-[10px] uppercase tracking-widest2 text-ink-tertiary">
             {FORMAT_LABELS[format]}
           </span>
         </div>
@@ -132,11 +132,11 @@ export function DraftProjection({
 
               <div className="grid min-w-[220px] grid-cols-2 border border-border-strong bg-surface-raised/70">
                 <div className="p-4 sm:p-5">
-                  <p className="text-[10px] text-ink-tertiary">Equivalent pick</p>
+                  <p className="text-xs sm:text-[10px] text-ink-tertiary">Equivalent pick</p>
                   <p className="mt-2 font-headline text-3xl text-ink">{projection.expectedPick ?? "—"}</p>
                 </div>
                 <div className="border-l border-border-strong p-4 sm:p-5">
-                  <p className="text-[10px] text-ink-tertiary">Tier span</p>
+                  <p className="text-xs sm:text-[10px] text-ink-tertiary">Tier span</p>
                   <p className="mt-2 font-headline text-2xl text-ink" style={{ color }}>{projection.rangeLabel}</p>
                 </div>
               </div>
@@ -146,19 +146,19 @@ export function DraftProjection({
 
             <div className="mt-6 grid gap-px border border-border-strong bg-border-strong sm:grid-cols-3">
               <div className="bg-surface px-4 py-3.5">
-                <p className="text-[10px] text-ink-tertiary">Class rank</p>
+                <p className="text-xs sm:text-[10px] text-ink-tertiary">Class rank</p>
                 <p className="mt-1.5 text-sm font-semibold text-ink">#{projection.rank} of {projection.classSize}</p>
               </div>
               <div className="bg-surface px-4 py-3.5">
-                <p className="text-[10px] text-ink-tertiary">Tier window</p>
+                <p className="text-xs sm:text-[10px] text-ink-tertiary">Tier window</p>
                 <p className="mt-1.5 text-sm font-semibold text-ink">
                   {tierWindow > 1 ? `${tierWindow} prospects` : "1 prospect"}
                 </p>
               </div>
               <div className="bg-surface px-4 py-3.5">
-                <p className="text-[10px] text-ink-tertiary">Tier width</p>
+                <p className="text-xs sm:text-[10px] text-ink-tertiary">Tier width</p>
                 <p className="mt-1.5 text-sm font-semibold text-ink">{projectionPrecision.label}</p>
-                <p className="mt-0.5 text-[10px] text-ink-tertiary">{projectionPrecision.detail}</p>
+                <p className="mt-0.5 text-xs sm:text-[10px] text-ink-tertiary">{projectionPrecision.detail}</p>
               </div>
             </div>
           </>

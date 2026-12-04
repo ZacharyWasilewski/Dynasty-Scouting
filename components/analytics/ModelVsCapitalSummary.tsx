@@ -68,7 +68,7 @@ export function ModelVsCapitalSummary({ prospects }: { prospects: Prospect[] }) 
   if (totalN === 0) return null;
 
   return (
-    <div className="border border-border-strong bg-surface p-6 sm:p-8">
+    <div className="rounded-xl border border-border-strong bg-surface p-6 sm:p-8">
       <span className="font-headline text-sm uppercase text-accent">What Does The Model Add?</span>
       <h3 className="mt-2 font-display text-xl font-semibold tracking-tightest text-ink sm:text-2xl">
         Dynasty Database Model vs. Draft Capital
@@ -76,12 +76,12 @@ export function ModelVsCapitalSummary({ prospects }: { prospects: Prospect[] }) 
 
       {!weighted && overallModel !== null && overallCapital !== null && (
         <div className="mt-6 grid grid-cols-2 gap-4 sm:max-w-md">
-          <div className="border border-border bg-void/20 p-4">
+          <div className="rounded-lg border border-border bg-void/20 p-4">
             <p className="font-headline text-sm uppercase text-ink-tertiary">DD Score</p>
             <p className="mt-1 font-data text-3xl font-bold tabular-nums text-accent">{overallModel.toFixed(0)}%</p>
             <p className="mt-1 text-[11px] text-ink-tertiary">top cohort hit rate · n={headlineN}</p>
           </div>
-          <div className="border border-border bg-void/20 p-4">
+          <div className="rounded-lg border border-border bg-void/20 p-4">
             <p className="font-headline text-sm uppercase text-ink-tertiary">Draft Capital</p>
             <p className="mt-1 font-data text-3xl font-bold tabular-nums text-ink-secondary">{overallCapital.toFixed(0)}%</p>
             <p className="mt-1 text-[11px] text-ink-tertiary">top cohort hit rate · n={headlineN}</p>

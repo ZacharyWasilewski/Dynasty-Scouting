@@ -1345,8 +1345,8 @@ export function MockDraftExperience({
             onClick={startSelectedDraft}
             disabled={!mode}
             className={cn(
-              "inline-flex min-h-12 w-full items-center justify-center gap-2 px-5 py-3 text-sm font-semibold transition-colors sm:w-auto",
-              mode ? "bg-accent text-white shadow-[0_12px_28px_-16px_rgba(37,99,235,.9)] hover:bg-accent-dim" : "cursor-not-allowed bg-surface text-ink-tertiary"
+              "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold text-white transition-colors sm:w-auto",
+              mode ? "bg-accent hover:bg-accent-dim" : "cursor-not-allowed bg-accent/60"
             )}
           >
             {!mode ? "Select Draft Type" : mode === "existing" ? "Start Existing Draft" : "Start Draft"}<ChevronRight className="h-4 w-4" />

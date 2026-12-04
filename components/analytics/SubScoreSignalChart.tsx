@@ -1,5 +1,7 @@
 "use client";
 
+import { ToggleGroup } from "@/components/ui/ToggleGroup";
+import { ScrollFade } from "@/components/ui/ScrollFade";
 import { useEffect, useState } from "react";
 import type { PositionSubScoreSignal } from "@/lib/analytics";
 import { useAnalyticsPosition, type AnalyticsPosition } from "@/components/analytics/AnalyticsPositionContext";
@@ -38,21 +40,7 @@ export function SubScoreSignalChart({ signals }: { signals: PositionSubScoreSign
         <p className="font-mono text-[11px] uppercase tracking-wide text-ink-tertiary">
           Top third vs. bottom third hit rate, per input
         </p>
-        <div className="inline-flex border border-border bg-surface p-1">
-          {POSITIONS.map((pos) => (
-            <button
-              key={pos}
-              type="button"
-              onClick={() => setPosition(pos)}
-              aria-pressed={position === pos}
-              className={`px-3 py-1.5 font-mono text-xs uppercase tracking-wide transition-colors duration-150 ${
-                position === pos ? "bg-accent text-void" : "text-ink-tertiary hover:text-ink-secondary"
-              }`}
-            >
-              {pos}
-            </button>
-          ))}
-        </div>
+        <ToggleGroup ariaLabel="Position" options={POSITIONS.map((pos) => ({ value: pos, label: pos }))} value={position} onChange={setPosition} />
       </div>
 
       {withData.length === 0 ? (
@@ -62,7 +50,7 @@ export function SubScoreSignalChart({ signals }: { signals: PositionSubScoreSign
           <p className="mb-1.5 text-[10px] text-ink-tertiary sm:hidden">
             Scroll to see all →
           </p>
-          <div className="overflow-x-auto pb-1">
+          <ScrollFade>
             <div className="flex items-end gap-2" style={{ minWidth: withData.length * 92 }}>
               {withData.map((s) => {
                 const bottomPx = mounted ? ((s.bottomHitRate ?? 0) / 100) * drawable : 0;
@@ -109,7 +97,7 @@ export function SubScoreSignalChart({ signals }: { signals: PositionSubScoreSign
                 );
               })}
             </div>
-          </div>
+          </ScrollFade>
 
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
             <span className="flex items-center gap-1.5 font-mono text-[11px] text-ink-tertiary">

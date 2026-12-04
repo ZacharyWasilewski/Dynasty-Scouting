@@ -1,5 +1,6 @@
 "use client";
 
+import { ScrollFade } from "@/components/ui/ScrollFade";
 import { useEffect, useState } from "react";
 import { BarChart2 } from "@/components/ui/SiteIcons";
 
@@ -61,7 +62,7 @@ export function RoundBreakdownChart({
       <p className="mb-1.5 text-[10px] text-ink-tertiary sm:hidden">
         Scroll to see all →
       </p>
-      <div className="overflow-x-auto pb-1">
+      <ScrollFade>
         <div
           className="flex items-end gap-4"
           style={{ height, minWidth: `${data.length * (MIN_GROUP_PX + 16)}px` }}
@@ -69,7 +70,7 @@ export function RoundBreakdownChart({
           {data.map((c) => (
             <div
               key={c.label}
-              className="flex h-full shrink-0 flex-col items-center justify-end gap-2"
+              className="flex h-full shrink-0 grow flex-col items-center justify-end gap-2"
               style={{ minWidth: MIN_GROUP_PX }}
             >
               <div className="flex w-full flex-1 items-end justify-center" style={{ gap: BAR_GAP_PX }}>
@@ -107,7 +108,7 @@ export function RoundBreakdownChart({
             </div>
           ))}
         </div>
-      </div>
+      </ScrollFade>
 
       <div className="mt-5 flex flex-wrap items-center gap-4">
         {ROUND_LABELS.map((label, i) => (

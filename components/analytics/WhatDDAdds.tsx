@@ -32,7 +32,7 @@ export function WhatDDAdds({ prospects }: { prospects: Prospect[] }) {
   const preDraftCount = prospects.filter(p => p.preDraftScore !== undefined && p.hasDraftData !== true).length;
 
   return (
-    <section className="border border-border-strong bg-surface p-6 sm:p-8">
+    <section className="rounded-xl border border-border-strong bg-surface p-6 sm:p-8">
       <span className="font-headline text-sm uppercase text-accent">What DD Adds Beyond Draft Capital</span>
       <h3 className="mt-2 font-display text-xl font-semibold tracking-tightest text-ink sm:text-2xl">Separate the signal from the outcome</h3>
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-secondary">
@@ -55,7 +55,7 @@ export function WhatDDAdds({ prospects }: { prospects: Prospect[] }) {
       </div>
 
       <div className="mt-7 grid gap-5 lg:grid-cols-2">
-        <div className="border border-border bg-void/20 p-5">
+        <div className="rounded-lg border border-border bg-void/20 p-5">
           <p className="font-headline text-sm uppercase text-ink-tertiary">Does DD separate players within a pick band?</p>
           <p className="mt-2 text-sm leading-relaxed text-ink-secondary">Within each NFL overall-pick band, players are split into the higher and lower halves by DD Score. A gap here means the model is adding ordering information beyond simply knowing the pick band.</p>
           <div className="mt-4 space-y-2">
@@ -69,7 +69,7 @@ export function WhatDDAdds({ prospects }: { prospects: Prospect[] }) {
           </div>
         </div>
 
-        <div className="border border-border bg-void/20 p-5">
+        <div className="rounded-lg border border-border bg-void/20 p-5">
           <p className="font-headline text-sm uppercase text-ink-tertiary">Where the model can add context</p>
           <p className="mt-2 text-sm leading-relaxed text-ink-secondary">These examples are selected mechanically from the current dataset, not hand-picked marketing stories.</p>
           <div className="mt-4 space-y-4">

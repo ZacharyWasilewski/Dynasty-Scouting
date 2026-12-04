@@ -1,5 +1,7 @@
 "use client";
 
+import { ToggleGroup } from "@/components/ui/ToggleGroup";
+import { ScrollFade } from "@/components/ui/ScrollFade";
 import { useEffect, useState } from "react";
 import type { PositionOpportunityHitRates } from "@/lib/analytics";
 import { useAnalyticsPosition, type AnalyticsPosition } from "@/components/analytics/AnalyticsPositionContext";
@@ -32,21 +34,7 @@ export function OpportunityHitRateChart({ data }: { data: PositionOpportunityHit
         <p className="font-mono text-[11px] uppercase tracking-wide text-ink-tertiary">
           Real hit rate for each Opportunity label
         </p>
-        <div className="inline-flex border border-border bg-surface p-1">
-          {POSITIONS.map((pos) => (
-            <button
-              key={pos}
-              type="button"
-              onClick={() => setPosition(pos)}
-              aria-pressed={position === pos}
-              className={`px-3 py-1.5 font-mono text-xs uppercase tracking-wide transition-colors duration-150 ${
-                position === pos ? "bg-accent text-void" : "text-ink-tertiary hover:text-ink-secondary"
-              }`}
-            >
-              {pos}
-            </button>
-          ))}
-        </div>
+        <ToggleGroup ariaLabel="Position" options={POSITIONS.map((pos) => ({ value: pos, label: pos }))} value={position} onChange={setPosition} />
       </div>
 
       {!active || active.options.length === 0 ? (
@@ -56,7 +44,7 @@ export function OpportunityHitRateChart({ data }: { data: PositionOpportunityHit
           <p className="mb-1.5 text-[10px] text-ink-tertiary sm:hidden">
             Scroll to see all →
           </p>
-          <div className="overflow-x-auto pb-1">
+          <ScrollFade>
             <div
               className="flex items-end gap-3"
               style={{ height: BAR_AREA_HEIGHT + LABEL_AREA_PX, minWidth: active.options.length * MIN_COLUMN_PX }}
@@ -93,7 +81,7 @@ export function OpportunityHitRateChart({ data }: { data: PositionOpportunityHit
                 );
               })}
             </div>
-          </div>
+          </ScrollFade>
 
           <p className="mt-4 max-w-xl text-xs leading-relaxed text-ink-tertiary">
             Each bar is the real historical hit rate for every{" "}

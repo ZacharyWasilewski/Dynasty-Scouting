@@ -78,6 +78,7 @@ export function SavedMockDraftsContent() {
               icon={LogIn}
               title="Log in to see your saved mock drafts."
               description="Every draft you complete while logged in is saved to your account automatically, so you can look back on it any time."
+              preview={{ heading: "Your mock drafts" }}
               action={{ label: "Log in", href: `/login?redirect=${encodeURIComponent("/mock-drafts")}` }}
             />
           ) : loadError ? (

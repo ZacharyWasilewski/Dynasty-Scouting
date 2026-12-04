@@ -32,7 +32,7 @@ const STAGES = [
 
 export function CalibrationExplainer() {
   return (
-    <div className="border border-border bg-surface p-6 sm:p-8">
+    <div className="rounded-xl border border-border bg-surface p-6 sm:p-8">
       <span className="font-headline text-sm uppercase text-accent">How A Score Is Built</span>
       <h3 className="mt-2 font-display text-xl font-semibold tracking-tightest text-ink sm:text-2xl">
         From raw profile to final grade
@@ -46,7 +46,7 @@ export function CalibrationExplainer() {
       <div className="mt-6 flex flex-col gap-0 sm:flex-row sm:items-stretch sm:gap-0">
         {STAGES.map((stage, i) => (
           <div key={stage.label} className="flex flex-1 items-stretch">
-            <div className="flex-1 border border-border bg-surface-raised p-4">
+            <div className="flex-1 rounded-lg border border-border bg-surface-raised p-4">
               <p className="font-headline text-sm uppercase text-ink-tertiary">{stage.label}</p>
               <p className="mt-1.5 text-sm font-medium text-ink">{stage.plain}</p>
               <p className="mt-2 text-xs leading-relaxed text-ink-tertiary">{stage.detail}</p>

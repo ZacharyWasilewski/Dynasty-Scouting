@@ -23,11 +23,14 @@ interface EmptyStateProps {
    *  "clear filters" (not navigation) and needs the current position's
    *  own theme color rather than the site accent. */
   children?: React.ReactNode;
+  /** Logged-out gates only: a faded skeleton of what the page looks like once
+   *  signed in (placeholder bars, no real data) so the page is not just one small card. */
+  preview?: { heading: string; rows?: number };
   className?: string;
 }
 
-export function EmptyState({ icon: Icon, title, description, action, children, className }: EmptyStateProps) {
-  return (
+export function EmptyState({ icon: Icon, title, description, action, children, className, preview }: EmptyStateProps) {
+  const card = (
     <div
       className={cn(
         "flex flex-col items-center gap-3 rounded-lg border border-border bg-surface px-6 py-16 text-center",
@@ -47,6 +50,27 @@ export function EmptyState({ icon: Icon, title, description, action, children, c
         </Button>
       )}
       {children}
+    </div>
+  );
+  if (!preview) return card;
+  const rows = preview.rows ?? 5;
+  return (
+    <div className="relative mx-auto w-full max-w-3xl">
+      <div aria-hidden="true" className="overflow-hidden rounded-xl border border-border bg-surface">
+        <div className="flex items-center justify-between border-b border-border px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-widest2 text-ink-tertiary">
+          <span>{preview.heading}</span>
+          <span>Example</span>
+        </div>
+        {Array.from({ length: rows }, (_, i) => (
+          <div key={i} className="flex items-center gap-4 border-b border-border px-4 py-3 last:border-b-0">
+            <span className="w-5 font-mono text-xs text-ink-tertiary">{i + 1}</span>
+            <span className="h-3 rounded bg-border" style={{ width: `${46 - i * 4}%` }} />
+            <span className="ml-auto h-3 w-10 rounded bg-accent/25" />
+          </div>
+        ))}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 top-11 bg-gradient-to-b from-void/30 to-void" />
+      </div>
+      <div className="-mt-24 relative z-10 px-4">{card}</div>
     </div>
   );
 }

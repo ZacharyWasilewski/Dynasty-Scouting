@@ -24,11 +24,12 @@ export function ToggleGroup<T extends string | number>({
   value: T;
   onChange: (value: T) => void;
   ariaLabel?: string;
-  fullWidth?: boolean;
+  /** true: always stretch; "mobile": stretch below sm, content width from sm up. */
+  fullWidth?: boolean | "mobile";
   className?: string;
 }) {
   return (
-    <div className={cn(CONTAINER, fullWidth && "flex w-full", className)} role="group" aria-label={ariaLabel}>
+    <div className={cn(CONTAINER, fullWidth === true && "flex w-full", fullWidth === "mobile" && "flex w-full sm:inline-flex sm:w-auto", className)} role="group" aria-label={ariaLabel}>
       {options.map((option) => {
         const active = option.value === value;
         return (
@@ -37,7 +38,7 @@ export function ToggleGroup<T extends string | number>({
             type="button"
             onClick={() => onChange(option.value)}
             aria-pressed={active}
-            className={cn(SEGMENT, fullWidth && "flex-1", active ? ON : OFF)}
+            className={cn(SEGMENT, fullWidth === true && "flex-1", fullWidth === "mobile" && "flex-1 sm:flex-none", active ? ON : OFF)}
           >
             {option.label}
           </button>

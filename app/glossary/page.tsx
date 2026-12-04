@@ -81,12 +81,13 @@ export default function GlossaryPage() {
   return (
     <main>
       <SectionIntro
+        variant="utility"
         icon={BookOpen}
         eyebrow="Reference"
         title="Glossary"
         description="Quick definitions for the terms used across the site. For a full breakdown of how the model works, see the Methodology page."
       >
-        <Link href="/methodology" className="mt-4 inline-block font-mono text-xs text-accent hover:underline">
+        <Link href="/methodology" className="inline-block text-sm font-medium text-accent hover:underline">
           Read the full methodology →
         </Link>
       </SectionIntro>

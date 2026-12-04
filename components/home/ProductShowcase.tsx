@@ -63,7 +63,7 @@ export function ProductShowcase({ prospects }: { prospects: Prospect[] }) {
         </div>
 
         <div className="mt-12 grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
-          <Link href="/players" prefetch={false} className="group border border-border bg-void p-6 transition-colors hover:border-accent/50 sm:p-8">
+          <Link href="/players" prefetch={false} className="group rounded-xl border border-border bg-void p-6 transition-colors hover:border-accent/50 sm:p-8">
             <div className="flex items-center justify-between gap-4">
               <Search className="h-5 w-5 text-accent" />
               <span className="text-[10px] text-ink-tertiary">Live board · {format.replace("_", " ")}</span>
@@ -92,15 +92,15 @@ export function ProductShowcase({ prospects }: { prospects: Prospect[] }) {
             </div>
           </Link>
 
-          <Link href="/classes" prefetch={false} className="group flex min-h-[360px] flex-col border border-border bg-void p-6 transition-colors hover:border-accent/50 sm:p-8">
+          <Link href="/classes" prefetch={false} className="group flex flex-col rounded-xl border border-border bg-void p-6 transition-colors hover:border-accent/50 sm:p-8">
             <div className="flex items-center justify-between gap-4">
               <History className="h-5 w-5 text-accent" />
               <span className="text-[10px] text-ink-tertiary">Historical lab</span>
             </div>
-            <div className="mt-auto pt-12">
+            <div className="mt-10">
               <span className="font-headline text-sm uppercase text-ink-tertiary">Resolved outcomes</span>
               <h3 className="mt-2 font-headline text-3xl uppercase leading-tight text-ink sm:text-4xl">Revisit the board</h3>
-              <p className="mt-4 text-sm leading-relaxed text-ink-secondary">
+              <p className="mt-4 text-pretty text-sm leading-relaxed text-ink-secondary">
                 Go back through past classes and inspect the same grades alongside the outcomes now recorded in the database.
               </p>
               <div className="mt-6 border-y border-border py-3 text-xs text-ink-tertiary">
