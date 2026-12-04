@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser, isAdminUser } from "@/lib/auth";
 import { getProspects } from "@/lib/googleSheets";
-import { cancelSweep, getSweepProgress, getSweepSummary, probePlayer, startSweep, type SweepTarget } from "@/lib/collegeStats";
+import { cancelSweep, getSweepProgress, getSweepSamples, getSweepSummary, probePlayer, startSweep, type SweepTarget } from "@/lib/collegeStats";
 import { statsPositionFor } from "@/lib/collegeStatsModel";
 import { checkRateLimit } from "@/lib/rateLimit";
 
@@ -17,7 +17,7 @@ async function guard(): Promise<NextResponse | null> {
 export async function GET() {
   const denied = await guard();
   if (denied) return denied;
-  return NextResponse.json({ progress: getSweepProgress(), summary: await getSweepSummary() });
+  return NextResponse.json({ progress: getSweepProgress(), summary: await getSweepSummary(), samples: await getSweepSamples() });
 }
 
 export async function POST(request: Request) {

@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 
 interface Progress { running: boolean; total: number; done: number; found: number; skipped: number; failed: number; current: string | null }
-interface Status { progress: Progress; summary: { outcome: string; count: number }[] }
+interface Sample { player_id: string; outcome: string; detail: string | null; espn_id: string | null }
+interface Status { progress: Progress; summary: { outcome: string; count: number }[]; samples?: Sample[] }
 
 /** Admin-only controls for the one-time college stats sweep (see lib/collegeStats.ts). */
 export function CollegeStatsControl() {
@@ -13,6 +14,7 @@ export function CollegeStatsControl() {
   const [draftClass, setDraftClass] = useState("");
   const [probeOut, setProbeOut] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [showMisses, setShowMisses] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -89,6 +91,21 @@ export function CollegeStatsControl() {
         <p className="mt-3 text-sm text-ink-secondary">
           {p.running ? "Running" : "Last run"}: {p.done} of {p.total} done · {p.found} with stats · {p.failed} errors · {p.skipped} skipped{p.current ? ` · now: ${p.current}` : ""}
         </p>
+      )}
+      {status?.samples && status.samples.length > 0 && (
+        <div className="mt-3">
+          <button className="text-sm font-medium text-accent hover:underline" onClick={() => setShowMisses((v) => !v)}>{showMisses ? "Hide" : "Show"} examples of players without stats</button>
+          {showMisses && (
+            <ul className="mt-2 max-h-96 space-y-2 overflow-auto text-[11px] leading-snug text-ink-secondary">
+              {status.samples.map((m) => (
+                <li key={m.player_id} className="rounded-lg bg-void p-2">
+                  <span className="font-semibold text-ink">{m.player_id}</span> · {m.outcome}{m.espn_id ? ` · espn ${m.espn_id}` : ""}
+                  <br />{(m.detail ?? "").slice(0, 400)}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
       {status && status.summary.length > 0 && (
         <p className="mt-2 text-xs text-ink-tertiary">Stored results: {status.summary.map((s) => `${s.outcome} ${s.count}`).join(" · ")}</p>

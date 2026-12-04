@@ -430,6 +430,22 @@ export async function getSweepSummary(): Promise<{ outcome: string; count: numbe
   }
 }
 
+/** A few examples per non-found outcome, with ESPN's reason, so misses can be diagnosed. */
+export async function getSweepSamples(perOutcome = 12): Promise<{ player_id: string; outcome: string; detail: string | null; espn_id: string | null }[]> {
+  try {
+    await ensureStatsSchema();
+    return await query<{ player_id: string; outcome: string; detail: string | null; espn_id: string | null }>(
+      `SELECT player_id, outcome, detail, espn_id FROM (
+         SELECT player_id, outcome, detail, espn_id, row_number() OVER (PARTITION BY outcome ORDER BY md5(player_id)) AS n
+         FROM college_stats_sweep WHERE outcome <> 'found'
+       ) t WHERE n <= $1 ORDER BY outcome, player_id`,
+      [perOutcome]
+    );
+  } catch {
+    return [];
+  }
+}
+
 /** Diagnostics for one player without writing anything: what ESPN returns at each step. */
 export async function probePlayer(target: SweepTarget): Promise<Record<string, unknown>> {
   const resolved = await resolveCollegeAthlete(target.name, target.position, target.school);
