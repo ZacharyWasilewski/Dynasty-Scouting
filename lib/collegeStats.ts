@@ -84,6 +84,21 @@ function searchUrls(name: string): string[] {
   ];
 }
 
+/** Same-name entries of any league, as short strings, for the admin test output. */
+function describeEntries(json: unknown, key: string): string[] {
+  const root = json as { items?: unknown; results?: unknown } | null;
+  const items: Record<string, unknown>[] = [];
+  if (Array.isArray(root?.items)) items.push(...(root!.items as Record<string, unknown>[]));
+  if (Array.isArray(root?.results)) {
+    for (const r of root!.results as { contents?: unknown }[]) {
+      if (Array.isArray(r?.contents)) items.push(...(r.contents as Record<string, unknown>[]));
+    }
+  }
+  return items
+    .filter((i) => { const d = (i.displayName ?? i.name ?? i.fullName) as string | undefined; return d && matchKey(d) === key; })
+    .map((i) => `${String(i.uid ?? "?")} | ${String(i.position ?? "")} | ${String(i.subtitle ?? i.description ?? "")}`);
+}
+
 function collegeCandidates(json: unknown, key: string): Candidate[] {
   const root = json as { items?: unknown; results?: unknown } | null;
   const items: Record<string, unknown>[] = [];
@@ -115,15 +130,17 @@ export async function resolveCollegeAthlete(name: string, position: string, scho
   const key = matchKey(name);
   let anyOk = false;
   let candidates: Candidate[] = [];
+  const seen: string[] = [];
   for (const url of searchUrls(name)) {
     const r = await fetchJson(url);
     if (r.status !== 200 || !r.json) continue;
     anyOk = true;
+    seen.push(...describeEntries(r.json, key));
     candidates = collegeCandidates(r.json, key);
     if (candidates.length > 0) break;
   }
   if (!anyOk) return { ok: false, outcome: "error", detail: "ESPN search unreachable" };
-  if (candidates.length === 0) return { ok: false, outcome: "no-match", detail: "no college-football entry with this name" };
+  if (candidates.length === 0) return { ok: false, outcome: "no-match", detail: `no college-football entry with this name. ESPN returned: ${seen.length ? [...new Set(seen)].join(" ;; ") : "no same-name entries at all"}` };
 
   let ids = [...new Set(candidates.map((c) => c.id))];
   if (ids.length > 1) {
