@@ -316,12 +316,13 @@ function RankingsTableInner({
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }
 
+  const schoolFilter = (searchParams.get("school") ?? "").trim();
   const stageFilter = searchParams.get("stage") ?? "all";
   const showOutcomes = searchParams.get("details") === "outcomes";
   const outcomeFilter = searchParams.get("outcome") ?? "all";
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const advancedCount = Number(tier !== "all") + Number(stageFilter !== "all") + Number(outcomeFilter !== "all") + Number(showOutcomes);
-  const filtersActive = query.trim() !== "" || position !== "all" || advancedCount > 0;
+  const filtersActive = query.trim() !== "" || position !== "all" || advancedCount > 0 || schoolFilter !== "";
   const scopedRankMap = useMemo(() => scopedRanks(prospects, format), [prospects, format]);
   // Same threshold ClassYearContent/[year]/page.tsx already use for
   // "early watch": a class is genuinely future/devy once it's more
@@ -339,6 +340,7 @@ function RankingsTableInner({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return prospects.filter((p) => {
+      if (schoolFilter && (p.school ?? "").trim().toLowerCase() !== schoolFilter.toLowerCase()) return false;
       if (stageFilter !== "all" && evaluationStage(p) !== stageFilter) return false;
       const outcome = p.hitMiss ?? (p.finish?.toUpperCase() === "RP" ? "RP" : "unresolved");
       if (outcomeFilter !== "all" && outcome !== outcomeFilter) return false;
@@ -348,7 +350,7 @@ function RankingsTableInner({
       if (tier !== "all" && displayedTier(p, format, earlyWatchMode, scoreType) !== tier) return false;
       return true;
     });
-  }, [prospects, query, position, tier, format, earlyWatchMode, stageFilter, outcomeFilter, scoreType]);
+  }, [prospects, query, position, tier, format, earlyWatchMode, stageFilter, outcomeFilter, scoreType, schoolFilter]);
 
   const sorted = useMemo(() => {
     const copy = [...filtered];
@@ -506,6 +508,7 @@ function RankingsTableInner({
     setPageState(1);
     replaceListingParams((params) => {
       params.delete("q");
+      params.delete("school");
       params.delete("position");
       params.delete("tier");
       params.delete("stage");
@@ -630,6 +633,20 @@ function RankingsTableInner({
           )}
         </div>
       </div>
+
+      {schoolFilter && (
+        <div className="mt-3">
+          <button
+            type="button"
+            onClick={() => setResearchFilter("school", "all")}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-accent/40 bg-accent/10 px-3 text-sm font-medium text-accent transition-colors hover:bg-accent/15"
+            aria-label={`Remove school filter ${schoolFilter}`}
+          >
+            School: {schoolFilter}
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
 
       <div className="mt-3">
         <button type="button" aria-expanded={advancedOpen} aria-controls="rankings-advanced-filters" onClick={() => setAdvancedOpen(open => !open)} className="flex min-h-11 w-full items-center justify-between border border-border px-3 text-sm text-ink-secondary sm:hidden">

@@ -374,7 +374,7 @@ export function ProfileHeader({
                   </h1>
                   <WatchlistButton prospectId={prospect.id} className="row-span-2 shrink-0 !m-0 border border-border bg-surface p-1.5 md:row-span-1 md:relative md:ml-auto" iconClassName="h-3.5 w-3.5" />
                   <div className="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-secondary sm:text-sm">
-                    <span className="font-mono font-semibold text-accent">{prospect.position}</span><span>·</span><span>{prospect.school ?? "—"}</span>
+                    <span className="font-mono font-semibold text-accent">{prospect.position}</span><span>·</span>{prospect.school ? <Link href={`/players?school=${encodeURIComponent(prospect.school)}`} className="underline-offset-2 hover:text-accent hover:underline">{prospect.school}</Link> : <span>—</span>}
                     {prospect.draftClass && <><span>·</span><Link href={`/classes/${prospect.draftClass}?format=${selectedFormat === "1QB" ? "1qb" : selectedFormat === "1QB_TEP" ? "1qb-tep" : selectedFormat === "SUPERFLEX_TEP" ? "sf-tep" : "sf"}`} className="font-data hover:text-accent">{prospect.draftClass}</Link></>}
                   </div>
                   {/* Its own line, styled smaller and more muted than
