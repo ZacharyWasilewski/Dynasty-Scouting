@@ -75,14 +75,43 @@ async function fetchJson(url: string): Promise<{ status: number; json: unknown |
 
 /* ------------------------------ ESPN lookup ------------------------------ */
 
-interface Candidate { id: string; league: "23" | "28"; text: string; subtitle: string }
+interface Candidate { id: string; league: "23" | "28"; text: string; subtitle: string; fuzzy?: boolean }
 
-function searchUrls(name: string): string[] {
+/** Lowercase letters only, accents and generational suffixes dropped ("D'Andre Swift Jr." -> "dandreswift"). */
+function squash(name: string): string {
+  return name
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\b(jr|sr|ii|iii|iv|v)\b\.?\s*$/i, "")
+    .replace(/[^a-z]/g, "");
+}
+
+/** True when the two strings differ by at most one inserted, deleted or changed letter. */
+function withinOneEdit(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1);
+  return a.length > b.length ? a.slice(i + 1) === b.slice(i) : b.slice(i + 1) === a.slice(i);
+}
+
+function searchUrls(name: string, limit = 10): string[] {
   const q = encodeURIComponent(name);
   return [
-    `https://site.web.api.espn.com/apis/search/v2?region=us&lang=en&query=${q}&limit=10&mode=prefix&page=1`,
-    `https://site.web.api.espn.com/apis/common/v3/search?query=${q}&limit=10&type=player&sport=football`,
+    `https://site.web.api.espn.com/apis/search/v2?region=us&lang=en&query=${q}&limit=${limit}&mode=prefix&page=1`,
+    `https://site.web.api.espn.com/apis/common/v3/search?query=${q}&limit=${limit}&type=player&sport=football`,
   ];
+}
+
+/** Query spellings to try, in order: as given, punctuation/suffix stripped, last name alone. */
+function searchVariants(name: string): { query: string; limit: number }[] {
+  const plain = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[.'’]/g, "").replace(/\s+(jr|sr|ii|iii|iv|v)\.?$/i, "").trim();
+  const last = plain.split(/\s+/).slice(-1)[0] ?? "";
+  const out = [{ query: name, limit: 10 }];
+  if (plain && plain !== name) out.push({ query: plain, limit: 25 });
+  if (last.length >= 4) out.push({ query: last, limit: 25 });
+  return out;
 }
 
 /** Same-name entries of any league, as short strings, for the admin test output. */
@@ -100,7 +129,7 @@ function describeEntries(json: unknown, key: string): string[] {
     .map((i) => `${String(i.uid ?? "?")} | ${String(i.position ?? "")} | ${String(i.subtitle ?? i.description ?? "")}`);
 }
 
-function collegeCandidates(json: unknown, key: string): Candidate[] {
+function collegeCandidates(json: unknown, key: string, fuzzyTarget = ""): Candidate[] {
   const root = json as { items?: unknown; results?: unknown } | null;
   const items: Record<string, unknown>[] = [];
   if (Array.isArray(root?.items)) items.push(...(root!.items as Record<string, unknown>[]));
@@ -112,7 +141,12 @@ function collegeCandidates(json: unknown, key: string): Candidate[] {
   const out: Candidate[] = [];
   for (const item of items) {
     const display = (item.displayName ?? item.name ?? item.fullName) as string | undefined;
-    if (!display || matchKey(display) !== key) continue;
+    if (!display) continue;
+    const exact = matchKey(display) === key;
+    // Near-misses (one letter off, or suffix/punctuation differences) are kept but flagged;
+    // they only count when no exact name exists and they pass strict verification.
+    const fuzzy = !exact && squash(display).length >= 6 && withinOneEdit(squash(display), squash(fuzzyTarget));
+    if (!exact && !fuzzy) continue;
     if (item.sport && item.sport !== "football") continue;
     const uid = String(item.uid ?? "");
     const id = /~a:(\d+)/.exec(uid)?.[1];
@@ -120,7 +154,7 @@ function collegeCandidates(json: unknown, key: string): Candidate[] {
     // college stats live under his NFL record (28), so those are accepted too (verified later).
     const league = /~l:(\d+)/.exec(uid)?.[1];
     if (!id || (league !== "23" && league !== "28")) continue;
-    out.push({ id, league, text: `${item.position ?? ""} ${item.subtitle ?? ""} ${item.description ?? ""}`.toUpperCase(), subtitle: String(item.subtitle ?? "") });
+    out.push({ id, league, text: `${item.position ?? ""} ${item.subtitle ?? ""} ${item.description ?? ""}`.toUpperCase(), subtitle: String(item.subtitle ?? ""), ...(fuzzy ? { fuzzy: true } : {}) });
   }
   return out;
 }
@@ -170,21 +204,35 @@ function narrow(pool: Candidate[], position: string, school: string | undefined,
 export async function resolveCollegeAthlete(name: string, position: string, school?: string, draftClass?: string): Promise<ResolveResult> {
   const key = matchKey(name);
   let anyOk = false;
-  let candidates: Candidate[] = [];
+  const found = new Map<string, Candidate>();
   const seen: string[] = [];
-  for (const url of searchUrls(name)) {
-    const r = await fetchJson(url);
-    if (r.status !== 200 || !r.json) continue;
-    anyOk = true;
-    seen.push(...describeEntries(r.json, key));
-    candidates = collegeCandidates(r.json, key);
-    if (candidates.length > 0) break;
+  const variants = searchVariants(name);
+  for (let v = 0; v < variants.length; v++) {
+    const { query: q, limit } = variants[v]!;
+    for (const url of searchUrls(q, limit)) {
+      const r = await fetchJson(url);
+      if (r.status !== 200 || !r.json) continue;
+      anyOk = true;
+      seen.push(...describeEntries(r.json, key));
+      for (const c of collegeCandidates(r.json, key, name)) {
+        const prev = found.get(`${c.league}:${c.id}`);
+        if (!prev || (prev.fuzzy && !c.fuzzy)) found.set(`${c.league}:${c.id}`, c);
+      }
+      // The first spelling that yields exact candidates ends the search, as before.
+      if ([...found.values()].some((c) => !c.fuzzy)) break;
+    }
+    if ([...found.values()].some((c) => !c.fuzzy)) break;
   }
   if (!anyOk) return { ok: false, outcome: "error", detail: "ESPN search unreachable" };
+  const all = [...found.values()];
+  const exactOnly = all.filter((c) => !c.fuzzy);
+  const usingFuzzy = exactOnly.length === 0;
+  const candidates = usingFuzzy ? all : exactOnly;
   if (candidates.length === 0) return { ok: false, outcome: "no-match", detail: `no football entry with this name. ESPN returned: ${seen.length ? [...new Set(seen)].join(" ;; ") : "no same-name entries at all"}` };
 
   const choices: AthleteChoice[] = [];
-  const collegeIds = narrow(candidates.filter((c) => c.league === "23"), position, school, true);
+  const collegePool = candidates.filter((c) => c.league === "23" && (!usingFuzzy || schoolMatchesSubtitle(school, c.subtitle) === true));
+  const collegeIds = narrow(collegePool, position, school, true);
   if (collegeIds.length === 1) choices.push({ espnId: collegeIds[0]!, league: "23" });
 
   const nflPool = candidates.filter((c) => c.league === "28");
@@ -199,6 +247,8 @@ export async function resolveCollegeAthlete(name: string, position: string, scho
       // we have no mapping for), the draft year has to agree with the prospect's class;
       // with a single record and no draft year on file, it is accepted as before.
       if (collegeVerdict === false) continue;
+      // A near-miss name must be confirmed by the school or the draft year, never by default.
+      if (usingFuzzy && collegeVerdict !== true && !(info.draftYear !== undefined && info.draftYear === wantYear)) continue;
       if (collegeVerdict === null) {
         const yearAgrees = info.draftYear !== undefined && Number.isFinite(wantYear) && info.draftYear === wantYear;
         if (!yearAgrees && !(nflIds.length === 1 && info.draftYear === undefined)) continue;
@@ -214,11 +264,60 @@ export async function resolveCollegeAthlete(name: string, position: string, scho
     choices.push({ espnId: nflIds[0]!, league: "28" });
   }
 
+  if (choices.length === 0 && !usingFuzzy) {
+    // Last resort for same-name players: the one whose college stats end the year before his
+    // draft class, in his position's kind of production, is him.
+    const picked = await pickByStats(candidates, position, draftClass);
+    if (picked) choices.push(...picked);
+  }
+
   if (choices.length === 0) {
     const n = new Set(candidates.map((c) => c.id)).size;
     return { ok: false, outcome: n > 1 ? "ambiguous" : "no-match", detail: n > 1 ? `${n} entries match and none could be tied to ${school ?? "the school"}` : `the only ESPN record does not match ${school ?? "the school"}` };
   }
   return { ok: true, choices };
+}
+
+/** Does a season's production fit the position (QB passes, RB rushes, WR/TE catches)? */
+function fitsPosition(row: CollegeSeasonRow, position: string): boolean {
+  const pos = position.toUpperCase();
+  if (pos === "QB") return (row.passYds ?? 0) > 0;
+  if (pos === "RB" || pos === "FB") return (row.rushAtt ?? 0) > 0;
+  if (pos === "WR" || pos === "TE") return (row.rec ?? 0) > 0;
+  return true;
+}
+
+/**
+ * Breaks a tie between same-name ESPN records by their actual college stats: only a record whose
+ * last college season is draftClass-1 and whose numbers fit the position qualifies. Exactly one
+ * must qualify, otherwise nothing is guessed.
+ */
+async function pickByStats(candidates: Candidate[], position: string, draftClass?: string): Promise<AthleteChoice[] | null> {
+  const lastSeason = Number(draftClass) - 1;
+  if (!Number.isFinite(lastSeason)) return null;
+  const targets = new Map<string, AthleteChoice>();
+  for (const c of candidates) {
+    if (targets.size >= 10) break;
+    if (c.league === "23") targets.set(c.id, { espnId: c.id, league: "23" });
+    else {
+      const linked = await linkedCollegeId(c.id);
+      if (linked) targets.set(linked, { espnId: linked, league: "23" });
+    }
+  }
+  const passing: AthleteChoice[] = [];
+  for (const choice of targets.values()) {
+    for (const url of STATS_URLS(choice.espnId, "23")) {
+      const r = await fetchJson(url);
+      if (r.status !== 200 || !r.json) continue;
+      const rows = parseAthleteStatsResponse(r.json).filter(hasProduction);
+      if (rows.length === 0) continue;
+      const last = Math.max(...rows.map((x) => x.season));
+      if (last === lastSeason && rows.some((x) => x.season === last && fitsPosition(x, position))) passing.push(choice);
+      break;
+    }
+    await sleep(GAP_MS);
+  }
+  return passing.length === 1 ? passing : null;
 }
 
 const STATS_URLS = (id: string, league: "23" | "28") =>
