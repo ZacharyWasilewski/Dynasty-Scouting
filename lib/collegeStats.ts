@@ -262,7 +262,10 @@ export async function resolveCollegeAthlete(name: string, position: string, scho
       // A known school mismatch never passes. When the school can't be compared (names
       // we have no mapping for), the draft year has to agree with the prospect's class;
       // with a single record and no draft year on file, it is accepted as before.
-      if (collegeVerdict === false) continue;
+      // ESPN lists only a transfer's last school (Green-Beckham: Oklahoma, stats at Missouri), so a
+      // school mismatch is overridden when the draft year matches exactly for an exact-name record.
+      const transferOk = collegeVerdict === false && !usingFuzzy && info.draftYear !== undefined && info.draftYear === wantYear;
+      if (collegeVerdict === false && !transferOk) continue;
       // A near-miss name must be confirmed by the school or the draft year, never by default.
       if (usingFuzzy && collegeVerdict !== true && !(info.draftYear !== undefined && info.draftYear === wantYear)) continue;
       if (collegeVerdict === null) {
