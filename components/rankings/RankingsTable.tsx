@@ -36,6 +36,7 @@ import { ScoreTypeSelect } from "@/components/rankings/ScoreTypeSelect";
 import { STAGE_SHORT_LABELS, autoStageFor, describeScoreType, parseScoreType, scoreForType, type ScoreType } from "@/lib/scoreType";
 import type { Position, Tier, Prospect } from "@/types/prospect";
 import { isGenerationalScore } from "@/lib/scoreDisplay";
+import { computeMarketGaps, marketKeyForFormat, type MarketEntry } from "@/lib/marketGap";
 
 type SortKey =
   | "rank"
@@ -46,6 +47,7 @@ type SortKey =
   | "preDraftScore"
   | "score"
   | "tier"
+  | "marketGap"
 
 const DEFAULT_DIR: Record<SortKey, "asc" | "desc"> = {
   rank: "asc",
@@ -56,6 +58,7 @@ const DEFAULT_DIR: Record<SortKey, "asc" | "desc"> = {
   preDraftScore: "desc",
   score: "desc",
   tier: "asc",
+  marketGap: "desc",
 };
 
 const TIER_ORDER: Record<Tier, number> = {
@@ -94,6 +97,16 @@ function displayedTier(p: Prospect, format: LeagueFormat, earlyWatchMode = false
         : getDisplayedPreDraftScore(p, format));
 }
 
+function MarketGapTag({ gap }: { gap: number }) {
+  if (gap === 0) return <span className="ml-2 text-[10px] text-ink-tertiary">Mkt even</span>;
+  const up = gap > 0;
+  return (
+    <span className="ml-2 whitespace-nowrap font-data text-[10px] font-semibold" style={{ color: up ? "var(--color-riser)" : "var(--color-faller)" }} title={up ? `DD ranks this player ${gap} spot${gap === 1 ? "" : "s"} above FantasyCalc` : `DD ranks this player ${-gap} spot${gap === -1 ? "" : "s"} below FantasyCalc`}>
+      Mkt {up ? "+" : "−"}{Math.abs(gap)}
+    </span>
+  );
+}
+
 function sortValue(p: Prospect, key: SortKey): string | number {
   switch (key) {
     case "rank":
@@ -109,6 +122,7 @@ function sortValue(p: Prospect, key: SortKey): string | number {
     case "preDraftScore":
     case "score":
     case "tier":
+    case "marketGap":
       // Unreachable in practice — all three are intercepted by their
       // own format-aware branches before this function is ever
       // called for them (see the sort comparator below). Kept here
@@ -200,7 +214,7 @@ function RankingsTableInner({
   const urlSort = searchParams.get("sort") as SortKey | null;
   const urlDir = searchParams.get("dir");
 
-  const validSortKeys: SortKey[] = ["rank", "name", "position", "school", "draftClass", "preDraftScore", "score", "tier"];
+  const validSortKeys: SortKey[] = ["rank", "name", "position", "school", "draftClass", "preDraftScore", "score", "tier", "marketGap"];
   const initialSortKey: SortKey = urlSort && validSortKeys.includes(urlSort)
     ? urlSort
     : (earlyWatchMode ? "preDraftScore" : "rank");
@@ -319,9 +333,28 @@ function RankingsTableInner({
   const schoolFilter = (searchParams.get("school") ?? "").trim();
   const stageFilter = searchParams.get("stage") ?? "all";
   const showOutcomes = searchParams.get("details") === "outcomes";
+  const showMarket = searchParams.get("market") === "1";
+  const [marketData, setMarketData] = useState<{ lists: Record<string, { players: Record<string, MarketEntry>; fetchedAt?: string }> } | null>(null);
+  const [marketState, setMarketState] = useState<"idle" | "loading" | "ready" | "unavailable">("idle");
+  useEffect(() => {
+    if (!showMarket || marketState !== "idle") return;
+    let cancelled = false;
+    setMarketState("loading");
+    fetch("/api/mock-draft/community")
+      .then((r) => r.json())
+      .then((json) => {
+        if (cancelled) return;
+        if (json?.source === "fantasycalc" && json.rankings) {
+          setMarketData({ lists: json.rankings });
+          setMarketState("ready");
+        } else setMarketState("unavailable");
+      })
+      .catch(() => { if (!cancelled) setMarketState("unavailable"); });
+    return () => { cancelled = true; };
+  }, [showMarket, marketState]);
   const outcomeFilter = searchParams.get("outcome") ?? "all";
   const [advancedOpen, setAdvancedOpen] = useState(false);
-  const advancedCount = Number(tier !== "all") + Number(stageFilter !== "all") + Number(outcomeFilter !== "all") + Number(showOutcomes);
+  const advancedCount = Number(tier !== "all") + Number(stageFilter !== "all") + Number(outcomeFilter !== "all") + Number(showOutcomes) + Number(showMarket);
   const filtersActive = query.trim() !== "" || position !== "all" || advancedCount > 0 || schoolFilter !== "";
   const scopedRankMap = useMemo(() => scopedRanks(prospects, format), [prospects, format]);
   // Same threshold ClassYearContent/[year]/page.tsx already use for
@@ -352,9 +385,25 @@ function RankingsTableInner({
     });
   }, [prospects, query, position, tier, format, earlyWatchMode, stageFilter, outcomeFilter, scoreType, schoolFilter]);
 
+  const marketGaps = useMemo(() => {
+    if (!showMarket || !marketData) return null;
+    const list = marketData.lists[marketKeyForFormat(format)];
+    if (!list) return null;
+    return computeMarketGaps(prospects, list.players, (p) => displayedScore(p, format));
+  }, [showMarket, marketData, prospects, format]);
+  const marketAsOf = marketData?.lists[marketKeyForFormat(format)]?.fetchedAt;
+
   const sorted = useMemo(() => {
     const copy = [...filtered];
     copy.sort((a, b) => {
+      if (sortKey === "marketGap") {
+        const ag = marketGaps?.get(a.id)?.gap;
+        const bg = marketGaps?.get(b.id)?.gap;
+        if (ag === undefined && bg === undefined) return 0;
+        if (ag === undefined) return 1;
+        if (bg === undefined) return -1;
+        return sortDir === "asc" ? ag - bg : bg - ag;
+      }
       if (sortKey === "rank") {
         const rankFor = (p: Prospect) => rawScoreRankMap?.get(p.id) ?? collectionRankMap?.get(p.id) ?? getRankForFormat(p, format) ?? Number.POSITIVE_INFINITY;
         const cmp = rankFor(a) - rankFor(b);
@@ -393,7 +442,7 @@ function RankingsTableInner({
       return sortDir === "asc" ? cmp : -cmp;
     });
     return copy;
-  }, [filtered, sortKey, sortDir, format, collectionRankMap, rawScoreRankMap, earlyWatchMode, scoreType]);
+  }, [filtered, sortKey, sortDir, format, collectionRankMap, rawScoreRankMap, earlyWatchMode, scoreType, marketGaps]);
 
   const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -514,6 +563,7 @@ function RankingsTableInner({
       params.delete("stage");
       params.delete("outcome");
       params.delete("details");
+      params.delete("market");
       resetPageParam(params);
     });
   }
@@ -689,6 +739,16 @@ function RankingsTableInner({
           <option value="unresolved">Unresolved</option>
         </FilterSelect>
         <label className="flex items-center gap-2"><input type="checkbox" checked={showOutcomes} onChange={e => setResearchFilter("details", e.target.checked ? "outcomes" : "all")} />Show outcomes</label>
+        <label className="flex items-center gap-2"><input type="checkbox" checked={showMarket} onChange={e => setResearchFilter("market", e.target.checked ? "1" : "all")} />Compare to market</label>
+        {showMarket && (
+          <div className="flex flex-wrap items-center gap-2 text-ink-secondary">
+            <button type="button" onClick={() => { setSortKey("marketGap"); setSortDir("desc"); setPageState(1); replaceListingParams((params) => { params.set("sort", "marketGap"); params.set("dir", "desc"); resetPageParam(params); }); }} className="border border-border px-2 py-1 hover:text-accent">DD higher than market</button>
+            <button type="button" onClick={() => { setSortKey("marketGap"); setSortDir("asc"); setPageState(1); replaceListingParams((params) => { params.set("sort", "marketGap"); params.delete("dir"); resetPageParam(params); }); }} className="border border-border px-2 py-1 hover:text-accent">Market higher than DD</button>
+            <span className="text-ink-tertiary">
+              {marketState === "loading" ? "Loading market values…" : marketState === "unavailable" ? "Market values are unavailable right now." : marketGaps && marketGaps.size === 0 ? "Not enough FantasyCalc-valued prospects in this list to compare." : "Gap = FantasyCalc class rank minus DD class rank, among players both rank. FantasyCalc values come from completed fantasy trades; this is not rookie ADP or an expert ranking."}{marketAsOf ? ` Market as of ${new Date(marketAsOf).toLocaleDateString()}.` : ""}
+            </span>
+          </div>
+        )}
         <p className="text-ink-tertiary">{rankScope === "collection" ? "Ranks within this class." : "DD ranks cover drafted prospects; incoming ranks are within their class and stage."} Historical grades use the current model, not archived draft-day ratings.</p>
         </div>
       </div>
@@ -877,6 +937,7 @@ function RankingsTableInner({
                           {p.name}
                         </Link>
                         {(showOutcomes || outcomeFilter !== "all") && <span className="ml-2 text-[10px] text-ink-tertiary">{p.hitMiss ?? p.finish ?? "Unresolved"}</span>}
+                        {marketGaps?.get(p.id) && <MarketGapTag gap={marketGaps.get(p.id)!.gap} />}
                         <PhotoPrefetchTrigger photoUrl={p.photoUrl} />
                       </td>
                       <td className="px-1.5 py-4 sm:px-4">
@@ -1018,6 +1079,7 @@ function RankingsTableInner({
                           </>
                         )}
                         {showClassColumn && p.draftClass && <> · {p.draftClass}</>}
+                        {marketGaps?.get(p.id) && <MarketGapTag gap={marketGaps.get(p.id)!.gap} />}
                       </p>
                     </Link>
                     {showScores && <div className="flex shrink-0 flex-col items-end gap-1">
