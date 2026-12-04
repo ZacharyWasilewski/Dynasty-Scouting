@@ -14,7 +14,7 @@ import { ScoreRing, ScoreInfo } from "@/components/profile/ScoreRing";
 import { GradeDisplay } from "@/components/profile/GradeDisplay";
 import { SubScoreRadar } from "@/components/profile/SubScoreRadar";
 import { DecisionSignals } from "@/components/profile/DecisionSignals";
-import { ScoreBreakdown } from "@/components/profile/ScoreBreakdown";
+import { subScoreCaption } from "@/lib/subScoreCaption";
 import { getTierColor, getTierForScore, getOpportunityColor, qualitativeLabelForPercentile } from "@/lib/tiers";
 import { subScoreSlug, subScoreDescription } from "@/lib/methodologySlugs";
 import { WatchlistButton } from "@/components/watchlist/WatchlistButton";
@@ -457,7 +457,6 @@ export function ProfileHeader({
           </div>
 
           <DecisionSignals subScores={prospect.subScores} />
-          <ScoreBreakdown prospect={prospect} weights={subScoreWeights} />
 
           {/* Sticky once scrolled past, matching the same pattern
               already used for the Analytics quick-nav (top-[var(--nav-offset)]/
@@ -551,7 +550,7 @@ export function ProfileHeader({
                   {prospect.subScores?.map((score) => {
                     const color = score.isPending ? "var(--color-border-strong)" : score.value === 100 ? "#7C3AED" : score.isElite ? getTierColor("Blue Chip") : score.value !== undefined ? getTierColor(getTierForScore(score.value) ?? "Roster Clogger") : getOpportunityColor(prospect.position, score.text);
                     const numeric = score.value !== undefined && !score.isPending;
-                    return <div key={score.label} className="flex items-center gap-2 border-b border-border py-2 last:border-b-0"><ScoreRing label="" value={score.value} text={score.text} size={48} decimals={0} color={color} /><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><span className="flex min-w-0 items-center gap-1"><span className="truncate text-xs sm:text-[10px] text-ink-tertiary">{score.label}</span><ScoreInfo label={score.label} info={subScoreDescription(prospect.position, score.label)} infoHref={`/methodology#${subScoreSlug(prospect.position, score.label)}`} buttonClassName="shrink-0 text-ink-tertiary transition-colors duration-150 hover:text-accent" iconClassName="h-3 w-3" /></span><span className="text-xs sm:text-[10px] font-semibold text-ink">{score.isPending ? "TBD" : numeric ? qualitativeLabelForPercentile(score.value as number) : ""}</span></div>{numeric && <div className="mt-1 h-1 bg-border"><div className="h-full" style={{ width: `${score.value}%`, backgroundColor: color }} /></div>}</div></div>;
+                    return <div key={score.label} className="flex items-center gap-2 border-b border-border py-2 last:border-b-0"><ScoreRing label="" value={score.value} text={score.text} size={48} decimals={0} color={color} /><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><span className="flex min-w-0 items-center gap-1"><span className="truncate text-xs sm:text-[10px] text-ink-tertiary">{score.label}</span><ScoreInfo label={score.label} info={subScoreDescription(prospect.position, score.label)} infoHref={`/methodology#${subScoreSlug(prospect.position, score.label)}`} buttonClassName="shrink-0 text-ink-tertiary transition-colors duration-150 hover:text-accent" iconClassName="h-3 w-3" /></span><span className="text-xs sm:text-[10px] font-semibold text-ink">{score.isPending ? "TBD" : numeric ? qualitativeLabelForPercentile(score.value as number) : ""}</span></div>{numeric && <div className="mt-1 h-1 bg-border"><div className="h-full" style={{ width: `${score.value}%`, backgroundColor: color }} /></div>}{!score.isPending && subScoreCaption(prospect, score.label, subScoreWeights) && <p className="mt-1 text-[11px] text-ink-tertiary">{subScoreCaption(prospect, score.label, subScoreWeights)}</p>}</div></div>;
                   })}
                 </div>
               </div>
