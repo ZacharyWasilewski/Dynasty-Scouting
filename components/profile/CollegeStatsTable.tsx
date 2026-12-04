@@ -88,7 +88,7 @@ export function CollegeStatsTable({ rows, position, school }: { rows: CollegeSea
           {rows.map((r) => (
             <tr key={`${r.season}-${r.teamId ?? r.team ?? ""}`} className="border-t border-border">
               <td className="sticky left-0 z-10 bg-surface px-2.5 py-2.5 text-left font-medium text-ink">{r.season}</td>
-              <td className="px-2.5 py-2.5 text-left text-ink-secondary">{multiTeam ? schoolLabel(r.team, school) : school || schoolLabel(r.team, school)}</td>
+              <td className="whitespace-nowrap px-2.5 py-2.5 text-left text-ink-secondary">{multiTeam ? schoolLabel(r.team, school) : school || schoolLabel(r.team, school)}</td>
               {columns.map((c) => {
                 const v = c.value(r);
                 return <td key={c.key} className={cn(cell, "text-ink", c.groupStart && "border-l border-border")}>{v === undefined ? "—" : c.format(v)}</td>;
