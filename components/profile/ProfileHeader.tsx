@@ -40,6 +40,7 @@ export function ProfileHeader({
   positionRankByFormat,
   hitRatesByFormatAndTier,
   watchlistPopularity,
+  hasCollegeStats = false,
   children,
 }: {
   prospect: Prospect;
@@ -64,6 +65,8 @@ export function ProfileHeader({
    *  fallback for null; that would imply a real, checked number
    *  rather than "not enough data yet." */
   watchlistPopularity?: number | null;
+  /** Shows the Stats tab; false for positions without a layout or players with no stored college stats. */
+  hasCollegeStats?: boolean;
   /** Progression/Comps/Draft panel content — rendered inside this
    *  same card, after the Overview panel, specifically so the sticky
    *  tab bar's containing block spans the full height of all four
@@ -494,6 +497,7 @@ export function ProfileHeader({
             {([
               ["overview", "Overview", "Overview", "overview"],
               ["progression", "Progression", "Class Progression", "class-progression"],
+              ...(hasCollegeStats ? ([["stats", "Stats", "College Stats", "college-stats"]] as const) : []),
               ["comps", "Comps", "Similar Prospects", "similar-prospects"],
               ["draft", "Draft", "Draft Projection", "draft-projection"],
             ] as const).map(([id, short, full, targetId]) => (

@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
-export type ProfileTabId = "overview" | "progression" | "comps" | "draft";
+export type ProfileTabId = "overview" | "progression" | "stats" | "comps" | "draft";
 
 interface ProfileTabsValue {
   activeTab: ProfileTabId;
@@ -14,6 +14,7 @@ const ProfileTabsContext = createContext<ProfileTabsValue | null>(null);
 const TAB_TARGET_IDS: Record<ProfileTabId, string> = {
   overview: "overview",
   progression: "class-progression",
+  stats: "college-stats",
   comps: "similar-prospects",
   draft: "draft-projection",
 };

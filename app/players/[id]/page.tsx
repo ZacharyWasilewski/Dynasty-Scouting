@@ -18,6 +18,8 @@ import { applyFormatAdjustment } from "@/lib/formatAdjustment";
 import { getWatchlistPopularity } from "@/lib/watchlistPopularity";
 import { ProfileTabsProvider } from "@/components/profile/ProfileTabsContext";
 import { CollegeStatsSection } from "@/components/profile/CollegeStatsSection";
+import { getCollegeStats } from "@/lib/collegeStats";
+import { statsPositionFor } from "@/lib/collegeStatsModel";
 import { ProfileTabPanel } from "@/components/profile/ProfileTabPanel";
 import type { Position, Prospect } from "@/types/prospect";
 
@@ -127,6 +129,8 @@ export default async function PlayerProfilePage({
     SUPERFLEX_TEP: computeHitRateByPositionAndTier(allProspects, currentProspect.position as Position, { qbFormat: "SF", tepFormat: "TEP" }, tierNames, scoreStage),
   };
 
+  const collegeStatRows = statsPositionFor(currentProspect.position) ? await getCollegeStats(currentProspect.id).catch(() => []) : [];
+
   return (
     <main>
       <ProfileTabsProvider>
@@ -136,6 +140,7 @@ export default async function PlayerProfilePage({
           positionRankByFormat={positionRankByFormat}
           hitRatesByFormatAndTier={hitRatesByFormatAndTier}
           watchlistPopularity={watchlistPopularity}
+          hasCollegeStats={collegeStatRows.length > 0}
         >
           {/* Passed as children specifically so these three panels'
               content lives inside the same card as the Overview panel
@@ -146,8 +151,14 @@ export default async function PlayerProfilePage({
               comment for why this had to become a client component. */}
           <ProfileTabPanel id="progression">
             <ModelScoresSection prospect={currentProspect} classPool={classPool} />
-            <CollegeStatsSection prospect={currentProspect} />
           </ProfileTabPanel>
+
+          {/* COLLEGE STATS: its own tab on phones; stacked below the scores on desktop. */}
+          {collegeStatRows.length > 0 && (
+            <ProfileTabPanel id="stats">
+              <CollegeStatsSection prospect={currentProspect} rows={collegeStatRows} />
+            </ProfileTabPanel>
+          )}
 
           {/* RESEARCH CONTEXT — keep related decision-support modules in the
               same vertical neighborhood so the profile stays dense without
