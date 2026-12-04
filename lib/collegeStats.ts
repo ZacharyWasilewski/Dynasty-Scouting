@@ -96,6 +96,18 @@ function withinOneEdit(a: string, b: string): boolean {
   return a.length > b.length ? a.slice(i + 1) === b.slice(i) : b.slice(i + 1) === a.slice(i);
 }
 
+/** Same last name and first names that are short forms of each other (Dan/Daniel, Matt/Matthew, Walt/Walter). */
+function sameLastNickFirst(a: string, b: string): boolean {
+  const parts = (n: string) => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+(jr|sr|ii|iii|iv|v)\.?$/i, "").replace(/[.']/g, "").trim().split(/\s+/);
+  const pa = parts(a), pb = parts(b);
+  if (pa.length < 2 || pb.length < 2) return false;
+  const la = pa.slice(1).join("").replace(/[^a-z]/g, ""), lb = pb.slice(1).join("").replace(/[^a-z]/g, "");
+  if (!(la === lb || withinOneEdit(la, lb))) return false;
+  const fa = pa[0]!.replace(/[^a-z]/g, ""), fb = pb[0]!.replace(/[^a-z]/g, "");
+  const [short, long] = fa.length <= fb.length ? [fa, fb] : [fb, fa];
+  return short.length >= 3 && long.startsWith(short);
+}
+
 function searchUrls(name: string, limit = 10): string[] {
   const q = encodeURIComponent(name);
   return [
@@ -111,6 +123,10 @@ function searchVariants(name: string): { query: string; limit: number }[] {
   const out = [{ query: name, limit: 10 }];
   if (plain && plain !== name) out.push({ query: plain, limit: 25 });
   if (last.length >= 4) out.push({ query: last, limit: 25 });
+  // Hyphenated surnames are often indexed under one half ("Valdes-Scantling", "Miller-Hines").
+  for (const half of last.split("-")) {
+    if (last.includes("-") && half.length >= 4) out.push({ query: half, limit: 25 });
+  }
   return out;
 }
 
@@ -145,7 +161,7 @@ function collegeCandidates(json: unknown, key: string, fuzzyTarget = ""): Candid
     const exact = matchKey(display) === key;
     // Near-misses (one letter off, or suffix/punctuation differences) are kept but flagged;
     // they only count when no exact name exists and they pass strict verification.
-    const fuzzy = !exact && squash(display).length >= 6 && withinOneEdit(squash(display), squash(fuzzyTarget));
+    const fuzzy = !exact && squash(display).length >= 6 && (withinOneEdit(squash(display), squash(fuzzyTarget)) || sameLastNickFirst(display, fuzzyTarget));
     if (!exact && !fuzzy) continue;
     if (item.sport && item.sport !== "football") continue;
     const uid = String(item.uid ?? "");
@@ -273,7 +289,7 @@ export async function resolveCollegeAthlete(name: string, position: string, scho
 
   if (choices.length === 0) {
     const n = new Set(candidates.map((c) => c.id)).size;
-    return { ok: false, outcome: n > 1 ? "ambiguous" : "no-match", detail: n > 1 ? `${n} entries match and none could be tied to ${school ?? "the school"}` : `the only ESPN record does not match ${school ?? "the school"}` };
+    return { ok: false, outcome: n > 1 ? "ambiguous" : "no-match", detail: n > 1 ? `${n} entries match and none could be tied to ${school ?? "the school"}: ${candidates.slice(0, 6).map((c) => `${c.league === "28" ? "nfl" : "cfb"} ${c.id} ${c.subtitle || c.text.trim()}`).join(" ;; ")}` : `the only ESPN record does not match ${school ?? "the school"}` };
   }
   return { ok: true, choices };
 }
