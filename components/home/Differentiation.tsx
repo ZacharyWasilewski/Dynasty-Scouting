@@ -22,8 +22,8 @@ const ROWS: { label: string; crowd: string; model: string; detail: string }[] = 
   {
     label: "What backs the number",
     crowd: "Consensus",
-    model: "The hit rate above, not a promise.",
-    detail: "Same number you just saw. It's checked against real outcomes, not asserted.",
+    model: "Tested on outcomes, not asserted.",
+    detail: "The Research Center shows a held-out check against draft slot, including where the score adds little. Past results are not a promise.",
   },
 ];
 

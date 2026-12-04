@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { GLOBAL_FORMAT_EVENT, getGlobalFormat } from "@/lib/globalFormat";
 import { getDDScore, type LeagueFormat } from "@/lib/ddScore";
 import { SearchBar } from "@/components/home/SearchBar";
+import ladder from "@/lib/data/validationLadder.json";
 import type { Position, Prospect } from "@/types/prospect";
 
 const FEATURED_POSITIONS: Position[] = ["QB", "RB", "WR", "TE"];
@@ -100,6 +101,11 @@ export function Hero({ prospects, activeClassYear }: { prospects: Prospect[]; ac
           <p className="mt-6 max-w-md animate-fade-in-up text-lg leading-relaxed text-ink-secondary [animation-delay:200ms]">
             Any position. Any draft class since 2010. Dynasty Database assigns every dynasty-relevant prospect a
             score from 0–100, putting every player on the same scale to help you build the best dynasty roster.
+          </p>
+
+          <p className="mt-4 max-w-md animate-fade-in-up text-sm leading-relaxed text-ink-tertiary [animation-delay:230ms]">
+            Held-out check on {ladder.n} resolved prospects ({ladder.testYears[0]}–{ladder.testYears[1]} classes): the published score ranked a future hit above a miss {Math.round(((ladder.postDraft.find((r) => r.key === "pro")?.auc ?? 0) * 100))}% of the time, versus {Math.round(((ladder.postDraft.find((r) => r.key === "capital")?.auc ?? 0) * 100))}% for NFL draft slot alone.{" "}
+            <Link href="/analytics#performance" prefetch={false} className="text-accent hover:underline">See the evidence →</Link>
           </p>
 
           <div className="mt-8 max-w-xl animate-fade-in-up [animation-delay:260ms]">

@@ -1,5 +1,6 @@
 import { playerMetadata } from "@/lib/playerMetadata";
 import { playerScoreStage } from "@/lib/scoreStage";
+import { ShareLinkButton } from "@/components/ui/ShareLinkButton";
 import { ComparePlayerLink } from "@/components/profile/ComparePlayerLink";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -184,6 +185,7 @@ export default async function PlayerProfilePage({
                       >
                         Compare →
                       </ComparePlayerLink>
+                      <ShareLinkButton label="Share player" />
                     </div>
                     <div className="mt-5">
                       <PlayerComparison current={currentProspect} similar={similarProspects} allProspects={allProspects.filter(p => p.position === currentProspect.position)} weights={weights} />
