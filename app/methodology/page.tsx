@@ -89,7 +89,7 @@ export default function MethodologyPage() {
             <span className="font-headline text-sm uppercase text-accent">
               Methodology Note
             </span>
-            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tightest text-ink sm:text-3xl">
+            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tightest text-ink">
               Metric Calculation
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-ink-secondary">
@@ -119,7 +119,7 @@ export default function MethodologyPage() {
             <span className="font-headline text-sm uppercase text-accent">
               Analytics
             </span>
-            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tightest text-ink sm:text-3xl">
+            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tightest text-ink">
               Weighted vs. Standard Hit Rates
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-ink-secondary">
@@ -178,7 +178,7 @@ export default function MethodologyPage() {
               <div key={position}>
                 <div className="flex items-baseline gap-4">
                   <span className="font-headline text-5xl leading-none text-accent sm:text-6xl">{position}</span>
-                  <h2 className="font-display text-2xl font-semibold tracking-tightest text-ink sm:text-3xl">
+                  <h2 className="font-display text-2xl font-semibold tracking-tightest text-ink">
                     {positionLabel}
                   </h2>
                 </div>

@@ -34,7 +34,7 @@ export function SectionIntro({
             </span>
             <div>
               <span className="font-headline text-sm uppercase text-accent">{eyebrow}</span>
-              <h1 className="mt-2 font-headline text-3xl uppercase leading-[0.95] tracking-tight text-ink sm:text-4xl">{title}</h1>
+              <h1 className="mt-2 font-headline text-4xl uppercase leading-[0.95] tracking-tight text-ink sm:text-6xl">{title}</h1>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-secondary">{description}</p>
               {children && <div className="mt-4">{children}</div>}
             </div>

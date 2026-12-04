@@ -254,7 +254,7 @@ export function CommandPalette() {
                         <SchoolLogo url={p.schoolLogoUrl} size={12} /> {p.school ?? "—"}
                       </span>
                     </span>
-                    <Badge tone="neutral">{p.position}</Badge>
+                    <Badge tone="neutral" className="px-2.5 py-0.5 font-mono text-[11px] tracking-wide">{p.position}</Badge>
                   </button>
                 </li>
               ))}

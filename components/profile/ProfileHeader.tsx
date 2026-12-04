@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/Badge";
 import { TierBadge } from "@/components/rankings/TierBadge";
 import { TierHitRateInfo } from "@/components/profile/TierHitRateInfo";
-import { ScoreRing } from "@/components/profile/ScoreRing";
+import { ScoreRing, ScoreInfo } from "@/components/profile/ScoreRing";
 import { GradeDisplay } from "@/components/profile/GradeDisplay";
 import { SubScoreRadar } from "@/components/profile/SubScoreRadar";
 import { DecisionSignals } from "@/components/profile/DecisionSignals";
@@ -27,6 +27,12 @@ import { forceHeaderCollapse } from "@/lib/programmaticScroll";
 import type { Prospect } from "@/types/prospect";
 import type { TierHitRateDatum } from "@/lib/analytics";
 import { isGenerationalScore } from "@/lib/scoreDisplay";
+import { ToggleGroup, ToggleButton } from "@/components/ui/ToggleGroup";
+
+const FORMAT_OPTIONS = [
+  { value: "1QB", label: "1 QB" },
+  { value: "SUPERFLEX", label: "Superflex" },
+] as const;
 
 export function ProfileHeader({
   prospect,
@@ -272,24 +278,24 @@ export function ProfileHeader({
               control: "how you're viewing this page," not part of
               the player's own information), the name → score → tier
               reading order underneath is no longer broken up by it. */}
-          <div className="flex items-center gap-1.5 md:hidden">
-            <div className="inline-flex h-8 shrink-0 border border-border-strong bg-surface p-0.5" role="group" aria-label="League format">
-              {(["1QB", "SUPERFLEX"] as const).map((value) => {
-                const active = isSuperflex === (value === "SUPERFLEX");
-                return <button key={value} type="button" onClick={() => setFormat(value === "SUPERFLEX" ? (isTEP ? "SUPERFLEX_TEP" : "SUPERFLEX") : (isTEP ? "1QB_TEP" : "1QB"))} aria-pressed={active} className={cn("px-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em]", active ? "bg-accent text-white" : "text-ink-secondary hover:text-ink")}>{value === "1QB" ? "1QB" : "Superflex"}</button>;
-              })}
-            </div>
-            <button type="button" onClick={() => setFormat(isSuperflex ? (isTEP ? "SUPERFLEX" : "SUPERFLEX_TEP") : (isTEP ? "1QB" : "1QB_TEP"))} className={cn("h-8 shrink-0 border border-border-strong px-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em]", isTEP ? "bg-accent text-white" : "bg-surface text-ink-secondary")} aria-pressed={isTEP}>TEP</button>
+          <div className="flex items-center gap-2 md:hidden">
+            <ToggleGroup
+              ariaLabel="League format"
+              options={FORMAT_OPTIONS}
+              value={isSuperflex ? "SUPERFLEX" : "1QB"}
+              onChange={(value) => setFormat(value === "SUPERFLEX" ? (isTEP ? "SUPERFLEX_TEP" : "SUPERFLEX") : (isTEP ? "1QB_TEP" : "1QB"))}
+            />
+            <ToggleButton pressed={isTEP} onClick={() => setFormat(isSuperflex ? (isTEP ? "SUPERFLEX" : "SUPERFLEX_TEP") : (isTEP ? "1QB" : "1QB_TEP"))}>TEP</ToggleButton>
           </div>
 
           <div className="hidden flex-wrap gap-2 md:flex">
-            <div className="inline-flex h-7 border border-border-strong bg-surface p-0.5" role="group" aria-label="League format">
-              {(["1QB", "SUPERFLEX"] as const).map((value) => {
-                const active = isSuperflex === (value === "SUPERFLEX");
-                return <button key={value} type="button" onClick={() => setFormat(value === "SUPERFLEX" ? (isTEP ? "SUPERFLEX_TEP" : "SUPERFLEX") : (isTEP ? "1QB_TEP" : "1QB"))} aria-pressed={active} className={cn("px-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em]", active ? "bg-accent text-white" : "text-ink-secondary hover:text-ink")}>{value === "1QB" ? "1QB" : "Superflex"}</button>;
-              })}
-            </div>
-            <button type="button" onClick={() => setFormat(isSuperflex ? (isTEP ? "SUPERFLEX" : "SUPERFLEX_TEP") : (isTEP ? "1QB" : "1QB_TEP"))} className={cn("h-7 border border-border-strong px-3 font-mono text-[10px] font-semibold uppercase tracking-[0.16em]", isTEP ? "bg-accent text-white" : "bg-surface text-ink-secondary")} aria-pressed={isTEP}>TEP</button>
+            <ToggleGroup
+              ariaLabel="League format"
+              options={FORMAT_OPTIONS}
+              value={isSuperflex ? "SUPERFLEX" : "1QB"}
+              onChange={(value) => setFormat(value === "SUPERFLEX" ? (isTEP ? "SUPERFLEX_TEP" : "SUPERFLEX") : (isTEP ? "1QB_TEP" : "1QB"))}
+            />
+            <ToggleButton pressed={isTEP} onClick={() => setFormat(isSuperflex ? (isTEP ? "SUPERFLEX" : "SUPERFLEX_TEP") : (isTEP ? "1QB" : "1QB_TEP"))}>TEP</ToggleButton>
           </div>
         </div>
 
@@ -459,7 +465,7 @@ export function ProfileHeader({
               Paired with scroll-mt on each panel's target element
               below so clicking a tab scrolls its content to sit just
               below this bar rather than partly hidden behind it. */}
-          <div id="profile-tab-bar" className="sticky top-[var(--nav-offset)] z-40 grid grid-cols-4 divide-x divide-border border-b border-border bg-surface text-center transition-[top] duration-300">
+          <div id="profile-tab-bar" className="sticky top-[var(--nav-offset)] z-40 flex gap-5 border-b border-border bg-surface px-4 text-left transition-[top] sm:px-6 duration-300">
             {/* transition-[top] duration-300, matching the header's
                 own max-height transition — top: var(--nav-offset)
                 previously snapped to its new position the instant the
@@ -509,13 +515,13 @@ export function ProfileHeader({
                 }}
                 aria-current={activeTab === id ? "page" : undefined}
                 className={cn(
-                  "flex items-center justify-center px-1 py-4 text-xs font-medium text-ink-secondary hover:bg-surface hover:text-accent sm:py-3 sm:text-sm",
+                  "relative flex items-center px-0 py-4 text-xs font-medium text-ink-secondary hover:text-accent sm:py-3 sm:text-sm",
                   // Just the blue text, no underline/background — the
                   // divider lines between cells already give this bar
                   // its structure; the underline plus background swap
                   // on top of that was reported as looking heavier and
                   // worse than the plain inactive tabs, not better.
-                  activeTab === id && "font-semibold text-accent"
+                  activeTab === id && "font-semibold text-accent after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-accent"
                 )}
               >
                 <span className="sm:hidden">{short}</span>
@@ -537,7 +543,7 @@ export function ProfileHeader({
                   {prospect.subScores?.map((score) => {
                     const color = score.isPending ? "var(--color-border-strong)" : score.value === 100 ? "#7C3AED" : score.isElite ? getTierColor("Blue Chip") : score.value !== undefined ? getTierColor(getTierForScore(score.value) ?? "Roster Clogger") : getOpportunityColor(prospect.position, score.text);
                     const numeric = score.value !== undefined && !score.isPending;
-                    return <div key={score.label} className="flex items-center gap-2 border-b border-border py-2 last:border-b-0"><ScoreRing label="" value={score.value} text={score.text} size={48} decimals={0} info={subScoreDescription(prospect.position, score.label)} infoHref={`/methodology#${subScoreSlug(prospect.position, score.label)}`} color={color} /><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><span className="truncate text-[10px] text-ink-tertiary">{score.label}</span><span className="text-[10px] font-semibold text-ink">{score.isPending ? "TBD" : numeric ? qualitativeLabelForPercentile(score.value as number) : ""}</span></div>{numeric && <div className="mt-1 h-1 bg-border"><div className="h-full" style={{ width: `${score.value}%`, backgroundColor: color }} /></div>}</div></div>;
+                    return <div key={score.label} className="flex items-center gap-2 border-b border-border py-2 last:border-b-0"><ScoreRing label="" value={score.value} text={score.text} size={48} decimals={0} color={color} /><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><span className="flex min-w-0 items-center gap-1"><span className="truncate text-[10px] text-ink-tertiary">{score.label}</span><ScoreInfo label={score.label} info={subScoreDescription(prospect.position, score.label)} infoHref={`/methodology#${subScoreSlug(prospect.position, score.label)}`} buttonClassName="shrink-0 text-ink-tertiary transition-colors duration-150 hover:text-accent" iconClassName="h-3 w-3" /></span><span className="text-[10px] font-semibold text-ink">{score.isPending ? "TBD" : numeric ? qualitativeLabelForPercentile(score.value as number) : ""}</span></div>{numeric && <div className="mt-1 h-1 bg-border"><div className="h-full" style={{ width: `${score.value}%`, backgroundColor: color }} /></div>}</div></div>;
                   })}
                 </div>
               </div>

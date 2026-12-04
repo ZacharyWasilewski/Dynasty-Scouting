@@ -30,13 +30,18 @@ export default async function ClassYearPage({ params }: { params: { year: string
         ? "Year two · first NFL season complete"
         : `Historical class · ${currentYear - yearNumber} years of NFL context`;
 
+  const [statusLabel, statusNote] = status.split(" · ");
+
   return (
     <main>
       <section className="border-b border-border bg-surface">
         <Container className="py-4 sm:py-5">
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
             <h1 className="font-headline text-4xl leading-none text-ink sm:text-5xl">{params.year}</h1>
-            <p className="font-headline text-sm uppercase leading-none text-accent sm:text-base">{status}</p>
+            <p className="font-headline text-sm uppercase leading-none text-accent sm:text-base">{statusLabel}</p>
+            {statusNote && (
+              <span className="rounded-full border border-border-strong bg-surface px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wide text-ink-secondary">{statusNote}</span>
+            )}
           </div>
           <p className="mt-2 max-w-2xl text-xs leading-relaxed text-ink-secondary sm:text-sm">
             {isEarlyWatch

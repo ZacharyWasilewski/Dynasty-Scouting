@@ -27,7 +27,7 @@ export function DashboardStats({ prospects, lastUpdated }: { prospects: Prospect
 
   return (
     <div>
-      <div className="grid grid-cols-2 gap-px overflow-hidden border border-border bg-border lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-4">
       {items.map((item) => (
         <div key={item.label} className="flex min-h-[142px] flex-col items-center justify-center bg-surface p-4 text-center sm:min-h-[164px] sm:p-6">
           <span className="max-w-full font-headline text-sm uppercase leading-relaxed text-ink-tertiary">

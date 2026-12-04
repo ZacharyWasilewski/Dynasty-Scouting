@@ -46,12 +46,12 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-[calc(100dvh-4rem)] items-center bg-grid-columns py-12">
       <Container className="max-w-md">
-        <div className="rounded-2xl border border-border bg-surface p-6 shadow-[0_8px_30px_-12px_rgba(20,22,27,0.18)] sm:p-8">
+        <div className="rounded-xl border border-border bg-surface p-6 shadow-[0_8px_30px_-12px_rgba(20,22,27,0.18)] sm:p-8">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-accent/40 bg-accent/10 text-accent">
             <LogIn className="h-4 w-4" strokeWidth={1.75} />
           </span>
-          <h1 className="font-headline text-3xl uppercase leading-none tracking-tight text-ink">
+          <h1 className="font-headline text-4xl uppercase leading-none tracking-tight text-ink">
             Log in
           </h1>
         </div>

@@ -1141,13 +1141,13 @@ export function MockDraftExperience({
         <div className="relative mb-5 overflow-hidden border-b border-border px-4 pb-5 sm:mb-7 sm:px-0 sm:pb-6">
           <div className="relative flex items-end justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2 text-[10px] font-semibold text-accent"><span className="h-px w-7 bg-accent" /> Mock Draft Engine</div>
+              <div className="flex items-center gap-2 font-headline text-sm uppercase text-accent"><span className="h-px w-7 bg-accent" /> Mock Draft Engine</div>
               {/* The route's real <h1> — this whole page is a
                   single client component with no server-rendered
                   SectionIntro (unlike most other routes), and this
                   screen is what a fresh visitor actually sees first,
                   so it's the correct element to carry it. */}
-              <h1 className="mt-3 font-headline text-3xl uppercase leading-[.9] tracking-tight text-ink sm:text-5xl">Build your draft.</h1>
+              <h1 className="mt-3 font-headline text-4xl uppercase leading-[.9] tracking-tight text-ink sm:text-6xl">Build your draft.</h1>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-secondary">Set the room, choose the board, and test every decision against the same Dynasty Database grades you use everywhere else.</p>
             </div>
             <div className="hidden border border-border-strong bg-surface px-3 py-2 font-mono text-[10px] uppercase tracking-widest2 text-ink-tertiary sm:flex sm:items-center sm:gap-2">
@@ -1227,7 +1227,7 @@ export function MockDraftExperience({
         )}
 
         <div className="grid gap-5 lg:gap-6 lg:grid-cols-[1.05fr_.95fr]">
-          <div className="rounded-lg border border-border bg-surface p-5 sm:p-6">
+          <div className="rounded-xl border border-border bg-surface p-5 sm:p-6">
             <div className="flex items-center gap-2 text-[10px] font-semibold text-ink-tertiary">
               <span className="h-5 w-5 border border-border-strong bg-surface-raised text-center leading-5 text-accent">1</span>
               League settings
@@ -1302,7 +1302,7 @@ export function MockDraftExperience({
             </div>
           </div>
 
-          <div className="rounded-lg border border-border bg-surface p-5 sm:p-6">
+          <div className="rounded-xl border border-border bg-surface p-5 sm:p-6">
             <div className="flex items-center gap-2 text-[10px] font-semibold text-ink-tertiary">
               <span className="h-5 w-5 border border-border-strong bg-surface-raised text-center leading-5 text-accent">2</span>
               Draft engine
@@ -1337,7 +1337,7 @@ export function MockDraftExperience({
         </div>
 
         <div className="mt-6 flex flex-col gap-4 border-t border-border pt-6 sm:mt-7 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2 text-xs text-ink-secondary">
+          <div className="flex items-center gap-2 px-4 text-xs text-ink-secondary sm:px-0">
             {["Linear rookie draft", `${teams} teams`, qbFormat === "SUPERFLEX" ? "Superflex" : "1 QB", ...(teFormat === "TEP" ? ["TEP"] : []), formatPickTimerLabel(pickTimer)].join(" · ")}
           </div>
           <button

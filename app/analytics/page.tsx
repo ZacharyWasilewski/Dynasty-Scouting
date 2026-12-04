@@ -83,7 +83,7 @@ export default async function AnalyticsPage() {
                   <span className="font-headline text-sm uppercase text-accent">
                     Analytics
                   </span>
-                  <h1 className="mt-1 font-headline text-3xl uppercase leading-[0.95] tracking-tight text-ink sm:text-5xl">
+                  <h1 className="mt-1 font-headline text-4xl uppercase leading-[0.95] tracking-tight text-ink sm:text-6xl">
                     Research Center
                   </h1>
                   <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-secondary">
@@ -134,7 +134,7 @@ export default async function AnalyticsPage() {
             <Container>
               <div className="max-w-2xl">
                 <span className="font-headline text-sm uppercase text-accent">Performance</span>
-                <h2 className="mt-2 font-display text-2xl font-semibold tracking-tightest text-ink sm:text-3xl">
+                <h2 className="mt-2 font-display text-2xl font-semibold tracking-tightest text-ink">
                   How the model holds up when the picks are real.
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
@@ -171,7 +171,7 @@ export default async function AnalyticsPage() {
             <Container>
               <div className="max-w-2xl">
                 <span className="font-headline text-sm uppercase text-accent">Score Quality</span>
-                <h2 className="mt-2 font-display text-2xl font-semibold tracking-tightest text-ink sm:text-3xl">
+                <h2 className="mt-2 font-display text-2xl font-semibold tracking-tightest text-ink">
                   What the score means and which signals drive it.
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
@@ -208,7 +208,7 @@ export default async function AnalyticsPage() {
             <Container>
               <div className="max-w-2xl">
                 <span className="font-headline text-sm uppercase text-accent">Historical Archive</span>
-                <h2 className="mt-2 font-display text-2xl font-semibold tracking-tightest text-ink sm:text-3xl">
+                <h2 className="mt-2 font-display text-2xl font-semibold tracking-tightest text-ink">
                   Every class, measured on the same scale.
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-ink-secondary">

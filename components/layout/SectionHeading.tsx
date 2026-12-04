@@ -24,7 +24,7 @@ export function SectionHeading({
           {title}
         </h1>
       ) : (
-        <h2 className="mt-2 font-display text-2xl font-semibold tracking-tightest text-ink sm:text-3xl">
+        <h2 className="mt-2 font-display text-2xl font-semibold tracking-tightest text-ink">
           {title}
         </h2>
       )}

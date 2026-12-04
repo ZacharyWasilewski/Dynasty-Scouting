@@ -160,7 +160,7 @@ export default function ComparePage() {
           {loading ? (
             <div role="status" aria-label="Loading prospects" className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
               {[0, 1].map((i) => (
-                <div key={i} className="rounded-lg border border-border bg-surface p-5">
+                <div key={i} className="rounded-xl border border-border bg-surface p-5">
                   <Skeleton className="h-4 w-24 rounded" />
                   <Skeleton className="mt-4 h-11 w-full rounded-lg" />
                   <Skeleton className="mt-6 h-24 w-full rounded-lg" />

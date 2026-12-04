@@ -1,5 +1,6 @@
 import { Check } from "@/components/ui/SiteIcons";
 import { cn } from "@/lib/utils";
+import { ToggleGroup } from "@/components/ui/ToggleGroup";
 
 /** Small, self-contained presentational primitives used on the Mock
  *  Draft setup screen — extracted from MockDraftExperience.tsx (which
@@ -8,7 +9,7 @@ import { cn } from "@/lib/utils";
  *  their own props. */
 
 export function Segment<T extends string | number>({ label, options, value, onChange, display }: { label: string; options: readonly T[]; value: T; onChange: (v: T) => void; display?: (v: T) => string }) {
-  return <div><label className="mb-2 block text-[10px] font-semibold text-ink-tertiary">{label}</label><div className="grid grid-cols-3 gap-1.5">{options.map((option) => <button key={String(option)} onClick={() => onChange(option)} className={cn("min-h-10 border px-2 py-2.5 text-xs font-semibold transition-all", value === option ? "border-accent bg-accent text-white shadow-[0_8px_18px_-14px_rgba(37,99,235,.9)]" : "border-border-strong bg-surface-raised text-ink-secondary hover:border-accent/50 hover:text-ink")}>{display ? display(option) : option}</button>)}</div></div>;
+  return <div><label className="mb-2 block text-[10px] font-semibold text-ink-tertiary">{label}</label><ToggleGroup fullWidth options={options.map((option) => ({ value: option, label: display ? display(option) : option }))} value={value} onChange={onChange} /></div>;
 }
 
 export function EngineCard({ active, onClick, title, short, description }: { active: boolean; onClick: () => void; title: string; short: string; description: string }) {

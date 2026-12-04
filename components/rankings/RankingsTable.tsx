@@ -863,7 +863,7 @@ function RankingsTableInner({
                         <PhotoPrefetchTrigger photoUrl={p.photoUrl} />
                       </td>
                       <td className="px-1.5 py-4 sm:px-4">
-                        <Badge tone="neutral">{p.position}</Badge>
+                        <Badge tone="neutral" className="px-2.5 py-0.5 font-mono text-[11px] tracking-wide">{p.position}</Badge>
                       </td>
                       <td className="hidden px-2 py-4 text-ink-secondary sm:table-cell sm:px-4">
                         <span className="flex items-center gap-1.5">

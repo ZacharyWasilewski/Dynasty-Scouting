@@ -7,6 +7,78 @@ import Link from "next/link";
 import { Info, X, ArrowRight } from "@/components/ui/SiteIcons";
 import { cn } from "@/lib/utils";
 
+/** The ⓘ trigger and its description dialog. Used by ScoreRing and also
+ *  placed directly beside a text label where a ring's corner is the wrong spot. */
+export function ScoreInfo({
+  label,
+  info,
+  infoHref,
+  buttonClassName,
+  iconClassName,
+  style,
+}: {
+  label: string;
+  info?: string;
+  infoHref?: string;
+  buttonClassName?: string;
+  iconClassName?: string;
+  style?: React.CSSProperties;
+}) {
+  const [showPopup, setShowPopup] = useState(false);
+  // Backdrop-click and the explicit close button both already
+  // dismissed this — Escape didn't, which is the one dismissal path
+  // a keyboard user actually has for a role="dialog" with no other
+  // focusable content behind it.
+  useEffect(() => {
+    if (!showPopup) return;
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setShowPopup(false);
+    }
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
+  }, [showPopup]);
+  const popupText = info ?? `Placeholder, a description of the ${label} score goes here.`;
+
+  return (
+    <>
+      <button
+        onClick={() => setShowPopup(true)}
+        aria-label={`About ${label}`}
+        style={style}
+        className={buttonClassName}
+      >
+        <Info className={iconClassName} strokeWidth={1.75} />
+      </button>
+      {showPopup && typeof document !== "undefined" && createPortal(
+        <DialogSurface onClose={() => setShowPopup(false)}  className="fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={`About ${label}`}>
+          <div className="absolute inset-0 bg-void/80 backdrop-blur-sm" onClick={() => setShowPopup(false)} />
+          <div className="relative z-10 max-h-[85dvh] overflow-y-auto w-full max-w-sm border border-border-strong bg-surface p-6 shadow-xl">
+            <button
+              onClick={() => setShowPopup(false)}
+              className="absolute right-4 top-4 text-ink-tertiary transition-colors duration-150 hover:text-ink"
+              aria-label="Close"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <span className="font-tech text-xs uppercase tracking-widest2 text-accent">{label}</span>
+            <p className="mt-3 text-sm italic leading-relaxed text-ink-secondary">{popupText}</p>
+            {infoHref && (
+              <Link
+                href={infoHref}
+                className="mt-5 inline-flex items-center gap-1.5 border border-accent/40 bg-accent/10 px-4 py-2 font-tech text-xs font-semibold uppercase tracking-wide text-accent transition-colors duration-150 hover:bg-accent/20"
+              >
+                Learn more
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            )}
+          </div>
+        </DialogSurface>,
+        document.body,
+      )}
+    </>
+  );
+}
+
 export function ScoreRing({
   label,
   value,
@@ -42,22 +114,8 @@ export function ScoreRing({
   infoPosition?: "ring" | "label";
 }) {
   const [mounted, setMounted] = useState(false);
-  const [showPopup, setShowPopup] = useState(false);
 
-  // Backdrop-click and the explicit close button both already
-  // dismissed this — Escape didn't, which is the one dismissal path
-  // a keyboard user actually has for a role="dialog" with no other
-  // focusable content behind it.
-  useEffect(() => {
-    if (!showPopup) return;
-    function handleKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setShowPopup(false);
-    }
-    document.addEventListener("keydown", handleKey);
-    return () => document.removeEventListener("keydown", handleKey);
-  }, [showPopup]);
   const hasInfo = Boolean(info || infoHref);
-  const popupText = info ?? `Placeholder, a description of the ${label} score goes here.`;
 
   useEffect(() => {
     const t = setTimeout(() => setMounted(true), 80);
@@ -142,14 +200,14 @@ export function ScoreRing({
         </div>
 
         {hasInfo && infoPosition === "ring" && (
-          <button
-            onClick={() => setShowPopup(true)}
-            aria-label={`About ${label}`}
+          <ScoreInfo
+            label={label}
+            info={info}
+            infoHref={infoHref}
             style={{ right: infoOffset, top: infoOffset }}
-            className="absolute flex items-center justify-center text-ink-tertiary transition-colors duration-150 hover:text-accent"
-          >
-            <Info className={infoIconSize} strokeWidth={1.75} />
-          </button>
+            buttonClassName="absolute flex items-center justify-center text-ink-tertiary transition-colors duration-150 hover:text-accent"
+            iconClassName={infoIconSize}
+          />
         )}
       </div>
       <div className="flex min-w-0 items-center justify-center gap-1">
@@ -157,42 +215,16 @@ export function ScoreRing({
           {label}
         </span>
         {hasInfo && infoPosition === "label" && (
-          <button
-            onClick={() => setShowPopup(true)}
-            aria-label={`About ${label}`}
-            className="shrink-0 text-ink-tertiary transition-colors duration-150 hover:text-accent"
-          >
-            <Info className={size < 100 ? "h-3 w-3" : "h-4 w-4"} strokeWidth={1.75} />
-          </button>
+          <ScoreInfo
+            label={label}
+            info={info}
+            infoHref={infoHref}
+            buttonClassName="shrink-0 text-ink-tertiary transition-colors duration-150 hover:text-accent"
+            iconClassName={size < 100 ? "h-3 w-3" : "h-4 w-4"}
+          />
         )}
       </div>
 
-      {hasInfo && showPopup && typeof document !== "undefined" && createPortal(
-        <DialogSurface onClose={() => setShowPopup(false)}  className="fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={`About ${label}`}>
-          <div className="absolute inset-0 bg-void/80 backdrop-blur-sm" onClick={() => setShowPopup(false)} />
-          <div className="relative z-10 max-h-[85dvh] overflow-y-auto w-full max-w-sm border border-border-strong bg-surface p-6 shadow-xl">
-            <button
-              onClick={() => setShowPopup(false)}
-              className="absolute right-4 top-4 text-ink-tertiary transition-colors duration-150 hover:text-ink"
-              aria-label="Close"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            <span className="font-tech text-xs uppercase tracking-widest2 text-accent">{label}</span>
-            <p className="mt-3 text-sm italic leading-relaxed text-ink-secondary">{popupText}</p>
-            {infoHref && (
-              <Link
-                href={infoHref}
-                className="mt-5 inline-flex items-center gap-1.5 border border-accent/40 bg-accent/10 px-4 py-2 font-tech text-xs font-semibold uppercase tracking-wide text-accent transition-colors duration-150 hover:bg-accent/20"
-              >
-                Learn more
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            )}
-          </div>
-        </DialogSurface>,
-        document.body,
-      )}
     </div>
   );
 }

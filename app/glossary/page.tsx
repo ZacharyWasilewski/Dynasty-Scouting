@@ -102,7 +102,7 @@ export default function GlossaryPage() {
             ))}
           </div>
 
-          <h2 className="mt-8 font-display text-xl font-semibold text-ink sm:mt-12">The 8 tiers</h2>
+          <h2 className="mt-8 font-display text-2xl font-semibold tracking-tightest text-ink sm:mt-12">The 8 tiers</h2>
           <p className="mt-2 text-sm text-ink-tertiary">Highest to lowest. Every tier badge on the site uses these same colors.</p>
 
           {/* Same proportional spectrum device used on the homepage

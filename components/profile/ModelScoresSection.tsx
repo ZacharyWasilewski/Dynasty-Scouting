@@ -139,7 +139,7 @@ export function ModelScoresSection({
               <div className="font-headline text-sm uppercase text-ink-tertiary">
                 First to latest stage
               </div>
-              <div className="border border-border bg-surface px-3 py-1.5 font-mono text-[10px] uppercase tracking-wide text-accent sm:text-xs">
+              <div className="rounded-full border border-border bg-surface px-3 py-1.5 font-mono text-[10px] uppercase tracking-wide text-accent sm:text-xs">
                 {movementLabel}
               </div>
             </div>

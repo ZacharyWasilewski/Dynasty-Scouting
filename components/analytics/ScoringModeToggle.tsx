@@ -4,6 +4,7 @@ import { DialogSurface } from "@/components/ui/DialogSurface";
 import { useState } from "react";
 import Link from "next/link";
 import { Info, X, ArrowRight } from "@/components/ui/SiteIcons";
+import { ToggleGroup } from "@/components/ui/ToggleGroup";
 import { useScoringMode } from "@/components/analytics/ScoringModeContext";
 
 function ScoringModeInfo() {
@@ -64,28 +65,14 @@ export function ScoringModeToggle() {
 
   return (
     <div className="flex items-center gap-2">
-      <div className="inline-flex border border-border bg-surface p-1">
-        <button
-          type="button"
-          onClick={() => setMode("standard")}
-          aria-pressed={mode === "standard"}
-          className={`px-3 py-1.5 font-mono text-xs uppercase tracking-wide transition-colors duration-150 ${
-            mode === "standard" ? "bg-accent text-void" : "text-ink-tertiary hover:text-ink-secondary"
-          }`}
-        >
-          Standard
-        </button>
-        <button
-          type="button"
-          onClick={() => setMode("weighted")}
-          aria-pressed={mode === "weighted"}
-          className={`px-3 py-1.5 font-mono text-xs uppercase tracking-wide transition-colors duration-150 ${
-            mode === "weighted" ? "bg-accent text-void" : "text-ink-tertiary hover:text-ink-secondary"
-          }`}
-        >
-          Weighted
-        </button>
-      </div>
+      <ToggleGroup
+        options={[
+          { value: "standard", label: "Standard" },
+          { value: "weighted", label: "Weighted" },
+        ]}
+        value={mode}
+        onChange={setMode}
+      />
       <ScoringModeInfo />
     </div>
   );
