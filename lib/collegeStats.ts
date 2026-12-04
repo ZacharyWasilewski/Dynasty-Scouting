@@ -397,17 +397,17 @@ export async function sweepPlayer(target: SweepTarget): Promise<StatsOutcome> {
 }
 
 /**
- * Starts a background sweep and returns immediately. Players already resolved
- * (found / no-stats / no-match / ambiguous) are skipped unless `force`; players
- * that errored are always retried, so a deploy that interrupts the run can just
- * be started again.
+ * Starts a background sweep and returns immediately. Players who already have
+ * stats are skipped unless `force`; everyone else (no-stats, no-match, ambiguous,
+ * errors) is retried, so a lookup fix or an interrupted run is picked up by just
+ * starting again.
  */
 export async function startSweep(targets: SweepTarget[], options: { force?: boolean } = {}): Promise<{ started: boolean; reason?: string; queued: number }> {
   if (state.running) return { started: false, reason: "A sweep is already running.", queued: 0 };
   await ensureStatsSchema();
   const done = new Set<string>();
   if (!options.force) {
-    const res = await query<{ player_id: string }>(`SELECT player_id FROM college_stats_sweep WHERE outcome <> 'error'`);
+    const res = await query<{ player_id: string }>(`SELECT player_id FROM college_stats_sweep WHERE outcome = 'found'`);
     for (const r of res) done.add(r.player_id);
   }
   const queue = targets.filter((t) => !done.has(t.id));
