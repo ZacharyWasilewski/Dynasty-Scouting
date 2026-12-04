@@ -131,11 +131,12 @@ export type ResolveResult =
   | { ok: true; choices: AthleteChoice[] }
   | { ok: false; outcome: "no-match" | "ambiguous" | "error"; detail: string };
 
-/** The college an NFL record says the player came from, or undefined when unknown. */
-async function nflRecordCollege(id: string): Promise<string | undefined> {
+/** What an NFL record says about where the player came from and when he was drafted. */
+async function nflRecordInfo(id: string): Promise<{ college?: string; draftYear?: number }> {
   const r = await fetchJson(`https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/athletes/${id}`);
-  const college = (r.json as { athlete?: { college?: { name?: string; shortName?: string; displayName?: string } } } | null)?.athlete?.college;
-  return college?.name ?? college?.displayName ?? college?.shortName;
+  const a = (r.json as { athlete?: { college?: { name?: string; shortName?: string; displayName?: string }; draft?: { year?: number | string } } } | null)?.athlete;
+  const year = Number(a?.draft?.year);
+  return { college: a?.college?.name ?? a?.college?.displayName ?? a?.college?.shortName, draftYear: Number.isFinite(year) && year > 1990 ? year : undefined };
 }
 
 function narrow(pool: Candidate[], position: string, school: string | undefined, bySubtitle: boolean): string[] {
@@ -159,7 +160,7 @@ function narrow(pool: Candidate[], position: string, school: string | undefined,
  * "NCAA - Football" view. An NFL record is only used if its listed college does not
  * contradict the prospect's school, so a same-named pro is never mistaken for him.
  */
-export async function resolveCollegeAthlete(name: string, position: string, school?: string): Promise<ResolveResult> {
+export async function resolveCollegeAthlete(name: string, position: string, school?: string, draftClass?: string): Promise<ResolveResult> {
   const key = matchKey(name);
   let anyOk = false;
   let candidates: Candidate[] = [];
@@ -183,11 +184,18 @@ export async function resolveCollegeAthlete(name: string, position: string, scho
   let nflIds = narrow(nflPool, position, school, false);
   if (nflIds.length > 0) {
     const verified: string[] = [];
+    const wantYear = Number(draftClass);
     for (const id of nflIds) {
-      const college = await nflRecordCollege(id);
-      // Unknown college (null) is allowed when there is only one NFL record; a known mismatch never is.
-      if (schoolMatchesSubtitle(school, college) === false) continue;
-      if (schoolMatchesSubtitle(school, college) === null && nflIds.length > 1) continue;
+      const info = await nflRecordInfo(id);
+      const collegeVerdict = schoolMatchesSubtitle(school, info.college);
+      // A known school mismatch never passes. When the school can't be compared (names
+      // we have no mapping for), the draft year has to agree with the prospect's class;
+      // with a single record and no draft year on file, it is accepted as before.
+      if (collegeVerdict === false) continue;
+      if (collegeVerdict === null) {
+        const yearAgrees = info.draftYear !== undefined && Number.isFinite(wantYear) && info.draftYear === wantYear;
+        if (!yearAgrees && !(nflIds.length === 1 && info.draftYear === undefined)) continue;
+      }
       verified.push(id);
     }
     nflIds = verified;
@@ -349,7 +357,7 @@ function seasonsFor(target: SweepTarget): { seasons: number[]; last: number } {
 /** One player: resolve, fetch, store. Never throws. */
 export async function sweepPlayer(target: SweepTarget): Promise<StatsOutcome> {
   try {
-    const resolved = await resolveCollegeAthlete(target.name, target.position, target.school);
+    const resolved = await resolveCollegeAthlete(target.name, target.position, target.school, target.draftClass);
     if (!resolved.ok) {
       await recordOutcome(target.id, null, resolved.outcome, resolved.detail);
       return resolved.outcome;
@@ -448,7 +456,7 @@ export async function getSweepSamples(perOutcome = 12): Promise<{ player_id: str
 
 /** Diagnostics for one player without writing anything: what ESPN returns at each step. */
 export async function probePlayer(target: SweepTarget): Promise<Record<string, unknown>> {
-  const resolved = await resolveCollegeAthlete(target.name, target.position, target.school);
+  const resolved = await resolveCollegeAthlete(target.name, target.position, target.school, target.draftClass);
   if (!resolved.ok) return { step: "resolve", ...resolved };
   const { seasons, last } = seasonsFor(target);
   const attempts: Record<string, unknown>[] = [];
@@ -471,5 +479,23 @@ export async function probePlayer(target: SweepTarget): Promise<Record<string, u
     });
     if (fetched.rows.length > 0) break;
   }
-  return { step: "stats", lastCollegeSeason: last, attempts };
+  let extras: Record<string, unknown>[] | undefined;
+  if (!attempts.some((a) => Array.isArray(a.parsed) && (a.parsed as unknown[]).length > 0)) {
+    const id = resolved.choices[0]!.espnId;
+    const urls = [
+      `https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/athletes/${id}/stats`,
+      `https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/athletes/${id}/gamelog?league=college-football&season=${last}`,
+      `https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/athletes/${id}/overview`,
+      `https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/athletes/${id}`,
+      `https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/athletes/${id}`,
+      `https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/athletes/${id}`,
+      `https://site.api.espn.com/apis/common/v3/sports/football/college-football/athletes/${id}/stats`,
+    ];
+    extras = [];
+    for (const url of urls) {
+      const r = await fetchJson(url);
+      extras.push({ url: url.replace("https://", ""), status: r.status, bodyStart: (r.text ?? "").slice(0, 300) });
+    }
+  }
+  return { step: "stats", lastCollegeSeason: last, attempts, extras };
 }
