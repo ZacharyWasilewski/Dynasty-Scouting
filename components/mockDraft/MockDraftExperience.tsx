@@ -2,6 +2,7 @@
 
 import { playerScoreStage, tierHistoryLabel } from "@/lib/scoreStage";
 import { validDraftCheckpoint } from "@/lib/draftCheckpoint";
+import { AvailabilityOutlook } from "@/components/mockDraft/AvailabilityOutlook";
 import { DialogSurface } from "@/components/ui/DialogSurface";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
@@ -635,7 +636,7 @@ export function MockDraftExperience({
   // Community Rankings has no source for future/devy classes, and the
   // engine is forced to "DD" for them below — skip the fetch entirely.
   useEffect(() => {
-    if (isPreDraftClass && engine === "COMMUNITY") setEngine("DD");
+    if (isPreDraftClass && engine !== "DD") setEngine("DD");
   }, [isPreDraftClass, engine]);
 
   useEffect(() => {
@@ -806,7 +807,7 @@ export function MockDraftExperience({
   );
 
   useEffect(() => {
-    const communityReady = engine !== "COMMUNITY" || community.size > 0 || communitySource === "unavailable";
+    const communityReady = engine === "DD" || community.size > 0 || communitySource === "unavailable";
     const needsComputer =
       step === "draft" &&
       !draftComplete &&
@@ -1325,6 +1326,15 @@ export function MockDraftExperience({
                   </span>
                 )}
               </div>
+              <div className={cn(isPreDraftClass && "pointer-events-none opacity-55")}>
+                <EngineCard
+                  active={engine === "BLEND"}
+                  onClick={() => { if (!isPreDraftClass) setEngine("BLEND"); }}
+                  title="Mixed (DD + Market)"
+                  short="MIX"
+                  description="Computer teams split between our board and FantasyCalc's market board, so the draft behaves like a room with both kinds of drafters."
+                />
+              </div>
             </div>
             <div className="mt-4 border-t border-border pt-4 sm:mt-5 sm:pt-5">
               <div className="flex items-center gap-2 text-[10px] font-semibold text-ink-tertiary"><span className="h-5 w-5 border border-border-strong bg-surface-raised text-center leading-5 text-accent">3</span> Draft type</div>
@@ -1649,6 +1659,18 @@ export function MockDraftExperience({
               <div className="text-xs text-ink-secondary">Waiting for the computer to select {formatPick(currentOverall, teams)}.</div>
             )}
           </div>
+          {step === "draft" && !draftComplete && (
+            <AvailabilityOutlook
+              available={available}
+              settings={settings}
+              community={community}
+              ddRankMap={ddRankMap}
+              currentOverall={currentOverall}
+              userPickNumbers={userPickNumbers}
+              isUserTurn={isUserTurn}
+              maxOverall={Math.min(initialProspects.length, teams * MAX_ROUNDS)}
+            />
+          )}
         </div>
 
         <div className={cn("mock-player-panel relative z-20 flex min-h-0 min-w-0 flex-col border-t border-border bg-surface lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-hidden lg:border", mobilePlayersExpanded ? "mobile-expanded" : "h-[52%]", "lg:static lg:h-auto lg:shadow-none")}>
@@ -1882,12 +1904,12 @@ export function MockDraftExperience({
           </div>
 
           <div className="hidden border-t border-border bg-surface-raised px-4 py-3 lg:block">
-            {engine === "COMMUNITY" && (communitySource === "loading" || communitySource === "unavailable") ? (
+            {engine !== "DD" && (communitySource === "loading" || communitySource === "unavailable") ? (
               <div className="mb-2 text-[10px] text-ink-tertiary">Community board: {getCommunityFormatLabel(qbFormat, teFormat)} · Source: FantasyCalc</div>
             ) : null}
-            {engine === "COMMUNITY" && communitySource === "loading" ? (
+            {engine !== "DD" && communitySource === "loading" ? (
               <div className="flex items-center gap-2 text-xs text-ink-secondary"><span className="h-2 w-2 animate-pulse rounded-full bg-accent" /> Loading Community Rankings before the computer starts drafting…</div>
-            ) : engine === "COMMUNITY" && communitySource === "unavailable" ? (
+            ) : engine !== "DD" && communitySource === "unavailable" ? (
               <div className="flex items-center justify-between gap-3 text-xs text-ink-secondary"><span>FantasyCalc Community Rankings are currently unavailable, so computer picks are paused.</span><button type="button" onClick={() => window.location.reload()} className="shrink-0 border border-border-strong px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-widest2 text-ink hover:border-accent hover:text-accent">Retry</button></div>
             ) : paused && !draftComplete ? <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-2 text-xs text-ink-secondary"><Pause className="h-3.5 w-3.5 text-accent" /> Draft paused</div><button type="button" onClick={() => setPaused(false)} className="border border-accent/40 bg-accent/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest2 text-accent hover:bg-accent/20">Resume</button></div> : draftComplete ? <div className="flex items-center gap-2 text-xs text-ink-secondary"><Trophy className="h-3.5 w-3.5 text-accent" /> Draft complete</div> : computerThinking ? <div className="flex items-center gap-2 text-xs text-ink-secondary"><span className="h-2 w-2 animate-pulse rounded-full bg-accent" /> {engineLabel(engine)} is making a pick…</div> : isUserTurn ? <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] text-accent">On the clock</p><p className="mt-1 text-sm font-semibold text-ink">Your pick: {formatPick(currentOverall, teams)}</p></div>{pickTimer === "UNTIMED" || remainingSeconds === null ? <span className="text-[10px] text-ink-tertiary">No timer</span> : <span className={cn("font-data text-2xl font-bold", remainingSeconds <= 10 ? "text-faller" : "text-ink")}>{formatCountdown(remainingSeconds)}</span>}</div> : <div className="text-xs text-ink-secondary">Waiting for the computer to select {formatPick(currentOverall, teams)}.</div>}
           </div>

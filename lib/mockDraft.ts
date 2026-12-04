@@ -6,7 +6,7 @@ import type { LeagueFormat } from "@/lib/ddScore";
 export type MockLeagueSize = 8 | 10 | 12 | 14 | 16;
 export type MockQBFormat = "1QB" | "SUPERFLEX";
 export type MockTEFormat = "STANDARD" | "TEP";
-export type MockEngine = "DD" | "COMMUNITY";
+export type MockEngine = "DD" | "COMMUNITY" | "BLEND";
 /** Seconds allowed per user pick, or "UNTIMED" for no clock. */
 export type MockPickTimer = "UNTIMED" | 15 | 30 | 45 | 60 | 120 | 300;
 
@@ -184,6 +184,14 @@ export function getSelectionWeight(
   ddRankMap?: Map<string, number>
 ): number {
   const round = Math.floor((overallPick - 1) / settings.teams) + 1;
+
+  // Mixed opponents: half Dynasty Database board, half market (FantasyCalc)
+  // board. A player the market has no value for still keeps its DD half.
+  if (settings.engine === "BLEND") {
+    const dd = getSelectionWeight(p, available, { ...settings, engine: "DD" }, community, overallPick, ddRankMap);
+    const market = getSelectionWeight(p, available, { ...settings, engine: "COMMUNITY" }, community, overallPick, ddRankMap);
+    return 0.5 * dd + 0.5 * market;
+  }
 
   if (settings.engine === "COMMUNITY") {
     const cp = community?.get(normalizePlayerName(p.name));
@@ -496,4 +504,91 @@ export function mockScoreName(prospects: Iterable<Pick<Prospect, "hasDraftData">
   if (total > 0 && drafted === total) return { short: "DD", long: "DD Score" };
   if (drafted === 0) return { short: "Pre-Draft", long: "Pre-Draft Score" };
   return { short: "Model", long: "Model Score" };
+}
+
+
+// ---- Availability outlook -------------------------------------------------
+
+export interface AvailabilityEstimate {
+  playerId: string;
+  /** Share of simulated drafts (0-1) in which the player is still on the board at the target pick. */
+  probability: number;
+}
+
+export interface AvailabilityOutlook {
+  targetOverall: number;
+  picksBetween: number;
+  runs: number;
+  estimates: AvailabilityEstimate[];
+  /** When the user is on the clock, the best-DD-ranked player assumed taken now. */
+  assumedUserPickId?: string;
+}
+
+/**
+ * Monte Carlo estimate of who is still available at the user's next pick,
+ * using the exact same computer-pick weights as the live draft. Other teams'
+ * picks between now and then are simulated; the user's own current pick (if
+ * it is their turn) is assumed to be the best remaining player on the DD
+ * board, which is stated in the UI.
+ */
+export function simulateAvailability(args: {
+  available: Prospect[];
+  settings: MockSettings;
+  community?: Map<string, CommunityPlayer>;
+  ddRankMap?: Map<string, number>;
+  currentOverall: number;
+  userPickNumbers: Set<number>;
+  isUserTurn: boolean;
+  maxOverall: number;
+  runs?: number;
+  rng?: () => number;
+}): AvailabilityOutlook | null {
+  const { available, settings, community, ddRankMap, currentOverall, userPickNumbers, isUserTurn, maxOverall } = args;
+  const runs = args.runs ?? 300;
+  const rng = args.rng ?? Math.random;
+  const upcoming = [...userPickNumbers].filter((n) => n > currentOverall && n <= maxOverall).sort((a, b) => a - b);
+  const targetOverall = isUserTurn ? upcoming[0] : [...userPickNumbers].filter((n) => n >= currentOverall && n <= maxOverall).sort((a, b) => a - b)[0];
+  if (!targetOverall || available.length === 0) return null;
+
+  const rankOf = (p: Prospect) => ddRankMap?.get(p.id) ?? getRankForFormat(p, settings.qbFormat, settings.teFormat) ?? 999999;
+  let pool = available;
+  let assumedUserPickId: string | undefined;
+  if (isUserTurn) {
+    const best = [...available].sort((a, b) => rankOf(a) - rankOf(b))[0];
+    if (best) {
+      assumedUserPickId = best.id;
+      pool = available.filter((p) => p.id !== best.id);
+    }
+  }
+  const startOverall = isUserTurn ? currentOverall + 1 : currentOverall;
+  const picksBetween = Math.max(0, targetOverall - startOverall);
+  const stillThere = new Map<string, number>(pool.map((p) => [p.id, 0]));
+
+  const pickOnce = (list: Prospect[], overall: number): Prospect | undefined => {
+    const weighted = list.map((p) => ({ p, w: getSelectionWeight(p, list, settings, community, overall, ddRankMap) })).filter((x) => x.w > 0);
+    if (!weighted.length) return [...list].sort((a, b) => rankOf(a) - rankOf(b))[0];
+    const total = weighted.reduce((sum, x) => sum + x.w, 0);
+    let r = rng() * total;
+    for (const x of weighted) { r -= x.w; if (r <= 0) return x.p; }
+    return weighted[weighted.length - 1]?.p;
+  };
+
+  for (let i = 0; i < runs; i++) {
+    let remaining = pool;
+    for (let o = startOverall; o < targetOverall && remaining.length > 0; o++) {
+      if (userPickNumbers.has(o)) continue; // another of the user's own picks
+      const choice = pickOnce(remaining, o);
+      if (!choice) break;
+      remaining = remaining.filter((p) => p.id !== choice.id);
+    }
+    for (const p of remaining) stillThere.set(p.id, (stillThere.get(p.id) ?? 0) + 1);
+  }
+
+  return {
+    targetOverall,
+    picksBetween,
+    runs,
+    assumedUserPickId,
+    estimates: pool.map((p) => ({ playerId: p.id, probability: (stillThere.get(p.id) ?? 0) / runs })),
+  };
 }

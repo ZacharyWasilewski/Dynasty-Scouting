@@ -22,7 +22,7 @@ export function communityLookupKey(name: string): string {
 }
 
 export function engineLabel(engine: MockEngine) {
-  return engine === "DD" ? "Dynasty Database" : "Community Rankings";
+  return engine === "DD" ? "Dynasty Database" : engine === "BLEND" ? "Mixed (DD + Market)" : "Community Rankings";
 }
 
 /** Short form for the same setting, used only at mobile widths where
@@ -31,7 +31,7 @@ export function engineLabel(engine: MockEngine) {
  *  this site (DD Score, DD Rank) — reusing that instead of inventing
  *  a new abbreviation. */
 export function engineLabelShort(engine: MockEngine) {
-  return engine === "DD" ? "DD" : "CR";
+  return engine === "DD" ? "DD" : engine === "BLEND" ? "MIX" : "CR";
 }
 
 export function parsePickTimer(raw: string): MockPickTimer {

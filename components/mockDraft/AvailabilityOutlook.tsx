@@ -1,0 +1,115 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import type { Prospect } from "@/types/prospect";
+import {
+  getRankForFormat,
+  formatPick,
+  getTierForFormat,
+  simulateAvailability,
+  type AvailabilityOutlook as Outlook,
+  type CommunityPlayer,
+  type MockSettings,
+} from "@/lib/mockDraft";
+
+/**
+ * "Who could still be there at my next pick?" Runs a few hundred quick
+ * simulations of the other teams' picks with the same weights the live draft
+ * uses, then shows how often each player lasts. Computed only on request.
+ */
+export function AvailabilityOutlook({
+  available,
+  settings,
+  community,
+  ddRankMap,
+  currentOverall,
+  userPickNumbers,
+  isUserTurn,
+  maxOverall,
+}: {
+  available: Prospect[];
+  settings: MockSettings;
+  community?: Map<string, CommunityPlayer>;
+  ddRankMap?: Map<string, number>;
+  currentOverall: number;
+  userPickNumbers: Set<number> | null;
+  isUserTurn: boolean;
+  maxOverall: number;
+}) {
+  const [outlook, setOutlook] = useState<Outlook | null>(null);
+  const [none, setNone] = useState(false);
+
+  // Any change to the board makes the last estimate stale.
+  useEffect(() => { setOutlook(null); setNone(false); }, [currentOverall, settings.engine, settings.qbFormat, settings.teFormat]);
+
+  const picks = useMemo(() => {
+    if (userPickNumbers) return userPickNumbers;
+    const set = new Set<number>();
+    for (let o = 1; o <= maxOverall; o++) if (((o - 1) % settings.teams) + 1 === settings.slot) set.add(o);
+    return set;
+  }, [userPickNumbers, maxOverall, settings.teams, settings.slot]);
+
+  const rankOf = (p: Prospect) => ddRankMap?.get(p.id) ?? getRankForFormat(p, settings.qbFormat, settings.teFormat) ?? 999999;
+
+  function run() {
+    const result = simulateAvailability({ available, settings, community, ddRankMap, currentOverall, userPickNumbers: picks, isUserTurn, maxOverall });
+    setNone(!result);
+    setOutlook(result);
+  }
+
+  const byId = new Map(available.map((p) => [p.id, p]));
+  const rows = outlook
+    ? [...outlook.estimates].filter((e) => byId.has(e.playerId)).sort((a, b) => rankOf(byId.get(a.playerId) as Prospect) - rankOf(byId.get(b.playerId) as Prospect)).slice(0, 8)
+    : [];
+
+  let hint: string | null = null;
+  if (outlook && outlook.picksBetween >= 3) {
+    const pool = outlook.estimates.map((e) => ({ p: byId.get(e.playerId), prob: e.probability })).filter((x): x is { p: Prospect; prob: number } => !!x.p);
+    const top = [...pool].sort((a, b) => rankOf(a.p) - rankOf(b.p))[0];
+    const tier = top ? getTierForFormat(top.p, settings.qbFormat, settings.teFormat) : undefined;
+    if (top && tier) {
+      const sameTier = pool.filter((x) => getTierForFormat(x.p, settings.qbFormat, settings.teFormat) === tier);
+      const expected = sameTier.reduce((sum, x) => sum + x.prob, 0);
+      const target = formatPick(outlook.targetOverall, settings.teams);
+      if (sameTier.length >= 3 && expected >= 2) {
+        hint = `${sameTier.length} ${tier}-tier players are on the board and about ${expected.toFixed(1)} are expected to last to ${target}. There is no need to reach for one now, and trading down could still land a ${tier}-tier player.`;
+      } else if (expected < 1) {
+        hint = `The ${tier} tier is unlikely to last to ${target} (about ${expected.toFixed(1)} expected). If you want one, this is the time to take it.`;
+      }
+    }
+  }
+
+  return (
+    <div className="border-t border-border bg-surface px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-semibold text-ink-secondary">Who could last to my next pick?</p>
+        <button type="button" onClick={run} className="border border-border-strong px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest2 text-ink-secondary hover:text-accent">
+          {outlook ? "Re-run" : "Estimate"}
+        </button>
+      </div>
+      {none && <p className="mt-2 text-xs text-ink-tertiary">You have no later pick in this draft to estimate.</p>}
+      {outlook && (
+        <div className="mt-3">
+          <p className="text-[11px] text-ink-tertiary">
+            Chance each player is still on the board at {formatPick(outlook.targetOverall, settings.teams)}, after {outlook.picksBetween} computer pick{outlook.picksBetween === 1 ? "" : "s"} ({outlook.runs} simulations).
+            {outlook.assumedUserPickId && byId.get(outlook.assumedUserPickId) ? ` Assumes you take ${byId.get(outlook.assumedUserPickId)?.name} now.` : ""}
+          </p>
+          <ul className="mt-2 space-y-1.5">
+            {rows.map((e) => {
+              const p = byId.get(e.playerId) as Prospect;
+              const pct = Math.round(e.probability * 100);
+              return (
+                <li key={e.playerId} className="flex items-center gap-2 text-xs">
+                  <span className="w-28 shrink-0 truncate text-ink sm:w-36">{p.name} <span className="text-ink-tertiary">{p.position}</span></span>
+                  <span className="relative h-1.5 flex-1 bg-border" aria-hidden="true"><span className="absolute inset-y-0 left-0 bg-accent" style={{ width: `${pct}%` }} /></span>
+                  <span className="w-9 shrink-0 text-right font-mono tabular-nums text-ink-secondary">{pct}%</span>
+                </li>
+              );
+            })}
+          </ul>
+          {hint && <p className="mt-3 border-l-2 border-accent pl-3 text-xs leading-relaxed text-ink-secondary">{hint}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
