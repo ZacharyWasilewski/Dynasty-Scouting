@@ -17,6 +17,7 @@ import { getDDScore, type LeagueFormat } from "@/lib/ddScore";
 import { applyFormatAdjustment } from "@/lib/formatAdjustment";
 import { getWatchlistPopularity } from "@/lib/watchlistPopularity";
 import { ProfileTabsProvider } from "@/components/profile/ProfileTabsContext";
+import { CollegeStatsSection } from "@/components/profile/CollegeStatsSection";
 import { ProfileTabPanel } from "@/components/profile/ProfileTabPanel";
 import type { Position, Prospect } from "@/types/prospect";
 
@@ -145,6 +146,7 @@ export default async function PlayerProfilePage({
               comment for why this had to become a client component. */}
           <ProfileTabPanel id="progression">
             <ModelScoresSection prospect={currentProspect} classPool={classPool} />
+            <CollegeStatsSection prospect={currentProspect} />
           </ProfileTabPanel>
 
           {/* RESEARCH CONTEXT — keep related decision-support modules in the

@@ -4,6 +4,7 @@ import { getAllStatus, getHealthEvents, getMemorySnapshot, type SourceStatus } f
 import { getUsageSummary } from "@/lib/usageTracking";
 import { getSheetSnapshot } from "@/lib/googleSheets";
 import { Container } from "@/components/layout/Container";
+import { CollegeStatsControl } from "@/components/admin/CollegeStatsControl";
 import { AdminRefreshControl } from "@/components/admin/AdminRefreshControl";
 
 export const dynamic = "force-dynamic";
@@ -100,6 +101,8 @@ export default async function AdminStatusPage() {
           initialVersion={sheetSnapshot.version}
           initialProspectCount={sheetSnapshot.data.prospects.length}
         />
+
+        <CollegeStatsControl />
 
         <div className="mt-6 border border-border bg-surface p-4">
           <p className="font-headline text-sm uppercase text-ink-tertiary">Usage, last 7 days</p>
