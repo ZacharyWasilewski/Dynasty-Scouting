@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STATS_COLUMNS, careerTotals, parseAthleteStatsResponse, parseCoreSeasonStats, statsPositionFor } from "@/lib/collegeStatsModel";
+import { STATS_COLUMNS, careerTotals, parseAthleteStatsResponse, parseGamelogGames, parseCoreSeasonStats, statsPositionFor } from "@/lib/collegeStatsModel";
 
 const response = {
   categories: [
@@ -76,5 +76,16 @@ describe("layouts", () => {
   it("maps positions", () => {
     expect(statsPositionFor("FB")).toBe("RB");
     expect(statsPositionFor("OT")).toBeNull();
+  });
+});
+
+describe("parseGamelogGames", () => {
+  it("counts distinct games across categories", () => {
+    const json = { seasonTypes: [{ categories: [{ events: [{ eventId: "1" }, { eventId: "2" }] }, { events: [{ eventId: "2" }, { eventId: "3" }] }] }] };
+    expect(parseGamelogGames(json)).toBe(3);
+  });
+  it("falls back to the events map and returns undefined when empty", () => {
+    expect(parseGamelogGames({ events: { a: {}, b: {} } })).toBe(2);
+    expect(parseGamelogGames({})).toBeUndefined();
   });
 });

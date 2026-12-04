@@ -157,6 +157,29 @@ export function parseCoreSeasonStats(json: unknown, season: number): CollegeSeas
   return any ? row : null;
 }
 
+/**
+ * Games played from ESPN's game log for one season: the number of distinct games
+ * in which the player has a stat line. ESPN's college stats carry no GP column, so
+ * this is the best available count (a game where he played without recording a stat
+ * would be missed).
+ */
+export function parseGamelogGames(json: unknown): number | undefined {
+  const root = json as { events?: Record<string, unknown>; seasonTypes?: { categories?: { events?: { eventId?: string | number }[] }[] }[] } | null;
+  if (!root) return undefined;
+  const ids = new Set<string>();
+  for (const st of root.seasonTypes ?? []) {
+    for (const cat of st.categories ?? []) {
+      for (const ev of cat.events ?? []) {
+        if (ev.eventId !== undefined) ids.add(String(ev.eventId));
+      }
+    }
+  }
+  if (ids.size === 0 && root.events && typeof root.events === "object") {
+    for (const k of Object.keys(root.events)) ids.add(k);
+  }
+  return ids.size > 0 ? ids.size : undefined;
+}
+
 /* ---------------------------- display layout ---------------------------- */
 
 export type StatsPosition = "QB" | "RB" | "WR" | "TE";

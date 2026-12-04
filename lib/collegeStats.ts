@@ -4,6 +4,7 @@ import { schoolMatchesSubtitle } from "@/lib/schoolNames";
 import {
   parseAthleteStatsResponse,
   parseCoreSeasonStats,
+  parseGamelogGames,
   hasProduction,
   type CollegeSeasonRow,
 } from "@/lib/collegeStatsModel";
@@ -220,6 +221,24 @@ export interface FetchedStats {
   detail: string;
 }
 
+/** Fills `gp` on rows that lack it, from ESPN's per-season game log. Returns a note for diagnostics. */
+async function fillGamesPlayed(choice: AthleteChoice, rows: CollegeSeasonRow[]): Promise<string> {
+  const sport = choice.league === "28" ? "nfl" : "college-football";
+  let filled = 0;
+  let tried = 0;
+  for (const row of rows) {
+    if (row.gp !== undefined) continue;
+    tried++;
+    const r = await fetchJson(`https://site.web.api.espn.com/apis/common/v3/sports/football/${sport}/athletes/${choice.espnId}/gamelog?region=us&lang=en&contentorigin=espn&league=college-football&season=${row.season}`);
+    if (r.status === 200 && r.json) {
+      const gp = parseGamelogGames(r.json);
+      if (gp !== undefined) { row.gp = gp; filled++; }
+    }
+    await sleep(GAP_MS);
+  }
+  return tried === 0 ? "gp present" : `gamelog gp ${filled}/${tried}`;
+}
+
 /** Fetches every college season for one ESPN athlete record. `lastCollegeSeason`
  *  caps NFL-record results so pro seasons can never be stored as college ones. */
 export async function fetchCollegeStats(choice: AthleteChoice, seasonsHint: number[], lastCollegeSeason: number): Promise<FetchedStats> {
@@ -231,7 +250,10 @@ export async function fetchCollegeStats(choice: AthleteChoice, seasonsHint: numb
     if (r.status !== 200 || !r.json) { notes.push(`${tag} -> ${r.status}`); continue; }
     const rows = keep(parseAthleteStatsResponse(r.json));
     notes.push(`${tag} -> 200, ${rows.length} college season rows`);
-    if (rows.length > 0) return { rows, source: `espn-${choice.league === "28" ? "nfl" : "college"}-record`, detail: notes.join("; ") };
+    if (rows.length > 0) {
+      notes.push(await fillGamesPlayed(choice, rows));
+      return { rows, source: `espn-${choice.league === "28" ? "nfl" : "college"}-record`, detail: notes.join("; ") };
+    }
   }
   // Fallback: ESPN's core API, one request per season.
   const rows: CollegeSeasonRow[] = [];
