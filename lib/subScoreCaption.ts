@@ -18,15 +18,19 @@ function rawValueFor(label: string, p: Prospect): string | undefined {
 }
 
 /**
- * One short line under a sub-score: how much it counts toward the Prospect
- * Score (its weight as a share of all inputs) plus the raw value when known.
+ * One short line under a sub-score: a coarse band for how much it counts
+ * toward the Prospect Score (Major / Moderate / Minor, never the exact
+ * weight) plus the raw value when known.
  */
 export function subScoreCaption(prospect: Prospect, label: string, weights: Record<string, number>): string | undefined {
   const subs = (prospect.subScores ?? []).filter((s) => !s.isPending);
   const total = subs.reduce((sum, s) => sum + (weights[s.label] && weights[s.label]! > 0 ? (weights[s.label] as number) : 0), 0);
   const w = weights[label];
   const parts: string[] = [];
-  if (total > 0 && w && w > 0) parts.push(`${Math.round((w / total) * 100)}% of score`);
+  if (total > 0 && w && w > 0) {
+    const share = w / total;
+    parts.push(share >= 0.2 ? "Major input" : share >= 0.1 ? "Moderate input" : "Minor input");
+  }
   const raw = rawValueFor(label, prospect);
   if (raw) parts.push(raw);
   return parts.length ? parts.join(" · ") : undefined;
