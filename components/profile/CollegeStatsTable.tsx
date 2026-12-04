@@ -1,5 +1,6 @@
 import { STATS_COLUMNS, careerTotals, type CollegeSeasonRow, type StatsPosition } from "@/lib/collegeStatsModel";
 import { cn } from "@/lib/utils";
+import { SCHOOL_NAMES } from "@/lib/schoolNames";
 
 const TWO_WORD_MASCOTS = new Set([
   "horned frogs", "crimson tide", "fighting irish", "red raiders", "golden eagles", "blue devils", "yellow jackets", "mean green",
@@ -26,6 +27,24 @@ const ONE_WORD_MASCOTS = new Set([
   "thunderbirds", "titans", "tommies", "tritons", "zags", "bengals", "pack", "rattlers", "braves",
   "bulls", "cadets", "demons", "devils", "gophers", "bearkats", "fightin", "hatters", "blackbirds", "jaspers", "peacocks", "stags",
 ]);
+
+const squashName = (n: string) => n.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** Reverse of SCHOOL_NAMES: "arizonastate" -> "ASU". First abbreviation listed wins. */
+const ABBREVIATION_BY_NAME: Map<string, string> = (() => {
+  const m = new Map<string, string>();
+  for (const [abbr, name] of Object.entries(SCHOOL_NAMES)) if (!m.has(squashName(name))) m.set(squashName(name), abbr);
+  return m;
+})();
+
+/** The site's own abbreviation for a season's school, falling back to the plain school name. */
+function schoolLabel(slug: string | undefined, prospectSchool: string | undefined): string {
+  const plain = prettyTeam(slug);
+  if (!plain) return prospectSchool ?? "";
+  const key = squashName(plain);
+  if (prospectSchool && SCHOOL_NAMES[prospectSchool] && squashName(SCHOOL_NAMES[prospectSchool]!) === key) return prospectSchool;
+  return ABBREVIATION_BY_NAME.get(key) ?? plain;
+}
 
 /** Ensures only the school name shows: drops a trailing mascot ("Idaho Vandals" -> "Idaho"). */
 function prettyTeam(slug: string | undefined): string {
@@ -69,7 +88,7 @@ export function CollegeStatsTable({ rows, position, school }: { rows: CollegeSea
           {rows.map((r) => (
             <tr key={`${r.season}-${r.teamId ?? r.team ?? ""}`} className="border-t border-border">
               <td className="sticky left-0 z-10 bg-surface px-2.5 py-2.5 text-left font-medium text-ink">{r.season}</td>
-              <td className="px-2.5 py-2.5 text-left text-ink-secondary">{multiTeam ? prettyTeam(r.team) || school : school || prettyTeam(r.team)}</td>
+              <td className="px-2.5 py-2.5 text-left text-ink-secondary">{multiTeam ? schoolLabel(r.team, school) : school || schoolLabel(r.team, school)}</td>
               {columns.map((c) => {
                 const v = c.value(r);
                 return <td key={c.key} className={cn(cell, "text-ink", c.groupStart && "border-l border-border")}>{v === undefined ? "—" : c.format(v)}</td>;
