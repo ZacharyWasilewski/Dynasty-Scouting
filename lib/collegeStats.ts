@@ -335,7 +335,8 @@ async function pickByStats(candidates: Candidate[], position: string, draftClass
       const rows = parseAthleteStatsResponse(r.json).filter(hasProduction).filter((x) => choice.league === "23" || x.season <= lastSeason);
       if (rows.length === 0) continue;
       const last = Math.max(...rows.map((x) => x.season));
-      if (last === lastSeason && rows.some((x) => x.season === last && fitsPosition(x, position))) passing.push(choice);
+      // Allow a short gap: dismissed, injured or redshirted players' last stats can be a year or two before the draft.
+      if (last <= lastSeason && last >= lastSeason - 2 && rows.some((x) => x.season === last && fitsPosition(x, position))) passing.push(choice);
       break;
     }
     await sleep(GAP_MS);
