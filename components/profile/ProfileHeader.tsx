@@ -14,6 +14,7 @@ import { ScoreRing, ScoreInfo } from "@/components/profile/ScoreRing";
 import { GradeDisplay } from "@/components/profile/GradeDisplay";
 import { SubScoreRadar } from "@/components/profile/SubScoreRadar";
 import { DecisionSignals } from "@/components/profile/DecisionSignals";
+import { ScoreBreakdown } from "@/components/profile/ScoreBreakdown";
 import { getTierColor, getTierForScore, getOpportunityColor, qualitativeLabelForPercentile } from "@/lib/tiers";
 import { subScoreSlug, subScoreDescription } from "@/lib/methodologySlugs";
 import { WatchlistButton } from "@/components/watchlist/WatchlistButton";
@@ -41,6 +42,7 @@ export function ProfileHeader({
   hitRatesByFormatAndTier,
   watchlistPopularity,
   hasCollegeStats = false,
+  subScoreWeights = {},
   children,
 }: {
   prospect: Prospect;
@@ -67,6 +69,7 @@ export function ProfileHeader({
   watchlistPopularity?: number | null;
   /** Shows the Stats tab; false for positions without a layout or players with no stored college stats. */
   hasCollegeStats?: boolean;
+  subScoreWeights?: Record<string, number>;
   /** Progression/Comps/Draft panel content — rendered inside this
    *  same card, after the Overview panel, specifically so the sticky
    *  tab bar's containing block spans the full height of all four
@@ -454,6 +457,7 @@ export function ProfileHeader({
           </div>
 
           <DecisionSignals subScores={prospect.subScores} />
+          <ScoreBreakdown prospect={prospect} weights={subScoreWeights} />
 
           {/* Sticky once scrolled past, matching the same pattern
               already used for the Analytics quick-nav (top-[var(--nav-offset)]/

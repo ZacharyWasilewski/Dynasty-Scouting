@@ -141,6 +141,7 @@ export default async function PlayerProfilePage({
           hitRatesByFormatAndTier={hitRatesByFormatAndTier}
           watchlistPopularity={watchlistPopularity}
           hasCollegeStats={collegeStatRows.length > 0}
+          subScoreWeights={weights}
         >
           {/* Passed as children specifically so these three panels'
               content lives inside the same card as the Overview panel
