@@ -53,7 +53,7 @@ export function ModelValidationStory({ prospects }: { prospects: Prospect[] }) {
               <div className="bg-surface p-4"><Target className="h-4 w-4 text-accent" /><p className="mt-3 font-headline text-3xl text-ink">{scored.length}</p><p className="mt-1 text-[11px] text-ink-tertiary">Resolved grades</p></div>
               <div className="bg-surface p-4"><ShieldCheck className="h-4 w-4 text-accent" /><p className="mt-3 font-headline text-3xl text-ink">{topTierHitRate === undefined ? "—" : `${Math.round(topTierHitRate)}%`}</p><p className="mt-1 text-[11px] text-ink-tertiary">Blue Chip+ hit rate</p></div>
             </div>
-            <InPageAnchor targetId="performance" extraOffsetId="analytics-quick-nav" className="mt-6 inline-flex items-center gap-1.5 text-[11px] text-accent hover:underline">See the full backtest <ArrowRight className="h-3.5 w-3.5" /></InPageAnchor>
+            <InPageAnchor targetId="performance" extraOffsetId="analytics-quick-nav" className="relative after:absolute after:-inset-y-2.5 after:inset-x-0 after:content-[''] mt-6 inline-flex items-center gap-1.5 text-[11px] text-accent hover:underline">See the full backtest <ArrowRight className="h-3.5 w-3.5" /></InPageAnchor>
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
             {stories.map(({ eyebrow, player, score, tone, copy }) => {

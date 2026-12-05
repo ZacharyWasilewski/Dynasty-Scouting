@@ -16,7 +16,7 @@ function ScoringModeInfo() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="About Standard vs. Weighted scoring"
-        className="inline-flex items-center justify-center text-ink-tertiary transition-colors hover:text-accent"
+        className="relative after:absolute after:-inset-3.5 after:content-[''] inline-flex items-center justify-center text-ink-tertiary transition-colors hover:text-accent"
       >
         <Info className="h-4 w-4" strokeWidth={1.75} />
       </button>

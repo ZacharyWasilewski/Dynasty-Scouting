@@ -155,6 +155,7 @@ export default async function AnalyticsPage() {
                 <div className="mt-3">
                   <ModelVsCapitalSummary prospects={prospects} />
                   <div className="mt-5"><WhatDDAdds prospects={prospects} /></div>
+                  <div className="mt-5"><WithinRangeCheck /></div>
                 </div>
 
                 <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(360px,.85fr)]">
@@ -169,7 +170,6 @@ export default async function AnalyticsPage() {
                 <p className="mt-10 font-headline text-sm uppercase text-ink-tertiary">What it predicts: stricter checks against draft capital</p>
                 <div className="mt-3">
                   <ValidationLadder />
-                  <div className="mt-5"><WithinRangeCheck /></div>
                 </div>
               </MobileAccordionSection>
             </Container>

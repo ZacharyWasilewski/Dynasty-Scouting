@@ -12,10 +12,10 @@ export function WithinRangeCheck() {
     <section className="rounded-xl border border-border-strong bg-surface p-6 sm:p-8" aria-labelledby="within-range-title">
       <span className="font-headline text-sm uppercase text-accent">Same Draft Range</span>
       <h3 id="within-range-title" className="mt-2 font-display text-xl font-semibold tracking-tightest text-ink sm:text-2xl">
-        Does it separate players drafted in the same range?
+        Is it just draft order?
       </h3>
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-secondary">
-        Draft capital explains a lot, so the fair question is whether the score still ranks hits above misses among players taken in the same part of the draft. Each row compares the published Prospect Score with draft pick alone, using AUC (0.500 is a coin flip). This is retrospective: published weights, all {data.n.toLocaleString()} drafted prospects with a resolved outcome, {data.years[0]}–{data.years[1]} classes.
+        The panel above splits each pick band into higher and lower scores. This one asks the stricter follow-up: among players taken in the same part of the draft, does the score still rank hits above misses better than pick order alone? Each row compares the published Prospect Score with draft pick alone, using AUC (0.500 is a coin flip). This is retrospective: published weights, all {data.n.toLocaleString()} drafted prospects with a resolved outcome, {data.years[0]}–{data.years[1]} classes.
       </p>
       <div className="mt-4 divide-y divide-border border-y border-border">
         {rows.map((r) => (

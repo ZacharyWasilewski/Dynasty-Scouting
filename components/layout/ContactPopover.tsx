@@ -13,7 +13,7 @@ export function ContactPopover() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="text-sm text-ink-secondary transition-colors hover:text-ink"
+        className="relative after:absolute after:-inset-y-2.5 after:inset-x-0 after:content-[''] text-sm text-ink-secondary transition-colors hover:text-ink"
       >
         Contact
       </button>

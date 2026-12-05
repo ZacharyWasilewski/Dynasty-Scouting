@@ -66,7 +66,7 @@ export function RankingsPageContent({ prospects }: { prospects: Prospect[] }) {
               <button
                 type="button"
                 onClick={() => setHierarchyExpanded((v) => !v)}
-                className="flex w-full items-center justify-between gap-2 lg:pointer-events-none"
+                className="relative after:absolute after:-inset-y-2.5 after:inset-x-0 after:content-[''] flex w-full items-center justify-between gap-2 lg:pointer-events-none"
               >
                 <span className="font-headline text-sm uppercase text-ink-tertiary">
                   The Full Hierarchy

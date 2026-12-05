@@ -87,7 +87,7 @@ export function NextClassSpotlight({ prospects, classYear }: { prospects: Prospe
           <Link
             href={`/classes/${classYear}`}
             prefetch={false}
-            className="group flex shrink-0 items-center gap-1.5 font-headline text-sm uppercase text-accent hover:underline"
+            className="relative after:absolute after:-inset-y-2.5 after:inset-x-0 after:content-[''] group flex shrink-0 items-center gap-1.5 font-headline text-sm uppercase text-accent hover:underline"
           >
             See the full {classYear} board
             <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />

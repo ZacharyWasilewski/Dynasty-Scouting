@@ -87,7 +87,7 @@ export default function GlossaryPage() {
         title="Glossary"
         description="Quick definitions for the terms used across the site. For a full breakdown of how the model works, see the Methodology page."
       >
-        <Link href="/methodology" className="inline-block text-sm font-medium text-accent hover:underline">
+        <Link href="/methodology" className="relative after:absolute after:-inset-y-2.5 after:inset-x-0 after:content-[''] inline-block text-sm font-medium text-accent hover:underline">
           Read the full methodology →
         </Link>
       </SectionIntro>

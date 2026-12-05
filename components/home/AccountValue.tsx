@@ -53,7 +53,7 @@ export function AccountValue() {
                 <p className="font-display text-lg font-semibold text-ink">Ready when you are.</p>
                 <p className="mt-2 text-sm leading-relaxed text-ink-tertiary">Free to create. No credit card or waiting period.</p>
                 <Button href="/signup" className="mt-5 w-full sm:w-auto">Create your account</Button>
-                <Link href="/login" className="mt-3 block text-xs text-ink-tertiary hover:text-ink hover:underline">
+                <Link href="/login" className="relative after:absolute after:-inset-y-2.5 after:inset-x-0 after:content-[''] mt-3 block text-xs text-ink-tertiary hover:text-ink hover:underline">
                   Already have one? Log in
                 </Link>
               </div>

@@ -45,7 +45,7 @@ export function ScoreInfo({
         onClick={() => setShowPopup(true)}
         aria-label={`About ${label}`}
         style={style}
-        className={buttonClassName}
+        className={cn(buttonClassName, "after:absolute after:-inset-3.5 after:content-['']", !buttonClassName?.includes("absolute") && "relative")}
       >
         <Info className={iconClassName} strokeWidth={1.75} />
       </button>

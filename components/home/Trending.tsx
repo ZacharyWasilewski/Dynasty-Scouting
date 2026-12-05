@@ -65,7 +65,7 @@ export function Trending({ risers, fallers }: { risers: ScoreMover[]; fallers: S
               No movement recorded since the last update yet. The board updates when new data changes a
               prospect&apos;s grade.
             </p>
-            <Link href="/players" className="shrink-0 font-headline text-sm uppercase text-accent hover:underline">
+            <Link href="/players" className="relative after:absolute after:-inset-y-2.5 after:inset-x-0 after:content-[''] shrink-0 font-headline text-sm uppercase text-accent hover:underline">
               See the current board →
             </Link>
           </div>

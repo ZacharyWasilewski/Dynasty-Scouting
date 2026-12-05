@@ -407,7 +407,7 @@ export function ClassYearContent({
                           <button
                             type="button"
                             onClick={() => setTierDistributionExpanded(true)}
-                            className="mt-3 font-mono text-[11px] uppercase tracking-widest2 text-accent transition-opacity hover:opacity-70"
+                            className="relative after:absolute after:-inset-y-2.5 after:inset-x-0 after:content-[''] mt-3 font-mono text-[11px] uppercase tracking-widest2 text-accent transition-opacity hover:opacity-70"
                             aria-expanded={false}
                           >
                             View full distribution ↓
