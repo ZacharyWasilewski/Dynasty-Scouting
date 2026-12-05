@@ -10,7 +10,7 @@ import { X, Users, User, CheckCircle2, XCircle, MinusCircle, HelpCircle } from "
 import { findSimilarProspects, isResolved } from "@/lib/similarProspects";
 import { SchoolLogo } from "@/components/ui/SchoolLogo";
 import { ComparisonPanel } from "@/components/comparison/ComparisonPanel";
-import { getTierColor, getTierForStageScore } from "@/lib/tiers";
+import { getTierColor, getTierTextColor, getTierForStageScore } from "@/lib/tiers";
 import { getDDScore, getDDTier, type LeagueFormat } from "@/lib/ddScore";
 import { applyFormatAdjustment } from "@/lib/formatAdjustment";
 import type { Prospect } from "@/types/prospect";
@@ -170,7 +170,7 @@ export function PlayerComparison({
             <OutcomeIcon prospect={featured} />
             <span
               className="font-headline text-3xl leading-none"
-              style={{ color: featuredTier ? getTierColor(featuredTier) : undefined }}
+              style={{ color: featuredTier ? getTierTextColor(featuredTier) : undefined }}
             >
               {scoreAtStage(featured, sharedScoreStage(current, featured), format)?.toFixed(1) ?? "—"}
             </span>
@@ -209,7 +209,7 @@ export function PlayerComparison({
                 <OutcomeIcon prospect={p} />
                 <span
                   className="font-mono text-sm font-semibold"
-                  style={{ color: rowTier ? getTierColor(rowTier) : undefined }}
+                  style={{ color: rowTier ? getTierTextColor(rowTier) : undefined }}
                 >
                   {score?.toFixed(1) ?? "—"}
                 </span>

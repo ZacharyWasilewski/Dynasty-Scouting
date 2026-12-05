@@ -6,7 +6,7 @@ const TOOLS = [
     icon: ClipboardList,
     number: "01",
     label: "Mock Draft",
-    description: "Run a full mock against real AI-driven opponents and make picks against the live board.",
+    description: "Run a full mock against computer opponents that draft from the live board.",
     href: "/mock-draft",
   },
   {

@@ -89,7 +89,7 @@ export function SavedMockDraftsContent() {
             <EmptyState
               icon={ClipboardList}
               title="Your mock drafts will show up here."
-              description="Run one against real AI opponents, every completed draft saves automatically while you're logged in, so you can look back at how it played out."
+              description="Run one against computer opponents that draft from the live board. Every completed draft saves automatically while you're logged in, so you can look back at how it played out."
               action={{ label: "Start your first mock draft", href: "/mock-draft" }}
             />
           ) : (

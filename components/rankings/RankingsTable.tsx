@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { evaluationStage, scopedRanks } from "@/lib/rankingScope";
 import { FORMAT_QUERY_PARAM } from "@/lib/playerLinks";
 import { Suspense, Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -22,7 +24,7 @@ import { SchoolLogo } from "@/components/ui/SchoolLogo";
 import { FilterSelect } from "@/components/rankings/FilterSelect";
 import { Pagination } from "@/components/rankings/Pagination";
 import { ALL_POSITIONS, ALL_TIERS, getDisplayedPreDraftScore } from "@/lib/prospects";
-import { getTierColor, getTierForScore, getTierForStageScore } from "@/lib/tiers";
+import { getTierColor, getTierTextColor, getTierForScore, getTierForStageScore } from "@/lib/tiers";
 import { buildRanksWithinCollection, getDDScore, getDDTier, getRankForFormat, type LeagueFormat } from "@/lib/ddScore";
 import { playerHref } from "@/lib/playerLinks";
 import { PhotoPrefetchTrigger } from "@/components/rankings/PhotoPrefetchTrigger";
@@ -622,7 +624,7 @@ function RankingsTableInner({
                     applyFormat(nextFormat);
                   }}
                   className={cn(
-                    "h-full whitespace-nowrap rounded-lg px-2.5 font-mono text-[11px] font-semibold uppercase tracking-widest2 transition-colors sm:px-3 sm:text-[11px]",
+                    "h-full whitespace-nowrap rounded-lg px-2.5 text-[13px] font-semibold transition-colors sm:px-3",
                     (format === value || (value === "1QB" && format === "1QB_TEP") || (value === "SUPERFLEX" && format === "SUPERFLEX_TEP"))
                       ? "bg-accent text-white" : "text-ink-secondary hover:text-ink"
                   )}
@@ -646,7 +648,7 @@ function RankingsTableInner({
               }}
               aria-pressed={format === "1QB_TEP" || format === "SUPERFLEX_TEP"}
               className={cn(
-                "h-full whitespace-nowrap rounded-lg px-3 font-mono text-[11px] font-semibold uppercase tracking-widest2 transition-colors duration-150",
+                "h-full whitespace-nowrap rounded-lg px-3 text-[13px] font-semibold transition-colors duration-150",
                 format === "1QB_TEP" || format === "SUPERFLEX_TEP"
                   ? "bg-accent text-white"
                   : "text-ink-secondary hover:text-ink"
@@ -753,7 +755,7 @@ function RankingsTableInner({
         </div>
       </div>
       <p className="mt-4 font-mono tabular-nums text-xs text-ink-tertiary" aria-live="polite">
-        {sorted.length === 0 ? "0 results" : `Showing ${rangeStart}–${rangeEnd} of ${sorted.length}`}
+        {sorted.length === 0 ? "0 results" : `Showing ${rangeStart}–${rangeEnd} of ${sorted.length.toLocaleString("en-US")}`}
       </p>
       <div ref={rankingsListTopRef} id="rankings-list-top" className="scroll-mt-24" />
       <div className="mt-3 hidden overflow-x-auto rounded-lg border border-border sm:block">
@@ -775,7 +777,7 @@ function RankingsTableInner({
                 active={sortKey === "name"}
                 dir={sortDir}
                 onClick={() => handleSort("name")}
-                className="min-w-[96px] px-1.5 text-left sm:min-w-[200px] sm:px-4"
+                className="min-w-[96px] px-1.5 text-left sm:min-w-[200px] sm:px-4 lg:w-[36%]"
               />
               <SortTh
                 label="Pos"
@@ -802,7 +804,17 @@ function RankingsTableInner({
               )}
               {showScores && (
                 <SortTh
-                  label={scoreColumnLabel}
+                  label={
+                    // "Score (by stage)" wrapped onto three lines on tablets;
+                    // the stage is already named in the selector above, so the
+                    // bracketed part only shows on wide screens.
+                    scoreColumnLabel.includes(" (") ? (
+                      <>
+                        {scoreColumnLabel.slice(0, scoreColumnLabel.indexOf(" ("))}
+                        <span className="hidden xl:inline">{scoreColumnLabel.slice(scoreColumnLabel.indexOf(" ("))}</span>
+                      </>
+                    ) : scoreColumnLabel
+                  }
                   active={sortKey === scoreSortKey}
                   dir={sortDir}
                   onClick={() => handleSort(scoreSortKey)}
@@ -966,7 +978,7 @@ function RankingsTableInner({
                             <div>
                               <span
                                 className="font-data text-base font-bold sm:text-lg"
-                                style={{ color: currentTier ? getTierColor(currentTier) : undefined }}
+                                style={{ color: currentTier ? getTierTextColor(currentTier) : undefined }}
                               >
                                 {scoreValue(p)?.toFixed(1) ?? unavailableText(p)}
                               </span>
@@ -1062,30 +1074,48 @@ function RankingsTableInner({
                     />
                   )}
                   <div
-                    className="flex items-center gap-3 border-t border-l-[3px] border-border px-3 py-3 first:border-t-0"
+                    className="flex items-center gap-3 border-t border-l-[3px] border-border px-3 py-2.5 first:border-t-0"
                     style={{ borderLeftColor: currentTier && !isFutureProspect(p) ? getTierColor(currentTier) : "transparent" }}
                   >
-                    <span className="w-7 shrink-0 text-center font-data text-xs text-ink-tertiary">{pick}</span>
+                    {/* Compact row: rank, bookmark, name with position · school ·
+                        class · tier on one line, score on the right. A
+                        generational score (the gold-outlined Elite badge on
+                        desktop) is marked here with a gold rank instead. */}
+                    {showScores && isGenerationalScore(scoreValue(p)) ? (
+                      <span className="relative w-7 shrink-0 text-center font-data text-xs font-bold text-[#8A6700]" title="Generational score">
+                        {pick}
+                        <span aria-hidden="true" className="absolute -bottom-1 left-1/2 h-0.5 w-3.5 -translate-x-1/2 rounded-full bg-[#FACC15]" />
+                      </span>
+                    ) : (
+                      <span className="w-7 shrink-0 text-center font-data text-xs text-ink-tertiary">{pick}</span>
+                    )}
                     <WatchlistButton prospectId={p.id} className="shrink-0" />
                     <Link href={playerHref(p.id, format)} className="min-w-0 flex-1 active:opacity-60">
                       <p className="truncate text-sm font-semibold text-ink hover:text-accent hover:underline">
                         {p.name}
                       </p>
-                      <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-ink-tertiary">
-                        <span className="font-medium text-ink-secondary">{p.position}</span>
-                        {p.school && (
-                          <>
-                            · <SchoolLogo url={p.schoolLogoUrl} size={12} /> {p.school}
-                          </>
+                      <p className="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-ink-tertiary">
+                        <span className="shrink-0 font-medium text-ink-secondary">{p.position}</span>
+                        <span className="flex min-w-0 items-center gap-1 truncate">
+                          {p.school && (
+                            <>
+                              · <SchoolLogo url={p.schoolLogoUrl} size={12} /> {p.school}
+                            </>
+                          )}
+                          {showClassColumn && p.draftClass && <> · {p.draftClass}</>}
+                        </span>
+                        {showScores && currentTier && (
+                          <span className="shrink-0 font-semibold" style={{ color: getTierTextColor(currentTier) }}>
+                            · {currentTier}
+                          </span>
                         )}
-                        {showClassColumn && p.draftClass && <> · {p.draftClass}</>}
                         {marketGaps?.get(p.id) && <MarketGapTag gap={marketGaps.get(p.id)!.gap} />}
                       </p>
                     </Link>
-                    {showScores && <div className="flex shrink-0 flex-col items-end gap-1">
+                    {showScores && (
                       <span
-                        className="font-data text-base font-bold"
-                        style={{ color: currentTier ? getTierColor(currentTier) : undefined }}
+                        className="shrink-0 font-data text-base font-bold tabular-nums"
+                        style={{ color: currentTier ? getTierTextColor(currentTier) : undefined }}
                       >
                         {/* Devy/undrafted prospects show their real
                             Pre-Draft Score here, the desktop table
@@ -1097,13 +1127,7 @@ function RankingsTableInner({
                         {scoreValue(p)?.toFixed(1) ?? unavailableText(p)}
                         {scoreStageTag(p) && <span className="ml-1 text-[11px] font-semibold uppercase text-ink-tertiary">{scoreStageTag(p)}</span>}
                       </span>
-                      <ScoreBar value={scoreValue(p)} color={currentTier ? getTierColor(currentTier) : undefined} className="w-14" />
-                      {currentTier ? (
-                        <TierBadge tier={currentTier} perfectScore={isGenerationalScore(scoreValue(p))} />
-                      ) : (
-                        <span className="text-xs text-ink-tertiary">—</span>
-                      )}
-                    </div>}
+                    )}
                   </div>
                   <PhotoPrefetchTrigger photoUrl={p.photoUrl} />
                 </Fragment>
@@ -1131,7 +1155,7 @@ function SortTh({
   onClick,
   className,
 }: {
-  label: string;
+  label: ReactNode;
   active: boolean;
   dir: "asc" | "desc";
   onClick: () => void;
@@ -1146,7 +1170,7 @@ function SortTh({
       <button
         onClick={onClick}
         className={cn(
-          "flex items-center gap-1.5 p-1.5 -m-1.5 font-mono text-[11px] font-medium uppercase tracking-widest2 transition-colors duration-150",
+          "flex items-center gap-1.5 p-1.5 -m-1.5 font-mono xl:whitespace-nowrap text-[11px] font-medium uppercase tracking-widest2 transition-colors duration-150",
           className?.includes("text-right") && "ml-auto",
           active ? "text-accent" : "text-ink-tertiary hover:text-ink"
         )}

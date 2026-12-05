@@ -96,7 +96,7 @@ export function AvailablePlayerRow({
       </div>
       <div className="mock-player-stat order-4 shrink-0 md:order-none border-l border-border px-3"><p className="whitespace-nowrap text-[11px] text-ink-tertiary">{p.hasDraftData === true ? "DD Score" : "Pre-Draft"}</p><p className="mt-0.5 whitespace-nowrap tabular-nums text-xs font-semibold text-ink">{score?.toFixed(1) ?? "TBD"}</p></div>
       <div className="mock-player-stat mock-player-stat-history order-5 shrink-0 md:order-none border-l border-border px-3"><p className="whitespace-nowrap text-[11px] text-ink-tertiary">{tierHistoryLabel(p, "mock")} hit %</p><p className="mt-0.5 whitespace-nowrap tabular-nums text-xs font-semibold text-ink">{tier && positionTierHitRates.get(`${playerScoreStage(p, "mock")}:${p.position}:${tier}`) !== undefined ? `${positionTierHitRates.get(`${playerScoreStage(p, "mock")}:${p.position}:${tier}`)!.toFixed(0)}%` : "—"}</p></div>
-      <div className="mock-player-stat order-6 shrink-0 md:order-none border-l border-border px-3"><p className="whitespace-nowrap text-[11px] text-ink-tertiary">COMM</p><p className={cn("mt-0.5 whitespace-nowrap tabular-nums text-xs font-semibold", diff === null ? "text-ink-tertiary" : diff > 0 ? "text-riser" : diff < 0 ? "text-faller" : "text-ink-secondary")}>{cr ?? "—"}</p></div>
+      <div className="mock-player-stat order-6 shrink-0 md:order-none border-l border-border px-3"><p className="whitespace-nowrap text-[11px] text-ink-tertiary">Market</p><p className={cn("mt-0.5 whitespace-nowrap tabular-nums text-xs font-semibold", diff === null ? "text-ink-tertiary" : diff > 0 ? "text-riser" : diff < 0 ? "text-faller" : "text-ink-secondary")}>{cr ?? "—"}</p></div>
       {/* Draft Proj and School removed — reported directly as
           wanting numeric values only. Real subscores added in
           their place instead: reported directly that different
@@ -112,7 +112,7 @@ export function AvailablePlayerRow({
               as the actual Sleeper behavior, not something invented
               to look similar to it. */}
           {p.subScores?.filter((s): s is typeof s & { value: number } => s.value !== undefined).map((s) => (
-            <div key={s.label} className="mock-player-stat order-7 shrink-0 md:order-none border-l border-border px-3">
+            <div key={s.label} className="mock-player-stat mock-player-stat-metric order-7 shrink-0 md:order-none border-l border-border px-3">
               <p className="whitespace-nowrap text-[11px] text-ink-tertiary">{s.label}</p>
               <p className="mt-0.5 whitespace-nowrap tabular-nums text-xs font-semibold text-ink">{s.value}</p>
             </div>

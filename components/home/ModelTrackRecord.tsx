@@ -44,7 +44,7 @@ export function ModelTrackRecord({ prospects }: { prospects: Prospect[] }) {
   const secondaryItems = [
     {
       icon: Database,
-      value: String(stats.total),
+      value: stats.total.toLocaleString("en-US"),
       label: "Prospects Graded",
       detail: "Every dynasty-relevant rookie tracked since 2010, still growing.",
     },

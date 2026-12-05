@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { KeyRound, CheckCircle2 } from "@/components/ui/SiteIcons";
 import { Container } from "@/components/layout/Container";
@@ -51,14 +50,19 @@ export default function ResetPasswordPage() {
   if (!token) {
     return (
       <main className="flex min-h-[calc(100dvh-4rem)] items-center bg-grid-columns py-12">
-        <Container className="max-w-sm text-center">
-          <p className="text-sm text-ink-secondary">
-            This reset link is missing its token. Request a new one from the{" "}
-            <Link href="/forgot-password" className="text-accent hover:underline">
-              forgot password
-            </Link>{" "}
-            page.
-          </p>
+        <Container className="max-w-md">
+          <div className="rounded-xl border border-border bg-surface p-6 shadow-[0_8px_30px_-12px_rgba(20,22,27,0.18)] sm:p-8">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-accent/40 bg-accent/10 text-accent">
+                <KeyRound className="h-4 w-4" strokeWidth={1.75} />
+              </span>
+              <h1 className="font-headline text-4xl uppercase leading-none tracking-tight text-ink">Reset link incomplete</h1>
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
+              This reset link is missing its token. Request a new one and use the link in that email.
+            </p>
+            <Button href="/forgot-password" className="mt-6 w-full">Request a new link</Button>
+          </div>
         </Container>
       </main>
     );

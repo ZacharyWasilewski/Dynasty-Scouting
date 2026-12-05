@@ -53,7 +53,7 @@ import { cn } from "@/lib/utils";
 import { getGlobalFormat, reportFormatUsed } from "@/lib/globalFormat";
 import { track } from "@/lib/track";
 import { MockDraftPlayerCard } from "@/components/mockDraft/MockDraftPlayerCard";
-import { getTierColor } from "@/lib/tiers";
+import { getTierColor, getTierTextColor } from "@/lib/tiers";
 import { useAuth } from "@/components/auth/AuthProvider";
 // Everything below is content that used to be defined inline in this
 // same file, before it was split up (this file was 2,200+ lines, by
@@ -423,6 +423,21 @@ export function MockDraftExperience({
   // is inherently specific to one draft's context, not something that
   // should carry over or sync across different drafts.
   const [queueIds, setQueue] = useState<string[]>([]);
+  // Desktop only: the subscore columns are off by default so the default
+  // columns (score, hit rate, market) fit the panel without a hidden
+  // sideways scroll. The choice is remembered per browser. Phones keep
+  // every column (their rows are built to scroll).
+  const [showMetricColumns, setShowMetricColumns] = useState(false);
+  useEffect(() => {
+    try { setShowMetricColumns(window.localStorage.getItem("dd-mock-show-metrics") === "1"); } catch { /* storage unavailable */ }
+  }, []);
+  const toggleMetricColumns = () => {
+    setShowMetricColumns((prev) => {
+      const next = !prev;
+      try { window.localStorage.setItem("dd-mock-show-metrics", next ? "1" : "0"); } catch { /* storage unavailable */ }
+      return next;
+    });
+  };
   const [queueNotice, setQueueNotice] = useState("");
   const toggleQueued = useCallback((playerId: string) => {
     setQueueNotice("");
@@ -1281,15 +1296,16 @@ export function MockDraftExperience({
                 </div>
               ) : (
                 <div>
-                  <label className="mb-2 block text-[11px] font-semibold text-ink-tertiary">Your draft slot</label>
-                  <select value={slot} onChange={(e) => setSlot(Number(e.target.value))} className="h-11 w-full rounded-lg border border-border-strong bg-surface-raised px-3 text-base font-medium text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/10 md:text-sm">
+                  <label htmlFor="mock-draft-slot" className="mb-2 block text-[11px] font-semibold text-ink-tertiary">Your draft slot</label>
+                  <select id="mock-draft-slot" value={slot} onChange={(e) => setSlot(Number(e.target.value))} className="h-11 w-full rounded-lg border border-border-strong bg-surface-raised px-3 text-base font-medium text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/10 md:text-sm">
                     {Array.from({ length: teams }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n < 10 ? `1.0${n}` : `1.${n}`}</option>)}
                   </select>
                 </div>
               )}
               <div>
-                <label className="mb-2 block text-[11px] font-semibold text-ink-tertiary">Pick timer</label>
+                <label htmlFor="mock-pick-timer" className="mb-2 block text-[11px] font-semibold text-ink-tertiary">Pick timer</label>
                 <select
+                  id="mock-pick-timer"
                   value={String(pickTimer)}
                   onChange={(e) => setPickTimer(parsePickTimer(e.target.value))}
                   className="h-11 w-full rounded-lg border border-border-strong bg-surface-raised px-3 text-base font-medium text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/10 md:text-sm"
@@ -1320,14 +1336,9 @@ export function MockDraftExperience({
                     onClick={() => { if (!isPreDraftClass) setEngine("COMMUNITY"); }}
                     title="Community Rankings"
                     short="CR"
-                    description="FantasyCalc market rankings drive the computer picks (TEP formats use the site’s percentile TE adjustment)."
+                    description={`FantasyCalc market rankings drive the computer picks (TEP formats use the site’s percentile TE adjustment).${isPreDraftClass ? ` Available once ${classYear} market rankings exist.` : ""}`}
                   />
                 </div>
-                {isPreDraftClass && (
-                  <span className="mt-2 inline-block rounded-full border border-border-strong bg-surface-raised px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-widest2 text-ink-secondary">
-                    Coming soon, no {classYear} rankings yet
-                  </span>
-                )}
               </div>
               <div className={cn(isPreDraftClass && "pointer-events-none opacity-55")}>
                 <EngineCard
@@ -1353,7 +1364,7 @@ export function MockDraftExperience({
           <div className="flex items-center gap-2 px-4 text-xs text-ink-secondary sm:px-0">
             {["Linear rookie draft", `${teams} teams`, qbFormat === "SUPERFLEX" ? "Superflex" : "1 QB", ...(teFormat === "TEP" ? ["TEP"] : []), formatPickTimerLabel(pickTimer)].join(" · ")}
           </div>
-          <Button onClick={startSelectedDraft} className="min-h-12 w-full text-white sm:w-auto">
+          <Button onClick={startSelectedDraft} className="mx-4 min-h-12 w-[calc(100%-2rem)] text-white sm:mx-0 sm:w-auto">
             {mode === "existing" ? "Start Existing Draft" : "Start Draft"}<ChevronRight className="h-4 w-4" />
           </Button>
         </div>
@@ -1465,7 +1476,7 @@ export function MockDraftExperience({
         </div>
       </div>
 
-      <div className="mock-draft-layout flex min-h-0 min-w-0 flex-1 flex-col gap-0 lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(380px,.9fr)] lg:gap-4">
+      <div className="mock-draft-layout flex min-h-0 min-w-0 flex-1 flex-col gap-0 lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(380px,.9fr)] lg:gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="mock-draft-board-panel relative flex h-[48%] min-h-0 min-w-0 shrink-0 flex-col overflow-hidden border-b border-border bg-surface-raised lg:h-auto lg:min-h-0 lg:border lg:border-border-strong">
           {/* Watermark attempt removed — reported directly as looking
               bad at the size needed to actually be visible. Replaced
@@ -1598,7 +1609,7 @@ export function MockDraftExperience({
                             <div className="min-w-0 flex-1 lg:pr-16">
                               <span className={cn("absolute left-1.5 top-1.5 inline-flex border px-1.5 py-0.5 font-mono text-[11px] font-semibold", POSITION_CLASS[player.position])}>{player.position}</span>
                               <p className="line-clamp-2 break-words text-[11px] font-semibold leading-[1.15] text-ink">{player.name}</p>
-                              <p className="mt-1 font-data text-[11px] font-semibold" style={{ color: pickTier ? getTierColor(pickTier) : undefined }}>{tierHistoryLabel(player, "mock")} {getScoreForFormat(player, qbFormat, teFormat)?.toFixed(1) ?? "TBD"}</p>
+                              <p className="mt-1 font-data text-[11px] font-semibold" style={{ color: pickTier ? getTierTextColor(pickTier) : undefined }}>{tierHistoryLabel(player, "mock")} {getScoreForFormat(player, qbFormat, teFormat)?.toFixed(1) ?? "TBD"}</p>
                             </div>
                             {player.photoUrl && (
                               <Image
@@ -1831,7 +1842,13 @@ export function MockDraftExperience({
                 <div className="p-8 text-center text-sm text-ink-tertiary">No players queued yet. Add targets from the available list.</div>
               )
             ) : (
-              <div className="mock-player-rows-scroll overflow-x-auto">
+              <>
+              <div className="hidden items-center justify-end border-b border-border px-4 py-1.5 lg:flex">
+                <button type="button" onClick={toggleMetricColumns} aria-pressed={showMetricColumns} className="relative text-xs font-medium text-accent after:absolute after:-inset-y-2.5 after:inset-x-0 after:content-[''] hover:underline">
+                  {showMetricColumns ? "Hide profile metrics" : "Show profile metrics"}
+                </button>
+              </div>
+              <div className={cn("mock-player-rows-scroll overflow-x-auto", !showMetricColumns && "mock-metrics-hidden")}>
                 <div className="mock-player-scroll-content w-max min-w-full">
               {filteredAvailable.map((p, idx) => {
               const rank = playerRankLabel(p, settings, ddRankMap);
@@ -1868,7 +1885,7 @@ export function MockDraftExperience({
                       className="mock-player-tier-break border-y-2 border-border-strong bg-surface px-3 py-1 sm:px-4"
                       style={{ borderTopColor: tier ? getTierColor(tier) : undefined, borderBottomColor: tier ? getTierColor(tier) : undefined }}
                     >
-                      <span className="text-[11px] font-semibold" style={{ color: tier ? getTierColor(tier) : undefined }}>
+                      <span className="text-[11px] font-semibold" style={{ color: tier ? getTierTextColor(tier) : undefined }}>
                         {tier}
                       </span>
                     </div>
@@ -1894,6 +1911,7 @@ export function MockDraftExperience({
             })}
                 </div>
               </div>
+              </>
             )}
             {mobilePlayerTab === "available" && !filteredAvailable.length && <div className="p-8 text-center text-sm text-ink-tertiary">No players match your search.</div>}
           </div>

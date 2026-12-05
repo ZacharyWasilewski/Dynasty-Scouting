@@ -23,8 +23,8 @@ export default async function AboutPage() {
           </div>
           <div className="mt-10 grid grid-cols-2 gap-px overflow-hidden border border-border bg-border lg:grid-cols-4">
             {[
-              { value: String(stats.total), label: "Prospects tracked" },
-              { value: String(stats.scored), label: "Prospects scored" },
+              { value: stats.total.toLocaleString("en-US"), label: "Prospects tracked" },
+              { value: stats.scored.toLocaleString("en-US"), label: "Prospects scored" },
               { value: String(stats.classesTracked), label: "Draft classes" },
               { value: "4", label: "Position models" },
             ].map(item => <div key={item.label} className="bg-surface p-5 text-center sm:p-7"><p className="font-headline text-4xl leading-none text-ink sm:text-5xl">{item.value}</p><p className="mt-2 font-headline text-sm uppercase text-ink-tertiary">{item.label}</p></div>)}

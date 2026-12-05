@@ -4,11 +4,11 @@ import { cn } from "@/lib/utils";
 /**
  * The one segmented control used for league-format style choices
  * (1 QB / Superflex, Standard / Weighted, TEP, mock-draft setup, ...).
- * Spec: 40px tall, 8px container radius, 6px segment radius, mono 10px
- * (11px from sm up) with wide tracking, accent fill when active.
+ * Spec: 40px tall, 8px radius, Inter 13px semibold in sentence case (the
+ * same voice as the selects that sit beside it), accent fill when active.
  */
 const CONTAINER = "inline-flex h-10 shrink-0 rounded-lg border border-border-strong bg-surface p-0.5";
-const SEGMENT = "h-full whitespace-nowrap rounded-lg px-2.5 font-mono text-[11px] font-semibold uppercase tracking-widest2 transition-colors duration-150 sm:px-3 sm:text-[11px]";
+const SEGMENT = "h-full whitespace-nowrap rounded-lg px-2.5 text-[13px] font-semibold transition-colors duration-150 sm:px-3";
 const ON = "bg-accent text-white";
 const OFF = "text-ink-secondary hover:text-ink";
 

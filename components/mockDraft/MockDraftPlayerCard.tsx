@@ -7,7 +7,7 @@ import { applyFormatAdjustment } from "@/lib/formatAdjustment";
 import { ScoreRing } from "@/components/profile/ScoreRing";
 import { DecisionSignals } from "@/components/profile/DecisionSignals";
 import { subScoreDescription, subScoreSlug } from "@/lib/methodologySlugs";
-import { getTierColor, getTierForScore, getOpportunityColor } from "@/lib/tiers";
+import { getTierColor, getTierTextColor, getTierForScore, getOpportunityColor } from "@/lib/tiers";
 import { cn } from "@/lib/utils";
 
 /** Same tiny stat box already used throughout the draft room — copied
@@ -102,10 +102,10 @@ export function MockDraftPlayerCard({
           )}
           <p className="mt-2 text-[11px] text-ink-tertiary">{prospect.hasDraftData === true ? "DD Score" : "Pre-Draft Score"}</p>
           <div className="mt-2 flex items-end gap-2">
-            <span className="font-headline text-4xl leading-[0.75] tabular-nums" style={{ color: tier ? getTierColor(tier) : undefined }}>
+            <span className="font-headline text-4xl leading-[0.75] tabular-nums" style={{ color: tier ? getTierTextColor(tier) : undefined }}>
               {score !== undefined ? score.toFixed(1) : "—"}
             </span>
-            <span className="pb-1 font-headline text-sm uppercase leading-none" style={{ color: tier ? getTierColor(tier) : undefined }}>
+            <span className="pb-1 font-headline text-sm uppercase leading-none" style={{ color: tier ? getTierTextColor(tier) : undefined }}>
               {tier ?? "—"}
             </span>
           </div>

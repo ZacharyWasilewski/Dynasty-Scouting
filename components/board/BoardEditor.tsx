@@ -12,7 +12,7 @@ import { ChevronUp, ChevronDown, ChevronRight, RotateCcw, LogIn, Share2, Check, 
 import { Container } from "@/components/layout/Container";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { getScoreForFormat, getTierForFormat } from "@/lib/mockDraft";
-import { getTierColor, getTierForScore, getOpportunityColor } from "@/lib/tiers";
+import { getTierColor, getTierTextColor, getTierForScore, getOpportunityColor } from "@/lib/tiers";
 import { OPPORTUNITY_OPTIONS_BY_POSITION, normalizeOpportunityLabel } from "@/lib/opportunityScales";
 import { ScoreRing } from "@/components/profile/ScoreRing";
 import { subScoreSlug, subScoreDescription } from "@/lib/methodologySlugs";
@@ -359,6 +359,8 @@ export function BoardEditor({ prospects, classYear }: { prospects: Prospect[]; c
           <EmptyState
             icon={LogIn}
             title="Log in to build your board."
+            description="Reorder any class into your own personal ranking. It is saved to your account and visible only to you."
+            preview={{ heading: "Your board" }}
             action={{ label: "Log in", href: `/login?redirect=${encodeURIComponent(`/board/${classYear}`)}` }}
             className="mt-8"
           />
@@ -414,7 +416,7 @@ export function BoardEditor({ prospects, classYear }: { prospects: Prospect[]; c
                           {tier && (
                             <>
                               {" · "}
-                              <span style={{ color: getTierColor(tier) }}>{tier}</span>
+                              <span style={{ color: getTierTextColor(tier) }}>{tier}</span>
                             </>
                           )}
                         </p>

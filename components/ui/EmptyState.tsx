@@ -44,11 +44,21 @@ export function EmptyState({ icon: Icon, title, description, action, children, c
       <Icon className="h-6 w-6 text-ink-tertiary" strokeWidth={1.5} />
       {title && <p className="text-sm font-medium text-ink-secondary">{title}</p>}
       {description && <p className="max-w-xs text-xs leading-relaxed text-ink-tertiary">{description}</p>}
-      {action && (
+      {action && (action.href.startsWith("/login") ? (
+        // Logged-out gates: accounts are free, so the primary action is
+        // creating one; logging in stays right beside it. The signup page
+        // already honours the same ?redirect= the login link carries.
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+          <Button href={action.href.replace(/^\/login/, "/signup")}>Create a free account</Button>
+          <Button href={action.href} variant="secondary">
+            {action.label}
+          </Button>
+        </div>
+      ) : (
         <Button href={action.href} className="mt-2">
           {action.label}
         </Button>
-      )}
+      ))}
       {children}
     </div>
   );

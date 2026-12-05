@@ -24,7 +24,7 @@ import { Pagination } from "@/components/rankings/Pagination";
 import { ALL_TIERS, getDisplayedPreDraftScore } from "@/lib/prospects";
 import { getDDScore, getDDTier, buildRanksWithinCollection, type LeagueFormat } from "@/lib/ddScore";
 import { playerHref } from "@/lib/playerLinks";
-import { getTierColor, getTierForStageScore } from "@/lib/tiers";
+import { getTierColor, getTierTextColor, getTierForStageScore } from "@/lib/tiers";
 import { WatchlistButton } from "@/components/watchlist/WatchlistButton";
 import type { Tier, Prospect } from "@/types/prospect";
 import type { PositionTheme } from "@/lib/positionThemes";
@@ -334,7 +334,7 @@ export function PositionExplorer({
                     replaceListingParams((params) => { params.delete("page"); });
                   }}
                   className={cn(
-                    "h-full whitespace-nowrap rounded-lg px-2.5 font-mono text-[11px] font-semibold uppercase tracking-widest2 transition-colors sm:px-3 sm:text-[11px]",
+                    "h-full whitespace-nowrap rounded-lg px-2.5 text-[13px] font-semibold transition-colors sm:px-3",
                     qbFormat === value ? "bg-accent text-white" : "text-ink-secondary hover:text-ink"
                   )}
                   aria-pressed={qbFormat === value}
@@ -354,7 +354,7 @@ export function PositionExplorer({
               }}
               aria-pressed={tep}
               className={cn(
-                "h-full whitespace-nowrap rounded-lg px-3 font-mono text-[11px] font-semibold uppercase tracking-widest2 transition-colors duration-150",
+                "h-full whitespace-nowrap rounded-lg px-3 text-[13px] font-semibold transition-colors duration-150",
                 tep ? "bg-accent text-white" : "text-ink-secondary hover:text-ink"
               )}
             >
@@ -449,7 +449,7 @@ export function PositionExplorer({
                   <span className="sr-only">Watchlist</span>
                 </th>
                 <SortTh label="Rank" sortKeyName="rank" sortKey={sortKey} sortDir={sortDir} handleSort={handleSort} theme={theme} className="w-9 px-1.5 text-left sm:w-16 sm:px-4" />
-                <SortTh label="Player" sortKeyName="name" sortKey={sortKey} sortDir={sortDir} handleSort={handleSort} theme={theme} className="min-w-[96px] px-1.5 text-left sm:min-w-[200px] sm:px-4" />
+                <SortTh label="Player" sortKeyName="name" sortKey={sortKey} sortDir={sortDir} handleSort={handleSort} theme={theme} className="min-w-[96px] px-1.5 text-left sm:min-w-[200px] sm:px-4 lg:w-[36%]" />
                 <SortTh label="School" sortKeyName="school" sortKey={sortKey} sortDir={sortDir} handleSort={handleSort} theme={theme} className="hidden px-2 text-left sm:table-cell sm:px-4" />
                 <SortTh label={scoreColumnLabel} sortKeyName="score" sortKey={sortKey} sortDir={sortDir} handleSort={handleSort} theme={theme} className="px-1.5 text-right sm:px-4" />
                 <SortTh label="Tier" sortKeyName="tier" sortKey={sortKey} sortDir={sortDir} handleSort={handleSort} theme={theme} className="px-1.5 text-left sm:px-4" />
@@ -482,7 +482,7 @@ export function PositionExplorer({
                       {p.school ?? "—"}
                     </span>
                   </td>
-                  <td className="px-1.5 py-4 text-right font-data font-semibold sm:px-4" style={{ color: currentTier ? getTierColor(currentTier) : undefined }}>
+                  <td className="px-1.5 py-4 text-right font-data font-semibold sm:px-4" style={{ color: currentTier ? getTierTextColor(currentTier) : undefined }}>
                     {(scoreType === "auto"
                       ? getDDScore(p, format) ?? getDisplayedPreDraftScore(p, format)
                       : scoreForType(p, scoreType, format))?.toFixed(1) ?? unavailableText(p)}
@@ -522,25 +522,42 @@ export function PositionExplorer({
                 key={p.id}
                 href={playerHref(p.id, format)}
                 prefetch={false}
-                className="flex items-center gap-3 border-t border-l-[3px] border-border px-3 py-3 transition-colors duration-100 first:border-t-0 active:bg-surface-raised"
+                className="flex items-center gap-3 border-t border-l-[3px] border-border px-3 py-2.5 transition-colors duration-100 first:border-t-0 active:bg-surface-raised"
                 style={{ borderLeftColor: currentTier ? getTierColor(currentTier) : "transparent" }}
               >
-                <span className="w-7 shrink-0 text-center font-data text-xs text-ink-tertiary">
-                  {collectionRankMap.get(p.id) ?? "—"}
-                </span>
+                {/* Same compact row as the rankings page: tier as text on the
+                    second line, gold rank for a generational score. */}
+                {isGenerationalScore(scoreType === "auto" ? getDDScore(p, format) : scoreForType(p, scoreType, format)) ? (
+                  <span className="relative w-7 shrink-0 text-center font-data text-xs font-bold text-[#8A6700]" title="Generational score">
+                    {collectionRankMap.get(p.id) ?? "—"}
+                    <span aria-hidden="true" className="absolute -bottom-1 left-1/2 h-0.5 w-3.5 -translate-x-1/2 rounded-full bg-[#FACC15]" />
+                  </span>
+                ) : (
+                  <span className="w-7 shrink-0 text-center font-data text-xs text-ink-tertiary">
+                    {collectionRankMap.get(p.id) ?? "—"}
+                  </span>
+                )}
                 <WatchlistButton prospectId={p.id} className="shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-ink hover:text-accent hover:underline">
                     {p.name}
                   </p>
-                  <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-ink-tertiary">
-                    <SchoolLogo url={p.schoolLogoUrl} size={12} /> {p.school ?? "—"}
+                  <p className="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-ink-tertiary">
+                    <span className="flex min-w-0 items-center gap-1 truncate">
+                      <SchoolLogo url={p.schoolLogoUrl} size={12} /> {p.school ?? "—"}
+                    </span>
+                    {currentTier && (
+                      <span className="shrink-0 font-semibold" style={{ color: getTierTextColor(currentTier) }}>
+                        · {currentTier}
+                      </span>
+                    )}
                   </p>
                 </div>
-                <div className="flex shrink-0 flex-col items-end gap-1">
+                <div className="flex shrink-0 items-center gap-2">
+                  <DeltaIndicator delta={scoreDeltas[p.id]} />
                   <span
-                    className="font-data text-base font-bold"
-                    style={{ color: currentTier ? getTierColor(currentTier) : undefined }}
+                    className="font-data text-base font-bold tabular-nums"
+                    style={{ color: currentTier ? getTierTextColor(currentTier) : undefined }}
                   >
                     {/* See RankingsTable.tsx's mobile card for why
                         this falls back to the real Pre-Draft Score
@@ -551,17 +568,6 @@ export function PositionExplorer({
                       : scoreForType(p, scoreType, format))?.toFixed(1) ?? unavailableText(p)}
                     {stageTag(p) && <span className="ml-1 text-[11px] font-semibold uppercase text-ink-tertiary">{stageTag(p)}</span>}
                   </span>
-                  <DeltaIndicator delta={scoreDeltas[p.id]} />
-                  <ScoreBar
-                    className="w-14"
-                    value={(scoreType === "auto" ? getDDScore(p, format) ?? getDisplayedPreDraftScore(p, format) : scoreForType(p, scoreType, format)) ?? undefined}
-                    color={currentTier ? getTierColor(currentTier) : undefined}
-                  />
-                  {currentTier ? (
-                    <TierBadge tier={currentTier} perfectScore={isGenerationalScore(scoreType === "auto" ? getDDScore(p, format) : scoreForType(p, scoreType, format))} />
-                  ) : (
-                    <span className="text-xs text-ink-tertiary">—</span>
-                  )}
                 </div>
               </Link>
             );

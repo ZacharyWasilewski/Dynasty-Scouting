@@ -5,12 +5,33 @@ import { BarChart2 } from "@/components/ui/SiteIcons";
 const ROUND_LABELS = ["R1", "R2", "R3", "R4"];
 
 // Heat-map cell colour: one blue, stronger as the value rises relative to
-// the highest value in the chart. Text flips to white once the cell is dark.
-const HEAT_RGB = "26, 51, 130";
+// the highest value in the chart. Text is white or ink, whichever has more
+// contrast against the cell as it actually renders (the blue blended over
+// the white card). A fixed opacity cut-off left mid-tone cells with white
+// text at about 3.6:1.
+const HEAT = [26, 51, 130] as const;
+const HEAT_RGB = HEAT.join(", ");
+const INK_LUMINANCE = 0.0079; // #14161B
+function channel(c: number): number {
+  const v = c / 255;
+  return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+}
+function contrasts(alpha: number): { onWhite: number; onInk: number } {
+  const mix = (c: number) => alpha * c + (1 - alpha) * 255;
+  const lum = 0.2126 * channel(mix(HEAT[0])) + 0.7152 * channel(mix(HEAT[1])) + 0.0722 * channel(mix(HEAT[2]));
+  return { onWhite: 1.05 / (lum + 0.05), onInk: (lum + 0.05) / (INK_LUMINANCE + 0.05) };
+}
 function heat(val: number | null, max: number): { backgroundColor: string; color: string } {
   if (val === null) return { backgroundColor: "var(--color-border)", color: "var(--color-ink-tertiary)" };
-  const a = 0.12 + 0.88 * Math.min(1, Math.max(0, val / max));
-  return { backgroundColor: `rgba(${HEAT_RGB}, ${a.toFixed(3)})`, color: a > 0.5 ? "#ffffff" : "var(--color-ink)" };
+  let a = 0.12 + 0.88 * Math.min(1, Math.max(0, val / max));
+  let c = contrasts(a);
+  // A narrow band of mid-tone cells reads at about 4.4:1 with either text
+  // colour. Those cells are deepened just enough for white text to pass.
+  while (Math.max(c.onWhite, c.onInk) < 4.6 && a < 1) {
+    a = Math.min(1, a + 0.01);
+    c = contrasts(a);
+  }
+  return { backgroundColor: `rgba(${HEAT_RGB}, ${a.toFixed(3)})`, color: c.onWhite >= c.onInk ? "#ffffff" : "var(--color-ink)" };
 }
 
 export interface RoundGroup {

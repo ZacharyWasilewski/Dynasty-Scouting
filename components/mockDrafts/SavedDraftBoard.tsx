@@ -3,7 +3,7 @@ import Image from "next/image";
 import { formatPick } from "@/lib/mockDraft";
 import { playerHref } from "@/lib/playerLinks";
 import { POSITION_CLASS } from "@/lib/mockDraftFormat";
-import { getTierColor } from "@/lib/tiers";
+import { getTierColor, getTierTextColor } from "@/lib/tiers";
 import { cn } from "@/lib/utils";
 import type { LeagueFormat } from "@/lib/ddScore";
 import type { Tier } from "@/types/prospect";
@@ -53,7 +53,7 @@ export function SavedDraftBoard({ picks, teams, slot, format }: { picks?: SavedB
                       <span className="min-w-0 flex-1 break-words text-[11px] font-semibold leading-tight">{pick.playerName}</span>
                       {pick.photoUrl && <Image src={pick.photoUrl} alt="" width={24} height={24} unoptimized className="h-6 w-6 shrink-0 rounded-full object-cover" />}
                     </div>
-                    <p className="mt-1 text-[11px] font-semibold" style={pick.tier ? { color: getTierColor(pick.tier) } : undefined}>{pick.scoreLabel ?? "Score"} {pick.score?.toFixed(1) ?? "TBD"}</p>
+                    <p className="mt-1 text-[11px] font-semibold" style={pick.tier ? { color: getTierTextColor(pick.tier) } : undefined}>{pick.scoreLabel ?? "Score"} {pick.score?.toFixed(1) ?? "TBD"}</p>
                     {pick.userPick && <span className="text-[11px] font-semibold text-accent">Your pick</span>}
                   </Link> : <span className="block min-h-[104px] p-2 text-[11px] text-ink-tertiary">{formatPick(overall, teams)} · Not recorded</span>}
                 </td>

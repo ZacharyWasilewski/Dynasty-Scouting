@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown } from "@/components/ui/SiteIcons";
 import type { Prospect, Position } from "@/types/prospect";
-import { ALL_TIERS, TIER_DEFINITIONS, getTierColor } from "@/lib/tiers";
+import { ALL_TIERS, TIER_DEFINITIONS, getTierColor, getTierTextColor } from "@/lib/tiers";
 import { computeHitRateByTier, formatQueryValue, type TierHitRateDatum } from "@/lib/analytics";
 import { useScoringMode } from "@/components/analytics/ScoringModeContext";
 import { useLeagueFormat } from "@/components/analytics/LeagueFormatContext";
@@ -87,6 +87,7 @@ export function TierHitRates({
         {tierRows.map((row, i) => {
           const displayName = TIER_DEFINITIONS[i]?.name ?? row.tier;
           const color = TIER_DEFINITIONS[i] ? getTierColor(TIER_DEFINITIONS[i].name) : undefined;
+          const textColor = TIER_DEFINITIONS[i] ? getTierTextColor(TIER_DEFINITIONS[i].name) : undefined;
           const isOpen = expanded.has(displayName);
           const rowValue = valueOf(row, weighted);
           const byPosition = isOpen
@@ -118,7 +119,7 @@ export function TierHitRates({
                   <ChevronDown
                     className={`h-3.5 w-3.5 shrink-0 text-ink-tertiary transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
                   />
-                  <span className="whitespace-nowrap font-mono text-xs font-medium sm:text-sm" style={{ color }}>
+                  <span className="whitespace-nowrap font-mono text-xs font-medium sm:text-sm" style={{ color: textColor }}>
                     {displayName}
                   </span>
                 </span>

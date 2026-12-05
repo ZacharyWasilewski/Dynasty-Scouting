@@ -117,7 +117,7 @@ export default function SignupPage() {
           Already have an account?{" "}
           <Link
             href={`/login${redirect !== "/" ? `?redirect=${encodeURIComponent(redirect)}` : ""}`}
-            className="text-accent hover:underline"
+            className="text-accent underline decoration-1 underline-offset-[3px]"
           >
             Log in
           </Link>

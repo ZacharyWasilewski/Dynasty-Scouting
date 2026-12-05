@@ -8,7 +8,7 @@ import { cn, ordinalSuffix } from "@/lib/utils";
 import { track } from "@/lib/track";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SchoolLogo } from "@/components/ui/SchoolLogo";
-import { getTierColor } from "@/lib/tiers";
+import { getTierColor, getTierTextColor } from "@/lib/tiers";
 import { GradeDisplay } from "@/components/profile/GradeDisplay";
 import { MobileAccordionSection } from "@/components/ui/MobileAccordionSection";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -159,6 +159,8 @@ export function TeamSyncContent() {
       <EmptyState
         icon={LogIn}
         title="Log in to sync your Sleeper league."
+        description="Connect your Sleeper league so your roster and draft picks carry into the mock draft. Accounts are free."
+        preview={{ heading: "Your league" }}
         action={{ label: "Log in", href: `/login?redirect=${encodeURIComponent("/team-sync")}` }}
       />
     );
@@ -315,7 +317,7 @@ export function TeamSyncContent() {
                 setError(null);
               }}
               className={cn(
-                "h-full px-3 font-mono text-[11px] font-semibold uppercase tracking-widest2 transition-colors duration-150",
+                "h-full px-3 text-[13px] font-semibold transition-colors duration-150",
                 mode === m ? "bg-accent text-white" : "text-ink-secondary hover:text-ink"
               )}
             >
@@ -706,7 +708,7 @@ export function TeamSyncContent() {
                           {tier && (
                             <>
                               {" · "}
-                              <span style={{ color: getTierColor(tier) }}>{tier}</span>
+                              <span style={{ color: getTierTextColor(tier) }}>{tier}</span>
                             </>
                           )}
                         </p>

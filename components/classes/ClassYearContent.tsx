@@ -11,7 +11,7 @@ import { getDDTier, type LeagueFormat } from "@/lib/ddScore";
 import { getDisplayedPreDraftScore } from "@/lib/prospects";
 import { displayFormatAdjustment } from "@/lib/formatAdjustment";
 import { belowTierLineSafe } from "@/lib/scoreDisplay";
-import { getTierColor, getTierForScore, TIER_DEFINITIONS } from "@/lib/tiers";
+import { getTierColor, getTierTextColor, getTierForScore, TIER_DEFINITIONS } from "@/lib/tiers";
 import { MIN_TRACKED_CLASS_YEAR } from "@/lib/classCycle";
 
 // A prospect's tier for the "Class at a Glance" summary — now format-
@@ -356,7 +356,7 @@ export function ClassYearContent({
                     <Link href={playerHref(summary.topProspect.id, format)} className="font-semibold text-ink hover:text-accent" onClick={(e) => e.stopPropagation()}>
                       {summary.topProspect.name}
                     </Link>{" "}
-                    <span style={{ color: getTierColor(topTier) }}>({topTier})</span>
+                    <span style={{ color: getTierTextColor(topTier) }}>({topTier})</span>
                   </span>
                 )}
                 <span className="ml-auto font-mono text-[11px] uppercase tracking-widest2 text-accent group-open/summary:hidden">Details ↓</span>
@@ -433,6 +433,12 @@ export function ClassYearContent({
               </div>
             </div>
             </details>
+            {summary.percentile !== undefined && (
+              <p className="pb-1 text-xs leading-relaxed text-ink-tertiary sm:text-[13px]">
+                {/* Plain-language reading of the percentile above: share of past classes with the same or lower Blue Chip+ rate. */}
+                At least as strong as {Math.max(1, Math.round(summary.percentile))}% of past classes{summary.isPreDraftClass ? " at the same pre-draft stage. Early read; it moves as inputs arrive." : "."}
+              </p>
+            )}
           </Container>
         </section>
       )}

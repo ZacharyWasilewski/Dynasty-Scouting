@@ -67,16 +67,19 @@ export function ExploreDatabase({ prospects }: { prospects: Prospect[] }) {
         {years.length > 0 && (
           <div className="mt-10">
             <p className="font-headline text-sm uppercase text-ink-tertiary">By Class Year</p>
-            <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {/* Phones: a compact 4-across grid of years (19 full tiles were
+                about 1,700px of scrolling). Prospect counts stay on each
+                class page. From sm up the full tiles return. */}
+            <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
               {years.map((year) => {
                 const count = counts.get(year) ?? 0;
                 return (
                   <Link key={year} href={`/classes/${year}`} prefetch={false} className="block">
-                    <CornerFrame className="flex h-full flex-col justify-between transition-transform duration-200 hover:-translate-y-1">
-                      <span className="font-headline text-4xl leading-none text-ink transition-colors duration-200 group-hover:text-accent sm:text-5xl">
+                    <CornerFrame className="flex h-full flex-col items-center justify-between px-2 py-3 transition-transform duration-200 hover:-translate-y-1 sm:items-stretch sm:p-6">
+                      <span className="font-headline text-[22px] leading-none text-ink transition-colors duration-200 group-hover:text-accent sm:text-5xl">
                         {year}
                       </span>
-                      <Badge tone="outline" className="mt-6 w-fit whitespace-nowrap px-2 tracking-[0.04em] max-[359px]:px-1.5 max-[359px]:text-[11px] max-[359px]:tracking-normal">
+                      <Badge tone="outline" className="mt-6 hidden w-fit sm:inline-flex whitespace-nowrap px-2 tracking-[0.04em] max-[359px]:px-1.5 max-[359px]:text-[11px] max-[359px]:tracking-normal">
                         {count > 0 ? `${count} prospects` : "Early Look"}
                       </Badge>
                     </CornerFrame>

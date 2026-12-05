@@ -21,7 +21,7 @@ export function BoardIndexContent({ classYears }: { classYears: string[] }) {
       >
         <p className="text-sm text-ink-tertiary">
           Just want to bookmark a few players without ranking them?{" "}
-          <Link href="/watchlist" className="text-accent hover:underline">
+          <Link href="/watchlist" className="text-accent underline decoration-1 underline-offset-[3px]">
             Try your Watchlist
           </Link>
           .

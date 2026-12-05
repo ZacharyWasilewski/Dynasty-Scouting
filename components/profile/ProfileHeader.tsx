@@ -1,6 +1,6 @@
 "use client";
 
-import { playerScoreStage, tierHistoryLabel } from "@/lib/scoreStage";
+import { playerScoreStage, scoreAtStage, tierHistoryLabel } from "@/lib/scoreStage";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -15,7 +15,7 @@ import { GradeDisplay } from "@/components/profile/GradeDisplay";
 import { SubScoreRadar } from "@/components/profile/SubScoreRadar";
 import { DecisionSignals } from "@/components/profile/DecisionSignals";
 import { subScoreCaption } from "@/lib/subScoreCaption";
-import { getTierColor, getTierForScore, getOpportunityColor, qualitativeLabelForPercentile } from "@/lib/tiers";
+import { getTierColor, getTierTextColor, getTierForScore, getOpportunityColor, qualitativeLabelForPercentile } from "@/lib/tiers";
 import { subScoreSlug, subScoreDescription } from "@/lib/methodologySlugs";
 import { formatScore } from "@/lib/formatNumber";
 import { ShareLinkButton } from "@/components/ui/ShareLinkButton";
@@ -240,6 +240,9 @@ export function ProfileHeader({
     ["Raw Score", rawSummaryScore],
     ["Pre-Draft Score", !isDrafted && !usesRawScore ? displayScore : (isDrafted ? applyFormatAdjustment(prospect.preDraftScore, prospect.position, selectedFormat) : undefined)],
     ["O.I.S. Score", isDrafted ? applyFormatAdjustment(prospect.opportunityScore, prospect.position, selectedFormat, "opportunity") : undefined],
+    // Same value the Class Progression panel shows for this stage, so both
+    // panels on the page list the same five stages.
+    ["Positional Score", isDrafted ? scoreAtStage(prospect, "positional", selectedFormat) : undefined],
     ["Dynasty Database Score", isDrafted ? displayScore : undefined],
   ].map(([label, value]) => ({
     label: String(label),
@@ -360,7 +363,7 @@ export function ProfileHeader({
                     {prospect.photoUrl && !photoFailed ? (
                       <Image src={prospect.photoUrl} alt={prospect.name} width={240} height={240} className="h-full w-full object-cover object-top" unoptimized onError={() => setPhotoFailed(true)} />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center font-headline text-4xl tracking-tight sm:text-5xl" style={{ color: tier ? getTierColor(tier) : "var(--color-ink-tertiary)", backgroundColor: "var(--color-surface-raised)" }} aria-label={prospect.name}>{prospect.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</div>
+                      <div className="flex h-full w-full items-center justify-center font-headline text-4xl tracking-tight sm:text-5xl" style={{ color: tier ? getTierTextColor(tier) : "var(--color-ink-tertiary)", backgroundColor: "var(--color-surface-raised)" }} aria-label={prospect.name}>{prospect.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</div>
                     )}
                   </div>
                   {prospect.schoolLogoUrl && (
@@ -399,16 +402,16 @@ export function ProfileHeader({
                     className="px-2 py-0.5"
                     style={isGenerationalScore(displayScore) ? { WebkitTextStroke: "1.5px #FACC15", paintOrder: "stroke fill" } : undefined}
                   >
-                    <div className="font-headline text-5xl leading-[0.78] tabular-nums sm:text-6xl" style={{ color: tier ? getTierColor(tier) : undefined }}>{typeof animatedScore === "number" ? animatedScore.toFixed(1) : "—"}</div>
+                    {typeof animatedScore === "number" ? <div className="font-headline text-5xl leading-[0.78] tabular-nums sm:text-6xl" style={{ color: tier ? getTierTextColor(tier) : undefined }}>{animatedScore.toFixed(1)}</div> : <span className="inline-flex items-center rounded-full border border-border-strong px-3 py-1.5 text-sm font-semibold text-ink-secondary">Not yet scored</span>}
                   </div>
                   <div className="pb-1">
                     <div
                       className="inline-block px-1.5"
                       style={isGenerationalScore(displayScore) && tier === "Elite" ? { WebkitTextStroke: "1px #FACC15", paintOrder: "stroke fill" } : undefined}
                     >
-                      <div className="font-headline text-lg uppercase leading-none sm:text-xl" style={{ color: tier ? getTierColor(tier) : undefined }}>{tier ?? "—"}</div>
+                      {tier ? <div className="font-headline text-lg uppercase leading-none sm:text-xl" style={{ color: getTierTextColor(tier) }}>{tier}</div> : null}
                     </div>
-                    <div className="mt-1 text-xs sm:text-[11px] text-ink-tertiary">{isDrafted ? "Dynasty Database Score" : usesRawScore ? "Raw Score" : "Pre-Draft Score"}</div>
+                    <div className="mt-1 text-xs sm:text-[11px] text-ink-tertiary">{typeof animatedScore !== "number" ? "Not enough inputs yet" : isDrafted ? "Dynasty Database Score" : usesRawScore ? "Raw Score" : "Pre-Draft Score"}</div>
                   </div>
                 </div>
 
@@ -419,8 +422,8 @@ export function ProfileHeader({
               <div className="grid grid-cols-3 grid-rows-[auto_auto_auto] overflow-hidden rounded-xl border border-border bg-void/25">
                 <div className="row-span-3 grid grid-rows-subgrid p-3 sm:p-4">
                   <p className="text-xs sm:text-[11px] text-ink-tertiary">Class Rank</p>
-                  <p className="mt-1 font-headline text-2xl leading-none tabular-nums text-ink sm:text-3xl">#{classRank?.rank ?? "—"}</p>
-                  <p className="mt-1 text-xs sm:text-[11px] text-ink-tertiary">{classRank?.rank ?? "—"} of {classRank?.total ?? "—"} scored</p>
+                  <p className="mt-1 font-headline text-2xl leading-none tabular-nums text-ink sm:text-3xl">{classRank?.rank ? `#${classRank.rank}` : "Unranked"}</p>
+                  <p className="mt-1 text-xs sm:text-[11px] text-ink-tertiary">{classRank?.rank ? `${classRank.rank} of ${classRank.total} scored` : classRank?.total ? `Not yet scored · ${classRank.total} in class` : "Not yet scored"}</p>
                 </div>
                 <div className="row-span-3 grid grid-rows-subgrid border-l border-border p-3 sm:p-4">
                   <p className="text-xs sm:text-[11px] text-ink-tertiary">Position Rank</p>
@@ -429,7 +432,7 @@ export function ProfileHeader({
                 </div>
                 <div className="row-span-3 grid grid-rows-subgrid border-l border-border p-3 sm:p-4">
                   <div className="flex items-center gap-1"><p className="text-xs sm:text-[11px] text-ink-tertiary">{tierHistoryLabel(prospect)} Tier Hit Rate</p><TierHitRateInfo stage={tierHistoryLabel(prospect)} position={prospect.position} tier={tier} format={selectedFormat.replace("SUPERFLEX", "Superflex").replace("_TEP", " · TEP")} count={tierHitRate?.count ?? 0} hits={tierHitRate && tierHitRate.hitRate !== null ? Math.round(((tierHitRate.hitRate as number) / 100) * tierHitRate.count) : undefined} /></div>
-                  <p className="mt-1 font-headline text-2xl leading-none tabular-nums sm:text-3xl" title={`Historical players at this position in the same ${tierHistoryLabel(prospect)} score tier and league format. HIT / (HIT + MISS); pushes and unresolved outcomes are excluded. This is a cohort rate, not an individual prediction.`} style={{ color: tier && hasTierHitRate ? getTierColor(tier) : undefined }}>{tier && hasTierHitRate && tierHitRate ? `${Math.round(tierHitRate.hitRate as number)}%` : "—"}</p>
+                  <p className="mt-1 font-headline text-2xl leading-none tabular-nums sm:text-3xl" title={`Historical players at this position in the same ${tierHistoryLabel(prospect)} score tier and league format. HIT / (HIT + MISS); pushes and unresolved outcomes are excluded. This is a cohort rate, not an individual prediction.`} style={{ color: tier && hasTierHitRate ? getTierTextColor(tier) : undefined }}>{tier && hasTierHitRate && tierHitRate ? `${Math.round(tierHitRate.hitRate as number)}%` : "—"}</p>
                   <p className="mt-1 text-xs sm:text-[11px] text-ink-tertiary">{tier && hasTierHitRate && tierHitRate ? `${Math.round(((tierHitRate.hitRate as number) / 100) * tierHitRate.count)} of ${tierHitRate.count} hit${tierHitRate.count < 10 ? " · Small sample" : ""}` : "No resolved sample"}</p>
                 </div>
               </div>
@@ -543,7 +546,7 @@ export function ProfileHeader({
             <div id="overview" className="grid gap-4 p-4 pt-4 scroll-mt-[calc(var(--nav-offset)+56px)] sm:p-5 lg:grid-cols-[0.82fr_1.28fr_0.9fr] lg:p-6">
               <div className="rounded-xl border border-border bg-void/15 p-4">
                 <div className="mb-3 flex items-center justify-between gap-3"><p className="text-xs sm:text-[11px] font-semibold text-ink-secondary">Prospect Profile</p><span className="font-mono text-xs sm:text-[11px] text-ink-tertiary">Percentile · 0–100</span></div>
-                {numericScores.length >= 3 ? <div className="flex min-h-[225px] items-center justify-center sm:min-h-[245px]"><SubScoreRadar points={numericScores} position={prospect.position} size={220} color={tier ? getTierColor(tier) : "#2563EB"} /></div> : <div className="flex min-h-[230px] items-center justify-center text-sm text-ink-tertiary">Profile data is still loading.</div>}
+                {numericScores.length >= 3 ? <div className="flex min-h-[225px] items-center justify-center sm:min-h-[245px]"><SubScoreRadar points={numericScores} position={prospect.position} size={220} color={tier ? getTierColor(tier) : "#2563EB"} /></div> : <div className="flex min-h-[230px] items-center justify-center px-6 text-center"><div className="max-w-[260px]"><p className="text-sm font-semibold text-ink">No profile metrics yet</p><p className="mt-1.5 text-xs leading-relaxed text-ink-tertiary">Fewer than three profile inputs have been entered for this prospect, so there is nothing to chart yet.</p></div></div>}
               </div>
 
               <div className="rounded-xl border border-border bg-void/15 p-4">

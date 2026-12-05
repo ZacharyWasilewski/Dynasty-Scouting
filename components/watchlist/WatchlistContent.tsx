@@ -53,7 +53,7 @@ export function WatchlistContent({ prospects }: { prospects: Prospect[] }) {
       >
         <p className="text-sm text-ink-tertiary">
           Looking to build your own ranked order instead of a flat saved list?{" "}
-          <Link href="/board" className="text-accent hover:underline">
+          <Link href="/board" className="text-accent underline decoration-1 underline-offset-[3px]">
             Try My Big Board
           </Link>
           .
@@ -90,7 +90,7 @@ export function WatchlistContent({ prospects }: { prospects: Prospect[] }) {
                       {matchingNeeds.length} player{matchingNeeds.length === 1 ? "" : "s"} on this list
                     </span>{" "}
                     play{matchingNeeds.length === 1 ? "s" : ""} a position your synced team actually needs. {" "}
-                    <Link href="/team-sync" className="text-accent hover:underline">
+                    <Link href="/team-sync" className="text-accent underline decoration-1 underline-offset-[3px]">
                       see the full breakdown
                     </Link>
                     .

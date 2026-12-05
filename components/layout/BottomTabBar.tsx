@@ -40,6 +40,27 @@ export function BottomTabBar() {
     return () => window.removeEventListener(MOCK_DRAFT_STEP_EVENT, sync);
   }, []);
 
+  // Short screens only (a phone held sideways, under 500px tall): the bar
+  // slides away while scrolling down and returns on any scroll up, so it
+  // stops covering about a sixth of the screen but is never out of reach.
+  // Portrait phones and tablets keep it fixed as before.
+  const [tuckedAway, setTuckedAway] = useState(false);
+  useEffect(() => {
+    const short = window.matchMedia("(max-height: 500px)");
+    let lastY = window.scrollY;
+    function onScroll() {
+      const y = window.scrollY;
+      if (!short.matches) { setTuckedAway(false); lastY = y; return; }
+      if (Math.abs(y - lastY) < 8) return;
+      setTuckedAway(y > lastY && y > 80);
+      lastY = y;
+    }
+    function onChange() { if (!short.matches) setTuckedAway(false); }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    short.addEventListener("change", onChange);
+    return () => { window.removeEventListener("scroll", onScroll); short.removeEventListener("change", onChange); };
+  }, []);
+
   const onMockDraft = pathname === "/mock-draft" || pathname.startsWith("/mock-draft/");
   // Before MockDraftExperience's own effect has fired (the very first
   // paint on a fresh load), no signal has been received yet — default
@@ -74,7 +95,7 @@ export function BottomTabBar() {
         // where it matters most (scrolled over a dark section). A
         // sticky, always-visible tab bar's legibility is worth more
         // than the blur effect that was never actually working.
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-void lg:hidden"
+        className={cn("fixed inset-x-0 bottom-0 z-40 border-t border-border bg-void transition-transform duration-200 motion-reduce:transition-none lg:hidden", tuckedAway && !moreOpen && "translate-y-full")}
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className="grid grid-cols-5">
@@ -86,7 +107,7 @@ export function BottomTabBar() {
                 href={withFormatParam(tab.href, formatQuery)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "m-1 flex flex-col items-center gap-1 rounded-lg py-1.5 text-[11px] font-medium transition-transform duration-100 active:scale-90",
+                  "m-1 flex flex-col items-center gap-1 whitespace-nowrap rounded-lg py-1.5 text-[11px] font-medium transition-transform duration-100 active:scale-90 max-[359px]:m-0.5 max-[359px]:tracking-tight",
                   active && "bg-accent/10"
                 )}
               >
@@ -104,7 +125,7 @@ export function BottomTabBar() {
           <button
             onClick={() => setSearchOpen(true)}
             aria-label="Search"
-            className="m-1 flex flex-col items-center gap-1 rounded-lg py-1.5 text-[11px] font-medium transition-transform duration-100 active:scale-90"
+            className="m-1 flex flex-col items-center gap-1 whitespace-nowrap rounded-lg py-1.5 text-[11px] font-medium transition-transform duration-100 active:scale-90 max-[359px]:m-0.5 max-[359px]:tracking-tight"
           >
             <Search className="h-5 w-5 text-ink-tertiary" strokeWidth={1.75} />
             <span className="text-ink-tertiary">Search</span>
@@ -114,7 +135,7 @@ export function BottomTabBar() {
             onClick={() => setMoreOpen(true)}
             aria-label="More"
             aria-expanded={moreOpen}
-            className="m-1 flex flex-col items-center gap-1 rounded-lg py-1.5 text-[11px] font-medium transition-transform duration-100 active:scale-90"
+            className="m-1 flex flex-col items-center gap-1 whitespace-nowrap rounded-lg py-1.5 text-[11px] font-medium transition-transform duration-100 active:scale-90 max-[359px]:m-0.5 max-[359px]:tracking-tight"
           >
             <Menu className="h-5 w-5 text-ink-tertiary" strokeWidth={1.75} />
             <span className="text-ink-tertiary">More</span>

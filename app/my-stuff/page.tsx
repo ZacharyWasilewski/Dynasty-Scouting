@@ -153,7 +153,7 @@ export default function MyStuffPage() {
     {
       icon: ClipboardList,
       title: "Mock Drafts",
-      what: "Full mock drafts you've run against AI opponents. Every completed draft saves here automatically.",
+      what: "Full mock drafts you've run against computer opponents. Every completed draft saves here automatically.",
       href: "/mock-drafts",
       loading: drafts.loading,
       status: drafts.error ? "Could not load — refresh to retry" : drafts.count > 0 ? `${drafts.count} draft${drafts.count === 1 ? "" : "s"} completed` : "None completed yet",
@@ -200,6 +200,8 @@ export default function MyStuffPage() {
             <EmptyState
               icon={LogIn}
               title="Log in to see your saved stuff."
+              description="Your watchlist, Big Boards and finished mock drafts in one place. Accounts are free."
+              preview={{ heading: "Your saved stuff" }}
               action={{ label: "Log in", href: `/login?redirect=${encodeURIComponent("/my-stuff")}` }}
             />
           ) : (

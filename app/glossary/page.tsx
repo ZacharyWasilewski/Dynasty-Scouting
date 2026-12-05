@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BookOpen } from "@/components/ui/SiteIcons";
 import { Container } from "@/components/layout/Container";
 import { SectionIntro } from "@/components/layout/SectionIntro";
-import { DD_TIER_DEFINITIONS } from "@/lib/tiers";
+import { DD_TIER_DEFINITIONS, getTierTextColor } from "@/lib/tiers";
 
 export const metadata = {
   title: "Glossary, Dynasty Database",
@@ -129,7 +129,7 @@ export default function GlossaryPage() {
               <div key={t.name} className="flex items-center gap-3 rounded-lg border border-border bg-surface px-5 py-3">
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: t.color }} />
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold" style={{ color: t.color }}>{t.name} <span className="font-data text-xs text-ink-tertiary">{t.min}+</span></p>
+                  <p className="text-sm font-semibold" style={{ color: getTierTextColor(t.name) }}>{t.name} <span className="font-data text-xs text-ink-tertiary">{t.min}+</span></p>
                   <p className="mt-0.5 text-xs text-ink-tertiary">{TIER_BLURBS[t.name]}</p>
                 </div>
               </div>

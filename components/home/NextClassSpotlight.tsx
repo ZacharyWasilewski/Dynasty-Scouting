@@ -9,7 +9,7 @@ import { ArrowRight, User } from "@/components/ui/SiteIcons";
 import { Container } from "@/components/layout/Container";
 import { TierBadge } from "@/components/rankings/TierBadge";
 import { SchoolLogo } from "@/components/ui/SchoolLogo";
-import { getTierColor, getTierForScore } from "@/lib/tiers";
+import { getTierColor, getTierTextColor, getTierForScore } from "@/lib/tiers";
 import { getDisplayedPreDraftScore } from "@/lib/prospects";
 import { GLOBAL_FORMAT_EVENT, getGlobalFormat } from "@/lib/globalFormat";
 import type { LeagueFormat } from "@/lib/ddScore";
@@ -198,7 +198,7 @@ export function NextClassSpotlight({ prospects, classYear }: { prospects: Prospe
                   </div>
                   <span
                     className="shrink-0 font-headline text-2xl"
-                    style={{ color: tier ? getTierColor(tier) : undefined }}
+                    style={{ color: tier ? getTierTextColor(tier) : undefined }}
                   >
                     {score.toFixed(1)}
                   </span>

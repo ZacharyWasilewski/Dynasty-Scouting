@@ -31,6 +31,13 @@ export function CompareClient() {
   const prospectCountRef = useRef(0);
   const snapshotVersionRef = useRef<number | null>(null);
   const loadInFlightRef = useRef<Promise<void> | null>(null);
+  // Whether the component is currently mounted. A shared in-flight request
+  // can outlive the effect run that started it (React remounts effects in
+  // development, and a fast remount can do the same live), so results are
+  // applied whenever the component is mounted, not only for the run that
+  // started the request. A per-run flag left the page stuck on its loading
+  // placeholders when the request was reused.
+  const mountedRef = useRef(false);
   // Real, reported problem: a QB's DD Score can jump from 82 in 1QB
   // to 95 in Superflex, but the comparison used to keep showing the
   // 1QB-based number regardless — inconsistent-looking, and not
@@ -59,7 +66,7 @@ export function CompareClient() {
   // snapshot actually changed. Focus + visibility can fire together, so the
   // in-flight promise also collapses duplicate lifecycle requests.
   useEffect(() => {
-    let cancelled = false;
+    mountedRef.current = true;
     async function loadProspects(force = false) {
       if (loadInFlightRef.current) return loadInFlightRef.current;
       const work = (async () => {
@@ -72,7 +79,7 @@ export function CompareClient() {
 
           const res = await fetch("/api/prospects", { cache: "no-store" });
           const data: { prospects?: Prospect[]; version?: number; error?: string } = await res.json();
-          if (cancelled) return;
+          if (!mountedRef.current) return;
           const nextProspects = data.prospects ?? [];
           if (!res.ok || data.error) throw new Error("Unable to load prospects");
           prospectCountRef.current = nextProspects.length;
@@ -82,9 +89,9 @@ export function CompareClient() {
           setPlayerB((prev) => prev ? nextProspects.find((p) => p.id === prev.id) ?? null : null);
           setLoadError(Boolean(data.error));
         } catch {
-          if (!cancelled) setLoadError(true);
+          if (mountedRef.current) setLoadError(true);
         } finally {
-          if (!cancelled) setLoading(false);
+          if (mountedRef.current) setLoading(false);
           loadInFlightRef.current = null;
         }
       })();
@@ -99,7 +106,7 @@ export function CompareClient() {
     window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      cancelled = true;
+      mountedRef.current = false;
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onVisibility);
     };
@@ -220,7 +227,7 @@ export function CompareClient() {
                               }
                               aria-pressed={active}
                               className={cn(
-                                "h-full whitespace-nowrap px-2.5 font-mono text-[11px] font-semibold uppercase tracking-widest2 transition-colors duration-150",
+                                "h-full whitespace-nowrap px-2.5 text-[13px] font-semibold transition-colors duration-150",
                                 active ? "bg-accent text-white" : "text-ink-secondary hover:text-ink"
                               )}
                             >
@@ -237,7 +244,7 @@ export function CompareClient() {
                           }
                           aria-pressed={isTEP}
                           className={cn(
-                            "h-full whitespace-nowrap px-2.5 font-mono text-[11px] font-semibold uppercase tracking-widest2 transition-colors duration-150",
+                            "h-full whitespace-nowrap px-2.5 text-[13px] font-semibold transition-colors duration-150",
                             isTEP ? "bg-accent text-white" : "text-ink-secondary hover:text-ink"
                           )}
                         >

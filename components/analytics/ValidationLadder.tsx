@@ -53,9 +53,18 @@ export function ValidationLadder() {
       <h3 id="validation-ladder-title" className="mt-2 font-display text-xl font-semibold tracking-tightest text-ink sm:text-2xl">
         Does it beat draft capital alone?
       </h3>
-      <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-secondary">
+      {/* Lead with the answer; the method sits one tap away. Both claims
+          come from this page's own panels (same-round AUC gaps in "Is it
+          just draft order?", the opportunity row below). */}
+      <p className="mt-3 max-w-3xl text-base font-semibold leading-relaxed text-ink">
+        Among players taken in the same part of Rounds 1–3, the Prospect Score separates hits from misses better than pick order alone. Across the whole draft, draft capital carries most of the signal, and the draft-night Opportunity label adds the clearest lift on top of it.
+      </p>
+      <details className="mt-2">
+        <summary className="cursor-pointer text-sm font-medium text-accent">How this was measured</summary>
+      <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-secondary">
         Every other chart on this page is retrospective: the weights and tier lines were set looking at the same history they are graded on. This panel is stricter for the rows marked as refit. Each of those classes from {ladder.testYears[0]} to {ladder.testYears[1]} ({ladder.n} resolved prospects) is scored by a simple model that only saw earlier classes, so those rows are held out. Rows marked “as published” are not: their weights were chosen with the full history in view. The number shown is AUC: the chance that a randomly chosen hit is ranked above a randomly chosen miss. 0.500 is a coin flip and 1.000 is perfect.
       </p>
+      </details>
 
       <h4 className="mt-6 font-headline text-sm uppercase text-ink-tertiary">After the draft</h4>
       <Rows rows={ladder.postDraft as LadderRow[]} />
@@ -70,7 +79,7 @@ export function ValidationLadder() {
             Draft pick alone already ranks hits well ({(ladder.postDraft[0]?.auc ?? 0).toFixed(3)}). That is the bar to beat.
           </li>
           <li>
-            Adding the draft-night Opportunity label is what moves the needle ({opp ? signed(opp.delta) : "n/a"} AUC{distinguishable(opp) ? ", larger than chance" : ", within chance"}). Adding college metrics on top of draft pick changes little ({metrics ? signed(metrics.delta) : "n/a"}{distinguishable(metrics) ? "" : ", within chance"}).
+            Adding the draft-night Opportunity label is what moves the needle ({opp ? signed(opp.delta) : "n/a"} AUC{distinguishable(opp) ? ", larger than chance" : ", within chance"}). Measured on top of the NFL pick, the college-metrics row adds {metrics ? signed(metrics.delta) : "n/a"} AUC in this test{distinguishable(metrics) ? "" : " (within chance)"}.
           </li>
           <li>
             The published Prospect Score sits {full ? signed(full.delta) : "n/a"} above draft pick alone{distinguishable(full) ? "" : ", a gap too small to separate from chance with this many prospects"}.

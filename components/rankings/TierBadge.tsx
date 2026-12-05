@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getTierColor } from "@/lib/tiers";
+import { getTierColor, getTierTextColor } from "@/lib/tiers";
 import type { Tier } from "@/types/prospect";
 
 export function TierBadge({
@@ -15,11 +15,14 @@ export function TierBadge({
   perfectScore?: boolean;
 }) {
   const color = getTierColor(tier);
+  // The badge sits on a 10% tint of its own colour, which costs a little
+  // contrast; deepening the text 15% keeps every tier above 4.5:1 there.
+  const textColor = `color-mix(in srgb, ${getTierTextColor(tier)} 85%, #000)`;
   const gold = perfectScore && tier === "Elite";
   const className =
     "inline-flex w-fit items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wide";
   const style = {
-    color,
+    color: textColor,
     borderColor: gold ? "#FACC15" : `${color}4D`,
     backgroundColor: `${color}1A`,
     boxShadow: gold ? "0 0 0 1px #FACC15" : undefined,

@@ -5,7 +5,7 @@ import { Container } from "@/components/layout/Container";
 import { SectionIntro } from "@/components/layout/SectionIntro";
 import { TierBadge } from "@/components/rankings/TierBadge";
 import { SchoolLogo } from "@/components/ui/SchoolLogo";
-import { getTierColor } from "@/lib/tiers";
+import { getTierColor, getTierTextColor } from "@/lib/tiers";
 import { getDDScore, getDDTier } from "@/lib/ddScore";
 import { query } from "@/lib/db";
 import { getProspects } from "@/lib/googleSheets";
@@ -76,7 +76,7 @@ export default async function SharedBoardPage({ params }: { params: { id: string
                   </div>
                   <span
                     className="shrink-0 font-mono text-sm font-semibold"
-                    style={{ color: tier ? getTierColor(tier) : undefined }}
+                    style={{ color: tier ? getTierTextColor(tier) : undefined }}
                   >
                     {score?.toFixed(1) ?? "—"}
                   </span>

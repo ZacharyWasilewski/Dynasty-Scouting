@@ -59,6 +59,20 @@ export const DD_TIER_DEFINITIONS: TierDefinition[] = TIER_DEFINITIONS;
 
 export const ALL_TIERS: Tier[] = TIER_DEFINITIONS.map((t) => t.name);
 
+// Text-only variants for the two tier colors that are too light to read
+// as small text on white (Upside Shot #C99700 is 2.65:1, Taxi Squad
+// #EA580C is 3.56:1). Fills, bars, dots and borders keep the brighter
+// getTierColor values; only text drawn in a tier color uses these.
+const TIER_TEXT_OVERRIDES: Partial<Record<Tier, string>> = {
+  "Upside Shot": "#8A6700", // 5.2:1 on white
+  "Taxi Squad": "#C2410C", // 5.2:1 on white
+};
+
+/** Tier color for text. Same as getTierColor except where the fill color is too light to read as text. */
+export function getTierTextColor(tier: Tier): string {
+  return TIER_TEXT_OVERRIDES[tier] ?? getTierColor(tier);
+}
+
 export function getTierColor(tier: Tier): string {
   // The fallback here is effectively unreachable — tier is typed to
   // one of the 8 real names above, so .find() always succeeds in

@@ -62,17 +62,21 @@ export default async function HomePage() {
 
   return (
     <main>
+      {/* Order keeps dark and light sections alternating (no two dark
+          sections touch, at most two light ones in a row) and puts the
+          current class right under the hero. Trending only renders when
+          there is movement to show. */}
       <Hero prospects={homeProspects} activeClassYear={activeClassYear} />
-      <ModelOverview />
       <NextClassSpotlight prospects={homeProspects} classYear={activeClassYear} />
-      <TryComparison />
+      <ModelOverview />
       <ModelTrackRecord prospects={homeProspects} />
+      <TryComparison />
       <Differentiation />
       <ProductShowcase prospects={homeProspects} />
+      <ExploreDatabase prospects={homeProspects} />
       <ToolsShowcase />
       <AccountValue />
-      <Trending risers={risers} fallers={fallers} />
-      <ExploreDatabase prospects={homeProspects} />
+      {(risers.length > 0 || fallers.length > 0) && <Trending risers={risers} fallers={fallers} />}
     </main>
   );
 }

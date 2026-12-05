@@ -19,9 +19,9 @@ export function DashboardStats({ prospects, lastUpdated }: { prospects: Prospect
   );
 
   const items = [
-    { label: "Prospects Tracked", value: String(stats.total) },
-    { label: "Prospects Scored", value: String(stats.scored) },
-    { label: "Total Data Points", value: String(totalDataPoints) },
+    { label: "Prospects Tracked", value: stats.total.toLocaleString("en-US") },
+    { label: "Prospects Scored", value: stats.scored.toLocaleString("en-US") },
+    { label: "Total Data Points", value: totalDataPoints.toLocaleString("en-US") },
     { label: "Draft Classes Graded", value: String(stats.classesTracked) },
   ];
 

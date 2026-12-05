@@ -69,7 +69,11 @@
      against both backgrounds (4.83/4.51) while staying clearly
      distinct from ink-secondary, so the site's 3-tier text hierarchy
      still reads as 3 tiers, not 2. */
-  --color-ink-tertiary: #6B7280;
+  /* Darkened from #6B7280 (4.23:1 on the raised surface #EEF0F3, where
+     most captions sit) to #666D7A: 4.56:1 there, 4.86:1 on the page
+     background, 5.21:1 on white. Chosen as the lightest value that
+     passes on all three so it stays distinct from ink-secondary. */
+  --color-ink-tertiary: #666D7A;
 
   /* Accent blue — a deeper, more saturated blue than the dark
      theme's version specifically because this one has to work as
@@ -117,7 +121,7 @@
   --color-border-strong-rgb: 203 207 214;
   --color-ink-rgb: 20 22 27;
   --color-ink-secondary-rgb: 86 93 107;
-  --color-ink-tertiary-rgb: 107 114 128;
+  --color-ink-tertiary-rgb: 102 109 122;
   --color-accent-rgb: 37 99 235;
   --color-accent-dim-rgb: 30 64 175;
   --color-accent-soft-rgb: 147 197 253;
@@ -491,6 +495,12 @@
   box-sizing: border-box;
   background: var(--color-surface);
   box-shadow: 1px 0 0 var(--color-border-strong);
+}
+
+ /* Desktop: profile-metric columns are opt-in (see the toggle in
+    MockDraftExperience). Phones keep every column. */
+@media (min-width: 1024px) {
+  .mock-metrics-hidden .mock-player-stat-metric { display: none; }
 }
 
 .mock-player-stat {
