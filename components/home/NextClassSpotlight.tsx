@@ -94,7 +94,7 @@ export function NextClassSpotlight({ prospects, classYear }: { prospects: Prospe
           </Link>
         </div>
 
-        <div className="mt-12 grid gap-4 lg:grid-cols-5">
+        <div className="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-5">
           {/* Featured #1 — deliberately not the same treatment as the
               two runners-up beside it, or as any player card
               elsewhere on the site: a large circular photo and an

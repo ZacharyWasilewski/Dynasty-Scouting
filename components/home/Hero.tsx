@@ -9,7 +9,6 @@ import { useEffect, useState } from "react";
 import { GLOBAL_FORMAT_EVENT, getGlobalFormat } from "@/lib/globalFormat";
 import { getDDScore, type LeagueFormat } from "@/lib/ddScore";
 import { SearchBar } from "@/components/home/SearchBar";
-import ladder from "@/lib/data/validationLadder.json";
 import type { Position, Prospect } from "@/types/prospect";
 
 const FEATURED_POSITIONS: Position[] = ["QB", "RB", "WR", "TE"];
@@ -98,23 +97,12 @@ export function Hero({ prospects, activeClassYear }: { prospects: Prospect[]; ac
             <span className="text-accent">One Score.</span>
           </h1>
 
-          <p className="mt-6 max-w-md animate-fade-in-up text-lg leading-relaxed text-ink-secondary [animation-delay:200ms]">
-            Any position. Any draft class since 2010. Dynasty Database assigns every dynasty-relevant prospect a
-            score from 0–100, putting every player on the same scale to help you build the best dynasty roster.
+          <p className="mt-5 max-w-md animate-fade-in-up text-lg leading-relaxed text-ink-secondary [animation-delay:200ms]">
+            Every dynasty prospect since 2010, on one 0–100 scale.
           </p>
 
-          <p className="mt-4 max-w-md animate-fade-in-up text-sm leading-relaxed text-ink-tertiary [animation-delay:230ms]">
-            Retrospective check on {ladder.n} resolved prospects ({ladder.testYears[0]}–{ladder.testYears[1]} classes): the published score ranked a future hit above a miss {Math.round(((ladder.postDraft.find((r) => r.key === "pro")?.auc ?? 0) * 100))}% of the time, versus {Math.round(((ladder.postDraft.find((r) => r.key === "capital")?.auc ?? 0) * 100))}% for NFL draft slot alone. That gap is within chance; the draft-night Opportunity label is what adds a clear lift.{" "}
-            <Link href="/analytics#performance" prefetch={false} className="text-accent hover:underline">See the evidence →</Link>
-          </p>
-
-          <div className="mt-8 max-w-xl animate-fade-in-up [animation-delay:260ms]">
-            <SearchBar />
-            {/* Search remains the primary action, but the two most common
-                next steps should not require someone to infer that they need
-                to scroll. These stay compact on phones rather than adding a
-                third large promotional block to the homepage. */}
-            <div className="mt-3 grid gap-2 sm:flex">
+          <div className="mt-7 max-w-xl animate-fade-in-up [animation-delay:260ms]">
+            <div className="grid gap-2 sm:flex">
               <Link
                 href={activeClassYear ? `/classes/${activeClassYear}` : "/players"}
                 prefetch={false}
@@ -130,6 +118,7 @@ export function Hero({ prospects, activeClassYear }: { prospects: Prospect[]; ac
                 Start a mock draft
               </Link>
             </div>
+            <div className="mt-3"><SearchBar /></div>
           </div>
         </div>
 

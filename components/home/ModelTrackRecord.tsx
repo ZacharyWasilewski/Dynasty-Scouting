@@ -7,6 +7,8 @@ import { formatInterval } from "@/lib/wilson";
 import { computeCombinedHitRate, overallStats, selectionFromLeagueFormat } from "@/lib/analytics";
 import { GLOBAL_FORMAT_EVENT, getGlobalFormat } from "@/lib/globalFormat";
 import type { LeagueFormat } from "@/lib/ddScore";
+import ladder from "@/lib/data/validationLadder.json";
+import Link from "next/link";
 import type { Prospect } from "@/types/prospect";
 
 /**
@@ -72,6 +74,10 @@ export function ModelTrackRecord({ prospects }: { prospects: Prospect[] }) {
           </h2>
           <p className="mt-4 text-base leading-relaxed text-ink-secondary">
             Every outcome of every player is tracked to keep the model accountable. This is where it currently stands.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-ink-tertiary">
+            Retrospective check on {ladder.n} resolved prospects ({ladder.testYears[0]}–{ladder.testYears[1]} classes): the published score ranked a future hit above a miss {Math.round((ladder.postDraft.find((r) => r.key === "pro")?.auc ?? 0) * 100)}% of the time, versus {Math.round((ladder.postDraft.find((r) => r.key === "capital")?.auc ?? 0) * 100)}% for NFL draft slot alone. That gap is within chance; the draft-night Opportunity label is what adds a clear lift.{" "}
+            <Link href="/analytics#performance" prefetch={false} className="text-accent hover:underline">See the evidence →</Link>
           </p>
         </div>
 
