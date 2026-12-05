@@ -285,7 +285,7 @@ export function TeamSyncContent() {
                     className="min-w-0 flex-1 text-left disabled:opacity-50"
                   >
                     <p className="truncate text-sm font-medium text-ink">{t.teamName}</p>
-                    <p className="truncate font-mono text-[10px] text-ink-tertiary">{t.leagueName}</p>
+                    <p className="truncate font-mono text-[11px] text-ink-tertiary">{t.leagueName}</p>
                   </button>
                   <button
                     type="button"
@@ -315,7 +315,7 @@ export function TeamSyncContent() {
                 setError(null);
               }}
               className={cn(
-                "h-full px-3 font-mono text-[10px] font-semibold uppercase tracking-widest2 transition-colors duration-150",
+                "h-full px-3 font-mono text-[11px] font-semibold uppercase tracking-widest2 transition-colors duration-150",
                 mode === m ? "bg-accent text-white" : "text-ink-secondary hover:text-ink"
               )}
             >
@@ -412,7 +412,7 @@ export function TeamSyncContent() {
               className="flex w-full items-center justify-between gap-3 border-b border-border px-4 py-3 text-left text-sm text-ink last:border-0 transition-colors duration-150 hover:bg-surface-raised/70 active:bg-surface-raised/70 disabled:opacity-50 disabled:active:bg-transparent"
             >
               <span className="font-medium">{l.name}</span>
-              <span className="font-data text-[10px] text-ink-tertiary">{l.season}</span>
+              <span className="font-data text-[11px] text-ink-tertiary">{l.season}</span>
             </button>
           ))}
         </div>
@@ -491,7 +491,7 @@ export function TeamSyncContent() {
         <span className="font-headline text-sm uppercase text-ink-tertiary">
           {result.leagueName}
         </span>
-        <span className="ml-auto rounded-full border border-border-strong px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest2 text-ink-secondary">
+        <span className="ml-auto rounded-full border border-border-strong px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-widest2 text-ink-secondary">
           {result.format === "SUPERFLEX" ? "Superflex" : "1 QB"}
           {result.teFormat === "TEP" ? " · TEP" : ""}
         </span>
@@ -504,7 +504,7 @@ export function TeamSyncContent() {
           color={GRADE_COLORS[result.overallGrade.grade]}
           info="Your team's total dynasty value, including your QB, RB, WR, and TE groups plus your owned 2027 and 2028 draft picks. The grade is ranked against the other real teams in your league, so the 50th percentile lands in the C range."
         />
-        <p className="mt-1 font-mono text-[10px] text-ink-tertiary">
+        <p className="mt-1 font-mono text-[11px] text-ink-tertiary">
           {ordinalSuffix(result.overallGrade.percentile)} percentile total value, roster + picks, vs. this league
         </p>
         <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
@@ -517,15 +517,15 @@ export function TeamSyncContent() {
             same data the sections below already show in more depth. */}
         <div className="mt-4 grid grid-cols-3 gap-3 border-t border-border pt-4">
           <div>
-            <p className="text-[10px] text-riser">Strength</p>
+            <p className="text-[11px] text-riser">Strength</p>
             <p className="mt-1 text-lg font-semibold text-ink">{strongestNeed?.position ?? "—"}</p>
           </div>
           <div>
-            <p className="text-[10px] text-faller">Weakest Area</p>
+            <p className="text-[11px] text-faller">Weakest Area</p>
             <p className="mt-1 text-lg font-semibold text-ink">{weakestNeed?.position ?? "—"}</p>
           </div>
           <div>
-            <p className="text-[10px] text-accent">Best Opportunity</p>
+            <p className="text-[11px] text-accent">Best Opportunity</p>
             <p className="mt-1 text-lg font-semibold text-ink">{topNeeds[0]?.position ?? weakestNeed?.position ?? "—"}</p>
           </div>
         </div>
@@ -558,13 +558,13 @@ export function TeamSyncContent() {
                 {ordinalSuffix(n.percentile)}
                 <span className="ml-1 text-xs font-normal text-ink-tertiary">pctl</span>
               </p>
-              <p className="mt-0.5 font-mono text-[10px] text-ink-tertiary">
+              <p className="mt-0.5 font-mono text-[11px] text-ink-tertiary">
                 {n.totalValue.toLocaleString()} val · lg avg {n.leagueAvgValue.toLocaleString()} · {n.rosteredCount} rostered
               </p>
               {n.needScore > 0 ? (
-                <p className="mt-1 text-[10px] text-faller">Need</p>
+                <p className="mt-1 text-[11px] text-faller">Need</p>
               ) : (
-                <p className="mt-1 text-[10px] text-riser">Stocked</p>
+                <p className="mt-1 text-[11px] text-riser">Stocked</p>
               )}
             </div>
           ))}
@@ -577,13 +577,13 @@ export function TeamSyncContent() {
               {ordinalSuffix(result.pickPercentile)}
               <span className="ml-1 text-xs font-normal text-ink-tertiary">pctl</span>
             </p>
-            <p className="mt-0.5 font-mono text-[10px] text-ink-tertiary">
+            <p className="mt-0.5 font-mono text-[11px] text-ink-tertiary">
               {result.pickValue.toLocaleString()} val · 2027–28, rds 1–4
             </p>
             {result.pickPercentile < 50 ? (
-              <p className="mt-1 text-[10px] text-faller">Below avg</p>
+              <p className="mt-1 text-[11px] text-faller">Below avg</p>
             ) : (
-              <p className="mt-1 text-[10px] text-riser">Above avg</p>
+              <p className="mt-1 text-[11px] text-riser">Above avg</p>
             )}
           </div>
         </div>
@@ -604,12 +604,12 @@ export function TeamSyncContent() {
                 <p className="font-headline text-2xl uppercase text-ink">{top.name}</p>
                 <p className="mt-1 text-xs text-ink-tertiary">{top.position} · {top.school ?? "School unavailable"}{tier ? ` · ${tier}` : ""}</p>
               </div>
-              <div className="shrink-0 text-right"><p className="font-headline text-3xl text-accent">{score !== undefined ? score.toFixed(1) : "—"}</p><p className="text-[10px] text-ink-tertiary">DD Score</p></div>
+              <div className="shrink-0 text-right"><p className="font-headline text-3xl text-accent">{score !== undefined ? score.toFixed(1) : "—"}</p><p className="text-[11px] text-ink-tertiary">DD Score</p></div>
             </div>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-secondary">This recommendation combines the position need already calculated for your synced roster with DD Score. It is a target at your biggest current weakness, not a fabricated universal “team fit” score. Availability still depends on your actual rookie pick and the players selected before it.</p>
             {topTargets.length > 1 && (
               <div className="mt-4 border-t border-accent/20 pt-4">
-                <p className="text-[10px] text-ink-tertiary">Top targets</p>
+                <p className="text-[11px] text-ink-tertiary">Top targets</p>
                 <ol className="mt-2 space-y-1.5">
                   {topTargets.map((p, i) => {
                     const targetScore = getScoreForFormat(p, result.format, "STANDARD");
@@ -647,7 +647,7 @@ export function TeamSyncContent() {
                 <div className="flex min-w-0 items-center gap-2">
                   <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", POSITION_DOT[m.position])} />
                   <span className="truncate text-sm text-ink">{m.name}</span>
-                  <span className="flex shrink-0 items-center gap-1 font-mono text-[10px] text-ink-tertiary">
+                  <span className="flex shrink-0 items-center gap-1 font-mono text-[11px] text-ink-tertiary">
                     {m.position}
                     {m.school && (
                       <>
@@ -684,7 +684,7 @@ export function TeamSyncContent() {
               <div className="flex items-center gap-2">
                 <span className={cn("h-2 w-2 rounded-full", POSITION_DOT[group.position])} />
                 <h3 className="font-display text-base font-semibold text-ink">{group.position}</h3>
-                <span className="font-mono text-[10px] text-ink-tertiary">
+                <span className="font-mono text-[11px] text-ink-tertiary">
                   {ordinalSuffix(group.need.percentile)} percentile in your league
                 </span>
               </div>
@@ -701,7 +701,7 @@ export function TeamSyncContent() {
                     >
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-ink">{p.name}</p>
-                        <p className="mt-0.5 flex items-center gap-1 truncate text-[10px] text-ink-tertiary">
+                        <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-ink-tertiary">
                           <SchoolLogo url={p.schoolLogoUrl} size={10} /> {p.school ?? "—"}
                           {tier && (
                             <>

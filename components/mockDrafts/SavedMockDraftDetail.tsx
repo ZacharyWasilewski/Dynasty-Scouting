@@ -104,18 +104,18 @@ export function SavedMockDraftDetail({ id }: { id: string }) {
             <SavedDraftBoard picks={draft.settings.fullBoard} slot={draft.settings.slot} teams={draft.settings.teams} format={toLeagueFormat(draft.settings.qbFormat, draft.settings.teFormat)} />
             <div className="mt-6 border border-border bg-surface">
               <div className="border-b border-border px-4 py-3">
-                <p className="text-[10px] text-ink-tertiary">Your picks</p>
+                <p className="text-[11px] text-ink-tertiary">Your picks</p>
               </div>
               {draft.picks.map((pick) => (
                 <div key={pick.overall} className="flex items-center gap-3 border-b border-border px-4 py-3 last:border-0">
-                  <div className="w-12 shrink-0 font-mono text-[10px] text-ink-tertiary">
+                  <div className="w-12 shrink-0 font-mono text-[11px] text-ink-tertiary">
                     {formatPick(pick.overall, draft.settings.teams)}
                   </div>
                   <div className="min-w-0 flex-1">
                     <Link href={playerHref(pick.playerId, toLeagueFormat(draft.settings.qbFormat, draft.settings.teFormat))} className="truncate text-sm font-semibold text-ink hover:text-accent hover:underline">
                       {pick.playerName}
                     </Link>
-                    <p className="mt-0.5 text-[10px] text-ink-tertiary">
+                    <p className="mt-0.5 text-[11px] text-ink-tertiary">
                       {pick.position} · {pick.tier ?? "TBD"} · {draft.settings.fullBoard?.find((b) => b.playerId === pick.playerId)?.scoreLabel ?? "Score"} {pick.ddScore?.toFixed(1) ?? "TBD"}
                     </p>
                   </div>

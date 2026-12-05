@@ -65,7 +65,7 @@ function DeltaIndicator({ delta }: { delta: number | undefined }) {
   if (delta === undefined) return null;
   const positive = delta > 0;
   return (
-    <span className={cn("ml-1.5 font-mono text-[10px] font-semibold", positive ? "text-riser" : "text-faller")}>
+    <span className={cn("ml-1.5 font-mono text-[11px] font-semibold", positive ? "text-riser" : "text-faller")}>
       {positive ? "▲" : "▼"} {positive ? "+" : ""}
       {delta.toFixed(1)}
     </span>
@@ -334,7 +334,7 @@ export function PositionExplorer({
                     replaceListingParams((params) => { params.delete("page"); });
                   }}
                   className={cn(
-                    "h-full whitespace-nowrap rounded-md px-2.5 font-mono text-[10px] font-semibold uppercase tracking-widest2 transition-colors sm:px-3 sm:text-[11px]",
+                    "h-full whitespace-nowrap rounded-lg px-2.5 font-mono text-[11px] font-semibold uppercase tracking-widest2 transition-colors sm:px-3 sm:text-[11px]",
                     qbFormat === value ? "bg-accent text-white" : "text-ink-secondary hover:text-ink"
                   )}
                   aria-pressed={qbFormat === value}
@@ -354,7 +354,7 @@ export function PositionExplorer({
               }}
               aria-pressed={tep}
               className={cn(
-                "h-full whitespace-nowrap rounded-md px-3 font-mono text-[10px] font-semibold uppercase tracking-widest2 transition-colors duration-150",
+                "h-full whitespace-nowrap rounded-lg px-3 font-mono text-[11px] font-semibold uppercase tracking-widest2 transition-colors duration-150",
                 tep ? "bg-accent text-white" : "text-ink-secondary hover:text-ink"
               )}
             >
@@ -486,7 +486,7 @@ export function PositionExplorer({
                     {(scoreType === "auto"
                       ? getDDScore(p, format) ?? getDisplayedPreDraftScore(p, format)
                       : scoreForType(p, scoreType, format))?.toFixed(1) ?? unavailableText(p)}
-                    {stageTag(p) && <span className="ml-1 text-[10px] font-semibold uppercase text-ink-tertiary">{stageTag(p)}</span>}
+                    {stageTag(p) && <span className="ml-1 text-[11px] font-semibold uppercase text-ink-tertiary">{stageTag(p)}</span>}
                     {scoreType === "auto" && <DeltaIndicator delta={scoreDeltas[p.id]} />}
                     <ScoreBar
                       className="ml-auto mt-1"
@@ -549,7 +549,7 @@ export function PositionExplorer({
                     {(scoreType === "auto"
                       ? getDDScore(p, format) ?? getDisplayedPreDraftScore(p, format)
                       : scoreForType(p, scoreType, format))?.toFixed(1) ?? unavailableText(p)}
-                    {stageTag(p) && <span className="ml-1 text-[10px] font-semibold uppercase text-ink-tertiary">{stageTag(p)}</span>}
+                    {stageTag(p) && <span className="ml-1 text-[11px] font-semibold uppercase text-ink-tertiary">{stageTag(p)}</span>}
                   </span>
                   <DeltaIndicator delta={scoreDeltas[p.id]} />
                   <ScoreBar

@@ -20,7 +20,7 @@ export function SearchBar() {
     >
       <Search className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-tertiary transition-colors duration-200 group-hover:text-accent" />
       Search prospects
-      <kbd className="ml-auto hidden shrink-0 rounded-md border border-border-strong px-1.5 py-0.5 font-mono text-[10px] text-ink-tertiary sm:inline-block">
+      <kbd className="ml-auto hidden shrink-0 rounded-lg border border-border-strong px-1.5 py-0.5 font-mono text-[11px] text-ink-tertiary sm:inline-block">
         ⌘K
       </kbd>
     </button>

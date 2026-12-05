@@ -220,7 +220,7 @@ export function CompareClient() {
                               }
                               aria-pressed={active}
                               className={cn(
-                                "h-full whitespace-nowrap px-2.5 font-mono text-[10px] font-semibold uppercase tracking-widest2 transition-colors duration-150",
+                                "h-full whitespace-nowrap px-2.5 font-mono text-[11px] font-semibold uppercase tracking-widest2 transition-colors duration-150",
                                 active ? "bg-accent text-white" : "text-ink-secondary hover:text-ink"
                               )}
                             >
@@ -237,7 +237,7 @@ export function CompareClient() {
                           }
                           aria-pressed={isTEP}
                           className={cn(
-                            "h-full whitespace-nowrap px-2.5 font-mono text-[10px] font-semibold uppercase tracking-widest2 transition-colors duration-150",
+                            "h-full whitespace-nowrap px-2.5 font-mono text-[11px] font-semibold uppercase tracking-widest2 transition-colors duration-150",
                             isTEP ? "bg-accent text-white" : "text-ink-secondary hover:text-ink"
                           )}
                         >

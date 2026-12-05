@@ -96,7 +96,7 @@ export function ProfileMenu({ open, onOpenChange }: { open: boolean; onOpenChang
                 Watchlist
               </span>
               {count > 0 && (
-                <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-semibold text-void">
+                <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 font-mono text-[11px] font-semibold text-void">
                   {count}
                 </span>
               )}

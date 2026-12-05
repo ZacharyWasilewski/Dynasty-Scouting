@@ -96,7 +96,7 @@ export function MobileMoreSheet({ open, onClose }: { open: boolean; onClose: () 
             work than a second copy of a destination already in the tab bar. */}
         {!authLoading && user && (
           <div className="border-b border-border bg-surface-raised/35 p-3">
-            <p className="truncate px-1 pb-2 font-mono text-[10px] text-ink-tertiary" title={user.email}>{user.email}</p>
+            <p className="truncate px-1 pb-2 font-mono text-[11px] text-ink-tertiary" title={user.email}>{user.email}</p>
             <div className="grid grid-cols-2 gap-2">
               <Link
                 href="/my-stuff"
@@ -112,14 +112,14 @@ export function MobileMoreSheet({ open, onClose }: { open: boolean; onClose: () 
                 className="flex min-h-12 items-center justify-between gap-2 border border-border bg-surface px-3 text-sm font-semibold text-ink transition-colors hover:border-accent/40"
               >
                 <span className="flex items-center gap-2"><Bookmark className="h-4 w-4 text-accent" strokeWidth={1.75} />Watchlist</span>
-                {count > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] text-white">{count}</span>}
+                {count > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 font-mono text-[11px] text-white">{count}</span>}
               </Link>
             </div>
           </div>
         )}
 
         <div className="border-b border-border py-2">
-          <p className="px-4 py-2 text-[10px] text-ink-tertiary">Database</p>
+          <p className="px-4 py-2 text-[11px] text-ink-tertiary">Database</p>
           {DATABASE_LINKS.map((link) => (
             <Link
               key={link.label}
@@ -134,7 +134,7 @@ export function MobileMoreSheet({ open, onClose }: { open: boolean; onClose: () 
         </div>
 
         <div className="border-b border-border py-2">
-          <p className="px-4 py-2 text-[10px] text-ink-tertiary">Tools</p>
+          <p className="px-4 py-2 text-[11px] text-ink-tertiary">Tools</p>
           {TOOL_LINKS.map((link) => (
             <Link
               key={link.label}
@@ -149,7 +149,7 @@ export function MobileMoreSheet({ open, onClose }: { open: boolean; onClose: () 
         </div>
 
         <div className="border-b border-border py-2">
-          <p className="px-4 py-2 text-[10px] text-ink-tertiary">Research</p>
+          <p className="px-4 py-2 text-[11px] text-ink-tertiary">Research</p>
           {MODEL_LINKS.map((link) => (
             <Link
               key={link.label}

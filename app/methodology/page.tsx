@@ -145,7 +145,7 @@ export default function MethodologyPage() {
           </div>
 
           <div className="mt-6 max-w-md overflow-hidden border border-border">
-            <div className="grid grid-cols-[1fr_auto] bg-surface-raised px-4 py-2 text-[10px] text-ink-tertiary">
+            <div className="grid grid-cols-[1fr_auto] bg-surface-raised px-4 py-2 text-[11px] text-ink-tertiary">
               <span>Finish</span>
               <span>Weight</span>
             </div>
@@ -154,10 +154,10 @@ export default function MethodologyPage() {
                 key={key}
                 className="grid grid-cols-[1fr_auto] items-center border-t border-border px-4 py-2.5"
               >
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-ink">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wide text-ink">
                   {label}
                 </span>
-                <span className="font-mono text-[10px] text-ink-secondary">
+                <span className="font-mono text-[11px] text-ink-secondary">
                   {((FINISH_WEIGHTS[key] ?? 0) / 100).toFixed(2)}
                   {key === "rp" ? " (push)" : ""}
                 </span>

@@ -66,7 +66,7 @@ export function ProductShowcase({ prospects }: { prospects: Prospect[] }) {
           <Link href="/players" prefetch={false} className="group rounded-xl border border-border bg-void p-6 transition-colors hover:border-accent/50 sm:p-8">
             <div className="flex items-center justify-between gap-4">
               <Search className="h-5 w-5 text-accent" />
-              <span className="text-[10px] text-ink-tertiary">Live board · {format.replace("_", " ")}</span>
+              <span className="text-[11px] text-ink-tertiary">Live board · {format.replace("_", " ")}</span>
             </div>
             <div className="mt-10 flex flex-wrap items-end justify-between gap-6">
               <div>
@@ -95,7 +95,7 @@ export function ProductShowcase({ prospects }: { prospects: Prospect[] }) {
           <Link href="/classes" prefetch={false} className="group flex flex-col rounded-xl border border-border bg-void p-6 transition-colors hover:border-accent/50 sm:p-8">
             <div className="flex items-center justify-between gap-4">
               <History className="h-5 w-5 text-accent" />
-              <span className="text-[10px] text-ink-tertiary">Historical lab</span>
+              <span className="text-[11px] text-ink-tertiary">Historical lab</span>
             </div>
             <div className="mt-10">
               <span className="font-headline text-sm uppercase text-ink-tertiary">Resolved outcomes</span>

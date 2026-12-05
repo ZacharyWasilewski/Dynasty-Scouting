@@ -23,7 +23,7 @@ const ROWS: { label: string; crowd: string; model: string; detail: string }[] = 
     label: "What backs the number",
     crowd: "Consensus",
     model: "Tested on outcomes, not asserted.",
-    detail: "The Research Center shows a held-out check against draft slot, including where the score adds little. Past results are not a promise.",
+    detail: "The Research Center shows how the score compares with draft slot alone, including where it adds little. Past results are not a promise.",
   },
 ];
 

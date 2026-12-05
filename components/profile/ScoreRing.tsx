@@ -128,7 +128,7 @@ export function ScoreRing({
   const isText = text !== undefined;
   const pct = isText ? 100 : Math.max(0, Math.min(100, value ?? 0));
   const offset = circumference - ((mounted ? pct : 0) / 100) * circumference;
-  const fontSizeClass = size < 100 ? (isText ? "text-[10px]" : "text-lg") : isText ? "text-xl" : "text-3xl";
+  const fontSizeClass = size < 100 ? (isText ? "text-[11px]" : "text-lg") : isText ? "text-xl" : "text-3xl";
   // Text-mode values (e.g. "DEPTH") have no natural width limit the
   // way a short number does, and at small ring sizes a word that long
   // doesn't fit on one line inside the circle at any reasonable font
@@ -138,7 +138,7 @@ export function ScoreRing({
   // wrap, the same way the label below the ring already wraps at
   // small sizes instead of trying to force everything onto one line.
   const textValueMaxWidth = isText && size < 100 ? Math.round(size * 0.62) : undefined;
-  const labelSizeClass = size < 100 ? "max-w-[64px] text-[10px] leading-tight" : "text-[10px]";
+  const labelSizeClass = size < 100 ? "max-w-[64px] text-[11px] leading-tight" : "text-[11px]";
   const hasContent = value !== undefined || isText;
   const infoIconSize = size < 100 ? "h-4 w-4" : "h-5 w-5";
   // Fixed at ~19% of the default 128px ring; scaling this with size keeps

@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="border border-border bg-surface-raised p-2">
-      <p className="text-[10px] text-ink-tertiary">{label}</p>
+      <p className="text-[11px] text-ink-tertiary">{label}</p>
       <p className="mt-1 truncate text-xs font-semibold text-ink">{value}</p>
     </div>
   );
@@ -100,7 +100,7 @@ export function MockDraftPlayerCard({
               {prospect.weightLbs ? `${prospect.weightLbs} lbs` : ""}
             </p>
           )}
-          <p className="mt-2 text-[10px] text-ink-tertiary">{prospect.hasDraftData === true ? "DD Score" : "Pre-Draft Score"}</p>
+          <p className="mt-2 text-[11px] text-ink-tertiary">{prospect.hasDraftData === true ? "DD Score" : "Pre-Draft Score"}</p>
           <div className="mt-2 flex items-end gap-2">
             <span className="font-headline text-4xl leading-[0.75] tabular-nums" style={{ color: tier ? getTierColor(tier) : undefined }}>
               {score !== undefined ? score.toFixed(1) : "—"}
@@ -114,16 +114,16 @@ export function MockDraftPlayerCard({
 
       <div className="mt-4 grid grid-cols-3 overflow-hidden rounded-xl border border-border bg-void/25">
         <div className="p-2.5">
-          <p className="text-[10px] text-ink-tertiary">DD Rank</p>
+          <p className="text-[11px] text-ink-tertiary">DD Rank</p>
           <p className="mt-1 font-headline text-xl leading-none tabular-nums text-ink">#{rank}</p>
         </div>
         <div className="border-l border-border p-2.5">
-          <p className="text-[10px] text-ink-tertiary">{tierHistoryLabel(prospect, "mock")} tier history</p>
+          <p className="text-[11px] text-ink-tertiary">{tierHistoryLabel(prospect, "mock")} tier history</p>
           <p className="mt-1 font-headline text-xl leading-none tabular-nums text-ink">{tierHitRate !== undefined ? `${tierHitRate.toFixed(0)}%` : "—"}</p>
-          <p className="mt-1 text-[10px] text-ink-tertiary">n={tierSampleSize ?? 0}{(tierSampleSize ?? 0) < 10 ? " · Small sample" : ""}</p>
+          <p className="mt-1 text-[11px] text-ink-tertiary">n={tierSampleSize ?? 0}{(tierSampleSize ?? 0) < 10 ? " · Small sample" : ""}</p>
         </div>
         <div className="border-l border-border p-2.5">
-          <p className="text-[10px] text-ink-tertiary">Community</p>
+          <p className="text-[11px] text-ink-tertiary">Community</p>
           <p className="mt-1 font-headline text-xl leading-none tabular-nums text-ink">
             {communityRank ? `#${communityRank}` : "—"}
             {communityDiff !== null && communityDiff !== 0 && (
@@ -141,7 +141,7 @@ export function MockDraftPlayerCard({
 
       {prospect.subScores?.length ? (
         <div className="mt-4">
-          <p className="text-[10px] font-semibold text-ink-secondary">Subscores</p>
+          <p className="text-[11px] font-semibold text-ink-secondary">Subscores</p>
           <div className="mt-2.5 grid grid-cols-4 gap-x-1 gap-y-3 justify-items-center">
             {prospect.subScores.map((sub) => (
               <div key={sub.label} className="w-[52px] shrink-0">

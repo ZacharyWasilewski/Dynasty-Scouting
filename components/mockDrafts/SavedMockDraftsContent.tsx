@@ -107,7 +107,7 @@ export function SavedMockDraftsContent() {
                       <p className="truncate text-sm font-semibold text-ink group-hover:text-accent">
                         {draft.classYear} Mock Draft
                       </p>
-                      <p className="mt-0.5 truncate font-mono text-[10px] text-ink-tertiary">
+                      <p className="mt-0.5 truncate font-mono text-[11px] text-ink-tertiary">
                         {draft.settings.teams}-team · {getCommunityFormatLabel(draft.settings.qbFormat, draft.settings.teFormat)} ·{" "}
                         {new Date(draft.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
                       </p>

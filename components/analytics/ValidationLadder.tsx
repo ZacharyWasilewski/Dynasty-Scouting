@@ -24,7 +24,7 @@ function Rows({ rows }: { rows: LadderRow[] }) {
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-sm font-medium text-ink">
               {r.label}
-              {r.kind === "published" && <span className="ml-2 font-mono text-[10px] uppercase tracking-wide text-ink-tertiary">as published</span>}
+              {r.kind === "published" && <span className="ml-2 font-mono text-[11px] uppercase tracking-wide text-ink-tertiary">as published</span>}
             </p>
             <p className="shrink-0 font-mono text-sm tabular-nums text-ink">{r.auc.toFixed(3)}</p>
           </div>
@@ -49,12 +49,12 @@ export function ValidationLadder() {
 
   return (
     <section className="rounded-xl border border-border-strong bg-surface p-6 sm:p-8" aria-labelledby="validation-ladder-title">
-      <span className="font-headline text-sm uppercase text-accent">Held-Out Check</span>
+      <span className="font-headline text-sm uppercase text-accent">Draft-Capital Check</span>
       <h3 id="validation-ladder-title" className="mt-2 font-display text-xl font-semibold tracking-tightest text-ink sm:text-2xl">
         Does it beat draft capital alone?
       </h3>
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-secondary">
-        Every other chart on this page is retrospective: the weights and tier lines were set looking at the same history they are graded on. This panel is stricter. Each class from {ladder.testYears[0]} to {ladder.testYears[1]} ({ladder.n} resolved prospects) is scored by a simple model that only saw earlier classes. The number shown is AUC: the chance that a randomly chosen hit is ranked above a randomly chosen miss. 0.500 is a coin flip and 1.000 is perfect.
+        Every other chart on this page is retrospective: the weights and tier lines were set looking at the same history they are graded on. This panel is stricter for the rows marked as refit. Each of those classes from {ladder.testYears[0]} to {ladder.testYears[1]} ({ladder.n} resolved prospects) is scored by a simple model that only saw earlier classes, so those rows are held out. Rows marked “as published” are not: their weights were chosen with the full history in view. The number shown is AUC: the chance that a randomly chosen hit is ranked above a randomly chosen miss. 0.500 is a coin flip and 1.000 is perfect.
       </p>
 
       <h4 className="mt-6 font-headline text-sm uppercase text-ink-tertiary">After the draft</h4>
@@ -76,7 +76,7 @@ export function ValidationLadder() {
             The published Prospect Score sits {full ? signed(full.delta) : "n/a"} above draft pick alone{distinguishable(full) ? "" : ", a gap too small to separate from chance with this many prospects"}.
           </li>
           <li>
-            Before the draft, the published Pre-Draft Score is {pre ? signed(pre.delta) : "n/a"} versus the mock-draft slot alone. It is built to be used when mock consensus is thin or missing (most devy prospects), where no such baseline exists, so this compares it on the one set of players where both are available.
+            Before the draft, the published Pre-Draft Score is {pre ? signed(pre.delta) : "n/a"} versus the mock-draft slot alone. It is built to be used when mock consensus is thin or missing (most devy prospects), where no such baseline exists, so this compares it on the one set of players where both are available. On that set it does not outpredict the mock slot alone; its value is the context (opportunity, metrics) around a pick.
           </li>
         </ul>
       </div>

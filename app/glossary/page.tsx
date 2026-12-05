@@ -39,7 +39,7 @@ const TERMS: { term: string; blurb: string }[] = [
   },
   {
     term: "Positional Score",
-    blurb: "A player's grade measured only against others at the same position, not the whole class. It is a core model input to the final DD Score.",
+    blurb: "The weighted sum of a player's position-specific profile metrics, before calibration against historical outcomes. It is the core input to the DD Score.",
   },
   {
     term: "O.I.S.",
@@ -110,7 +110,7 @@ export default function GlossaryPage() {
              , reused rather than re-invented, and pulling directly
               from DD_TIER_DEFINITIONS rather than a second hardcoded
               copy of it. */}
-          <div className="mt-4 flex h-10 w-full overflow-hidden rounded-md">
+          <div className="mt-4 flex h-10 w-full overflow-hidden rounded-lg">
             {DD_TIER_DEFINITIONS.map((tier, i) => {
               const max = i === 0 ? 100 : DD_TIER_DEFINITIONS[i - 1]!.min;
               return (

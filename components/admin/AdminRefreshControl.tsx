@@ -60,7 +60,7 @@ export function AdminRefreshControl({ initialVersion, initialProspectCount }: Pr
               </>
             )}
           </p>
-          <p className="mt-1 font-mono text-[10px] text-ink-tertiary">
+          <p className="mt-1 font-mono text-[11px] text-ink-tertiary">
             Normally refreshes automatically within 60s of a sheet edit — this forces it immediately.
           </p>
         </div>

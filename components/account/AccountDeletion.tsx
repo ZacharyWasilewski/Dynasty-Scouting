@@ -75,7 +75,7 @@ export function AccountDeletion() {
       <div className="flex items-start gap-3">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-faller" strokeWidth={1.75} />
         <div>
-          <p className="text-[10px] text-faller">Danger zone</p>
+          <p className="text-[11px] text-faller">Danger zone</p>
           <p className="mt-2 text-sm font-medium text-ink">Delete account</p>
           <p className="mt-1.5 max-w-md text-xs leading-relaxed text-ink-tertiary">
             Permanently deletes your account, watchlist, saved boards, saved mock drafts, synced

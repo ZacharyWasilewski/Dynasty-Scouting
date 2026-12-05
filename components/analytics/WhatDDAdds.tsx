@@ -74,15 +74,15 @@ export function WhatDDAdds({ prospects }: { prospects: Prospect[] }) {
           <p className="mt-2 text-sm leading-relaxed text-ink-secondary">These examples are selected mechanically from the current dataset, not hand-picked marketing stories.</p>
           <div className="mt-4 space-y-4">
             <div>
-              <p className="text-[10px] text-riser">Hits after pick 180</p>
+              <p className="text-[11px] text-riser">Hits after pick 180</p>
               <p className="mt-1 text-xs text-ink-tertiary">{lateHits.length ? lateHits.map(p => `${p.name} (${ddScoreForFormat(p, selection)?.toFixed(0)})`).join(" · ") : "No resolved examples in picks 181+ with a DD Score."}</p>
             </div>
             <div>
-              <p className="text-[10px] text-faller">Top-32-pick misses</p>
+              <p className="text-[11px] text-faller">Top-32-pick misses</p>
               <p className="mt-1 text-xs text-ink-tertiary">{earlyMisses.length ? earlyMisses.map(p => `${p.name} (${ddScoreForFormat(p, selection)?.toFixed(0)})`).join(" · ") : "No resolved top-32-pick misses in the current sample."}</p>
             </div>
             <div>
-              <p className="text-[10px] text-ink-tertiary">Pre-draft sample</p>
+              <p className="text-[11px] text-ink-tertiary">Pre-draft sample</p>
               <p className="mt-1 text-xs text-ink-tertiary">{preDraftCount.toLocaleString()} prospects currently have a pre-draft score and have not yet reached the drafted stage. Those grades should be judged on information available at that stage, not hindsight.</p>
             </div>
           </div>

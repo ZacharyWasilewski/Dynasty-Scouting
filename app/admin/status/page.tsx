@@ -83,15 +83,15 @@ export default async function AdminStatusPage() {
           <p className="font-headline text-sm uppercase text-ink-tertiary">Memory (this process)</p>
           <div className="mt-3 grid grid-cols-3 gap-3">
             <div className="border border-border-strong bg-surface-raised p-3">
-              <p className="text-[10px] text-ink-tertiary">RSS</p>
+              <p className="text-[11px] text-ink-tertiary">RSS</p>
               <p className="mt-1 text-lg font-semibold text-ink">{mem.rssMb} MB</p>
             </div>
             <div className="border border-border-strong bg-surface-raised p-3">
-              <p className="text-[10px] text-ink-tertiary">Heap used</p>
+              <p className="text-[11px] text-ink-tertiary">Heap used</p>
               <p className="mt-1 text-lg font-semibold text-ink">{mem.heapUsedMb} MB</p>
             </div>
             <div className="border border-border-strong bg-surface-raised p-3">
-              <p className="text-[10px] text-ink-tertiary">Heap total</p>
+              <p className="text-[11px] text-ink-tertiary">Heap total</p>
               <p className="mt-1 text-lg font-semibold text-ink">{mem.heapTotalMb} MB</p>
             </div>
           </div>
@@ -112,18 +112,18 @@ export default async function AdminStatusPage() {
           {!usage.available ? <p role="alert" className="mt-3 text-sm text-faller">Usage statistics couldn’t be loaded. <a href="/admin/status" className="underline">Retry</a></p> : <>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <div className="border border-border-strong bg-surface-raised p-3">
-              <p className="text-[10px] text-ink-tertiary">Total page views</p>
+              <p className="text-[11px] text-ink-tertiary">Total page views</p>
               <p className="mt-1 text-lg font-semibold text-ink">{usage.totalPageViews.toLocaleString()}</p>
             </div>
             <div className="border border-border-strong bg-surface-raised p-3">
-              <p className="text-[10px] text-ink-tertiary">Unique logged-in users</p>
+              <p className="text-[11px] text-ink-tertiary">Unique logged-in users</p>
               <p className="mt-1 text-lg font-semibold text-ink">{usage.uniqueActiveUsers.toLocaleString()}</p>
             </div>
           </div>
 
           {usage.topPaths.length > 0 && (
             <div className="mt-4">
-              <p className="text-[10px] text-ink-tertiary">Top pages</p>
+              <p className="text-[11px] text-ink-tertiary">Top pages</p>
               <div className="mt-2 flex flex-col gap-1.5">
                 {usage.topPaths.map((p) => (
                   <div key={p.path} className="flex items-center justify-between gap-3 text-xs">
@@ -137,7 +137,7 @@ export default async function AdminStatusPage() {
 
           {usage.eventCounts.length > 0 && (
             <div className="mt-4">
-              <p className="text-[10px] text-ink-tertiary">Feature events</p>
+              <p className="text-[11px] text-ink-tertiary">Feature events</p>
               <div className="mt-2 flex flex-col gap-1.5">
                 {usage.eventCounts.map((e) => (
                   <div key={e.eventType} className="flex items-center justify-between gap-3 text-xs">
@@ -170,12 +170,12 @@ export default async function AdminStatusPage() {
                   <p className="text-sm font-medium text-ink">{SOURCE_LABEL[source] ?? source}</p>
                   <p className="mt-0.5 truncate text-xs text-ink-tertiary">{report?.message ?? "No report yet this process."}</p>
                   {report?.lastSuccessAt && (
-                    <p className="mt-0.5 font-mono text-[10px] text-ink-tertiary">
+                    <p className="mt-0.5 font-mono text-[11px] text-ink-tertiary">
                       Last success: {new Date(report.lastSuccessAt).toLocaleString("en-US", { timeZone: "America/Detroit", timeZoneName: "short" })}
                     </p>
                   )}
                 </div>
-                <span className={`shrink-0 self-start rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-widest2 ${STATUS_CLASS[s]}`}>
+                <span className={`shrink-0 self-start rounded-full border px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-widest2 ${STATUS_CLASS[s]}`}>
                   {STATUS_LABEL[s]}
                 </span>
               </div>
@@ -194,7 +194,7 @@ export default async function AdminStatusPage() {
           ) : (
             events.map((e, i) => (
               <div key={i} className="border-b border-border px-4 py-3 text-sm text-ink-secondary last:border-0">
-                <p className="font-data text-[10px] text-ink-tertiary">{new Date(e.at).toLocaleString("en-US", { timeZone: "America/Detroit", timeZoneName: "short" })}</p>
+                <p className="font-data text-[11px] text-ink-tertiary">{new Date(e.at).toLocaleString("en-US", { timeZone: "America/Detroit", timeZoneName: "short" })}</p>
                 <p className="mt-0.5">{e.message}</p>
               </div>
             ))

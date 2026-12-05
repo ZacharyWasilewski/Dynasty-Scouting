@@ -47,7 +47,7 @@ export function SubScoreSignalChart({ signals }: { signals: PositionSubScoreSign
         <p className="text-sm text-ink-tertiary">Not enough resolved outcomes yet for {position}.</p>
       ) : (
         <>
-          <p className="mb-1.5 text-[10px] text-ink-tertiary sm:hidden">
+          <p className="mb-1.5 text-[11px] text-ink-tertiary sm:hidden">
             Scroll to see all →
           </p>
           <ScrollFade>
@@ -61,7 +61,7 @@ export function SubScoreSignalChart({ signals }: { signals: PositionSubScoreSign
                     <div className="flex items-end gap-2" style={{ height: BAR_AREA_HEIGHT }}>
                       <div className="relative flex flex-col items-center justify-end" style={{ width: BAR_WIDTH, height: BAR_AREA_HEIGHT }}>
                         <span
-                          className="absolute whitespace-nowrap font-data text-[10px] text-ink-secondary"
+                          className="absolute whitespace-nowrap font-data text-[11px] text-ink-secondary"
                           style={{ bottom: bottomPx + 6 }}
                         >
                           {s.bottomHitRate!.toFixed(0)}%
@@ -73,7 +73,7 @@ export function SubScoreSignalChart({ signals }: { signals: PositionSubScoreSign
                       </div>
                       <div className="relative flex flex-col items-center justify-end" style={{ width: BAR_WIDTH, height: BAR_AREA_HEIGHT }}>
                         <span
-                          className="absolute whitespace-nowrap font-data text-[10px] font-semibold text-ink"
+                          className="absolute whitespace-nowrap font-data text-[11px] font-semibold text-ink"
                           style={{ bottom: topPx + 6 }}
                         >
                           {s.topHitRate!.toFixed(0)}%
@@ -85,12 +85,12 @@ export function SubScoreSignalChart({ signals }: { signals: PositionSubScoreSign
                       </div>
                     </div>
                     <span
-                      className="whitespace-nowrap font-data text-[10px] font-semibold"
+                      className="whitespace-nowrap font-data text-[11px] font-semibold"
                       style={{ color: s.lift! >= 0 ? "var(--color-riser)" : "var(--color-faller)" }}
                     >
                       {s.lift! >= 0 ? "+" : ""}{s.lift!.toFixed(0)} pts
                     </span>
-                    <span className="whitespace-nowrap text-center font-tech text-[10px] uppercase tracking-wide text-ink-tertiary">
+                    <span className="whitespace-nowrap text-center font-tech text-[11px] uppercase tracking-wide text-ink-tertiary">
                       {s.label}
                     </span>
                   </div>

@@ -310,11 +310,11 @@ export function Navbar({ featuredClassYear }: { featuredClassYear?: string }) {
                     : "border-border bg-surface/60 text-ink-secondary hover:border-accent/40 hover:bg-accent/5"
                 )}
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-md border border-accent/30 bg-accent/10 text-accent transition-colors duration-200 group-hover/featured:border-accent/60">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-accent/30 bg-accent/10 text-accent transition-colors duration-200 group-hover/featured:border-accent/60">
                   <ClassMark className="h-4 w-4" strokeWidth={1.75} />
                 </span>
                 <span className="flex flex-col leading-tight">
-                  <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-ink-tertiary">Upcoming class</span>
+                  <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-tertiary">Upcoming class</span>
                   <span className="font-mono text-[13px] font-semibold tabular-nums text-accent">{featuredClassYear}</span>
                 </span>
               </Link>
@@ -331,7 +331,7 @@ export function Navbar({ featuredClassYear }: { featuredClassYear?: string }) {
             >
               <Search className="h-4 w-4" strokeWidth={1.75} />
               <span className="text-sm">Search</span>
-              <kbd className="ml-2 rounded border border-border-strong px-1.5 py-0.5 font-mono text-[10px] text-ink-tertiary">
+              <kbd className="ml-2 rounded border border-border-strong px-1.5 py-0.5 font-mono text-[11px] text-ink-tertiary">
                 ⌘K
               </kbd>
             </button>

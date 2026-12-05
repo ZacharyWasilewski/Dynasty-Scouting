@@ -104,7 +104,7 @@ export function Hero({ prospects, activeClassYear }: { prospects: Prospect[]; ac
           </p>
 
           <p className="mt-4 max-w-md animate-fade-in-up text-sm leading-relaxed text-ink-tertiary [animation-delay:230ms]">
-            Held-out check on {ladder.n} resolved prospects ({ladder.testYears[0]}–{ladder.testYears[1]} classes): the published score ranked a future hit above a miss {Math.round(((ladder.postDraft.find((r) => r.key === "pro")?.auc ?? 0) * 100))}% of the time, versus {Math.round(((ladder.postDraft.find((r) => r.key === "capital")?.auc ?? 0) * 100))}% for NFL draft slot alone.{" "}
+            Retrospective check on {ladder.n} resolved prospects ({ladder.testYears[0]}–{ladder.testYears[1]} classes): the published score ranked a future hit above a miss {Math.round(((ladder.postDraft.find((r) => r.key === "pro")?.auc ?? 0) * 100))}% of the time, versus {Math.round(((ladder.postDraft.find((r) => r.key === "capital")?.auc ?? 0) * 100))}% for NFL draft slot alone. That gap is within chance; the draft-night Opportunity label is what adds a clear lift.{" "}
             <Link href="/analytics#performance" prefetch={false} className="text-accent hover:underline">See the evidence →</Link>
           </p>
 
@@ -139,7 +139,7 @@ export function Hero({ prospects, activeClassYear }: { prospects: Prospect[]; ac
             instead, not a squeezed version of this. */}
         {featured.length > 0 && (
           <div className="relative hidden h-full min-h-[390px] flex-col pl-8 lg:flex xl:pl-12">
-            <div className="flex items-center justify-between pb-3 font-mono text-[10px] text-ink-tertiary">
+            <div className="flex items-center justify-between pb-3 font-mono text-[11px] text-ink-tertiary">
               <span>100</span>
               <span>Dynasty Database Score</span>
               <span>0</span>
@@ -173,7 +173,7 @@ export function Hero({ prospects, activeClassYear }: { prospects: Prospect[]; ac
                             className="h-full w-full object-cover object-top"
                           />
                         ) : (
-                          <span className="flex h-full w-full items-center justify-center font-mono text-[10px] font-semibold text-ink-tertiary">
+                          <span className="flex h-full w-full items-center justify-center font-mono text-[11px] font-semibold text-ink-tertiary">
                             {item.prospect.position}
                           </span>
                         )}

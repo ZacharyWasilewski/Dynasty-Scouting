@@ -9,7 +9,7 @@ import { ToggleGroup } from "@/components/ui/ToggleGroup";
  *  their own props. */
 
 export function Segment<T extends string | number>({ label, options, value, onChange, display }: { label: string; options: readonly T[]; value: T; onChange: (v: T) => void; display?: (v: T) => string }) {
-  return <div><label className="mb-2 block text-[10px] font-semibold text-ink-tertiary">{label}</label><ToggleGroup fullWidth="mobile" options={options.map((option) => ({ value: option, label: display ? display(option) : option }))} value={value} onChange={onChange} /></div>;
+  return <div><label className="mb-2 block text-[11px] font-semibold text-ink-tertiary">{label}</label><ToggleGroup fullWidth="mobile" options={options.map((option) => ({ value: option, label: display ? display(option) : option }))} value={value} onChange={onChange} /></div>;
 }
 
 export function EngineCard({ active, onClick, title, short, description }: { active: boolean; onClick: () => void; title: string; short: string; description: string }) {
@@ -21,5 +21,5 @@ export function DraftTypeCard({ active, onClick, title, description }: { active:
 }
 
 export function Stat({ label, value }: { label: string; value: string }) {
-  return <div className="border border-border bg-surface-raised p-2"><p className="text-[10px] text-ink-tertiary">{label}</p><p className="mt-1 truncate text-xs font-semibold text-ink">{value}</p></div>;
+  return <div className="border border-border bg-surface-raised p-2"><p className="text-[11px] text-ink-tertiary">{label}</p><p className="mt-1 truncate text-xs font-semibold text-ink">{value}</p></div>;
 }

@@ -178,7 +178,7 @@ export function TryComparison({ defaultA, defaultB }: { defaultA?: Prospect; def
           {prospects.length >= 2 && (
             <button
               onClick={randomize}
-              className="mt-6 flex items-center gap-1.5 text-[10px] text-ink-tertiary transition-colors duration-150 hover:text-accent"
+              className="mt-6 flex items-center gap-1.5 text-[11px] text-ink-tertiary transition-colors duration-150 hover:text-accent"
             >
               <Shuffle className="h-3 w-3" /> Try a random matchup
             </button>

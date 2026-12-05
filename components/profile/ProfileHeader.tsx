@@ -17,6 +17,8 @@ import { DecisionSignals } from "@/components/profile/DecisionSignals";
 import { subScoreCaption } from "@/lib/subScoreCaption";
 import { getTierColor, getTierForScore, getOpportunityColor, qualitativeLabelForPercentile } from "@/lib/tiers";
 import { subScoreSlug, subScoreDescription } from "@/lib/methodologySlugs";
+import { formatScore } from "@/lib/formatNumber";
+import { ShareLinkButton } from "@/components/ui/ShareLinkButton";
 import { WatchlistButton } from "@/components/watchlist/WatchlistButton";
 import { getGlobalFormat, reportFormatUsed } from "@/lib/globalFormat";
 import { FORMAT_QUERY_PARAM } from "@/lib/playerLinks";
@@ -263,7 +265,7 @@ export function ProfileHeader({
                 // Fall through to the plain /players link.
               }
             }}
-            className="flex w-fit items-center gap-1.5 text-xs sm:text-[10px] text-ink-tertiary transition-colors hover:text-accent"
+            className="flex w-fit items-center gap-1.5 text-xs sm:text-[11px] text-ink-tertiary transition-colors hover:text-accent"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {/* Shortened below sm: specifically to give the format
@@ -406,7 +408,7 @@ export function ProfileHeader({
                     >
                       <div className="font-headline text-lg uppercase leading-none sm:text-xl" style={{ color: tier ? getTierColor(tier) : undefined }}>{tier ?? "—"}</div>
                     </div>
-                    <div className="mt-1 text-xs sm:text-[10px] text-ink-tertiary">{isDrafted ? "Dynasty Database Score" : usesRawScore ? "Raw Score" : "Pre-Draft Score"}</div>
+                    <div className="mt-1 text-xs sm:text-[11px] text-ink-tertiary">{isDrafted ? "Dynasty Database Score" : usesRawScore ? "Raw Score" : "Pre-Draft Score"}</div>
                   </div>
                 </div>
 
@@ -416,24 +418,24 @@ export function ProfileHeader({
             <div className="min-w-0 lg:pt-1">
               <div className="grid grid-cols-3 grid-rows-[auto_auto_auto] overflow-hidden rounded-xl border border-border bg-void/25">
                 <div className="row-span-3 grid grid-rows-subgrid p-3 sm:p-4">
-                  <p className="text-xs sm:text-[10px] text-ink-tertiary">Class Rank</p>
+                  <p className="text-xs sm:text-[11px] text-ink-tertiary">Class Rank</p>
                   <p className="mt-1 font-headline text-2xl leading-none tabular-nums text-ink sm:text-3xl">#{classRank?.rank ?? "—"}</p>
-                  <p className="mt-1 text-xs sm:text-[10px] text-ink-tertiary">{classRank?.rank ?? "—"} of {classRank?.total ?? "—"} scored</p>
+                  <p className="mt-1 text-xs sm:text-[11px] text-ink-tertiary">{classRank?.rank ?? "—"} of {classRank?.total ?? "—"} scored</p>
                 </div>
                 <div className="row-span-3 grid grid-rows-subgrid border-l border-border p-3 sm:p-4">
-                  <p className="text-xs sm:text-[10px] text-ink-tertiary">Position Rank</p>
+                  <p className="text-xs sm:text-[11px] text-ink-tertiary">Position Rank</p>
                   <p className="mt-1 font-headline text-2xl leading-none text-ink sm:text-3xl">{positionRank?.rank ? `${prospect.position}${positionRank.rank}` : "—"}</p>
-                  <p className="mt-1 text-xs sm:text-[10px] text-ink-tertiary">{positionRank?.total ?? "—"} in class</p>
+                  <p className="mt-1 text-xs sm:text-[11px] text-ink-tertiary">{positionRank?.total ?? "—"} in class</p>
                 </div>
                 <div className="row-span-3 grid grid-rows-subgrid border-l border-border p-3 sm:p-4">
-                  <div className="flex items-center gap-1"><p className="text-xs sm:text-[10px] text-ink-tertiary">{tierHistoryLabel(prospect)} Tier Hit Rate</p><TierHitRateInfo stage={tierHistoryLabel(prospect)} position={prospect.position} tier={tier} format={selectedFormat.replace("SUPERFLEX", "Superflex").replace("_TEP", " · TEP")} count={tierHitRate?.count ?? 0} hits={tierHitRate && tierHitRate.hitRate !== null ? Math.round(((tierHitRate.hitRate as number) / 100) * tierHitRate.count) : undefined} /></div>
+                  <div className="flex items-center gap-1"><p className="text-xs sm:text-[11px] text-ink-tertiary">{tierHistoryLabel(prospect)} Tier Hit Rate</p><TierHitRateInfo stage={tierHistoryLabel(prospect)} position={prospect.position} tier={tier} format={selectedFormat.replace("SUPERFLEX", "Superflex").replace("_TEP", " · TEP")} count={tierHitRate?.count ?? 0} hits={tierHitRate && tierHitRate.hitRate !== null ? Math.round(((tierHitRate.hitRate as number) / 100) * tierHitRate.count) : undefined} /></div>
                   <p className="mt-1 font-headline text-2xl leading-none tabular-nums sm:text-3xl" title={`Historical players at this position in the same ${tierHistoryLabel(prospect)} score tier and league format. HIT / (HIT + MISS); pushes and unresolved outcomes are excluded. This is a cohort rate, not an individual prediction.`} style={{ color: tier && hasTierHitRate ? getTierColor(tier) : undefined }}>{tier && hasTierHitRate && tierHitRate ? `${Math.round(tierHitRate.hitRate as number)}%` : "—"}</p>
-                  <p className="mt-1 text-xs sm:text-[10px] text-ink-tertiary">{tier && hasTierHitRate && tierHitRate ? `${Math.round(((tierHitRate.hitRate as number) / 100) * tierHitRate.count)} of ${tierHitRate.count} hit${tierHitRate.count < 10 ? " · Small sample" : ""}` : "No resolved sample"}</p>
+                  <p className="mt-1 text-xs sm:text-[11px] text-ink-tertiary">{tier && hasTierHitRate && tierHitRate ? `${Math.round(((tierHitRate.hitRate as number) / 100) * tierHitRate.count)} of ${tierHitRate.count} hit${tierHitRate.count < 10 ? " · Small sample" : ""}` : "No resolved sample"}</p>
                 </div>
               </div>
               {(prospect.finish || prospect.hitMiss) && (
                 <div className="mt-3 flex items-center justify-between gap-4 rounded-xl border border-border bg-void/20 px-4 py-3">
-                  <div><p className="text-xs sm:text-[10px] text-ink-tertiary">Early-Career Outcome</p><div className="mt-1.5">{prospect.finish && <Badge tone="neutral">{prospect.finish}</Badge>}</div></div>
+                  <div><p className="text-xs sm:text-[11px] text-ink-tertiary">Early-Career Outcome</p><div className="mt-1.5">{prospect.finish && <Badge tone="neutral">{prospect.finish}</Badge>}</div></div>
                   {/* hitMiss only ever holds HIT or MISS (never RP —
                       that's stored on `finish` instead, e.g. the
                       test fixture finish: "RP"), which is exactly
@@ -445,11 +447,11 @@ export function ProfileHeader({
                       used for the Upside Shot tier rather than
                       introducing a second, different yellow. */}
                   {prospect.hitMiss ? (
-                    <span className={cn("flex items-center gap-1.5 font-mono text-xs sm:text-[10px] font-semibold uppercase tracking-wide", prospect.hitMiss === "HIT" ? "text-riser" : "text-faller")}>{prospect.hitMiss === "HIT" ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}{prospect.hitMiss}</span>
+                    <span className={cn("flex items-center gap-1.5 font-mono text-xs sm:text-[11px] font-semibold uppercase tracking-wide", prospect.hitMiss === "HIT" ? "text-riser" : "text-faller")}>{prospect.hitMiss === "HIT" ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}{prospect.hitMiss}</span>
                   ) : prospect.outcomePending ? (
-                    <span className="flex items-center gap-1.5 font-mono text-xs sm:text-[10px] font-semibold uppercase tracking-wide text-ink-tertiary"><HelpCircle className="h-4 w-4" />Too early</span>
+                    <span className="flex items-center gap-1.5 font-mono text-xs sm:text-[11px] font-semibold uppercase tracking-wide text-ink-tertiary"><HelpCircle className="h-4 w-4" />Too early</span>
                   ) : prospect.finish?.toUpperCase() === "RP" ? (
-                    <span className="flex items-center gap-1.5 font-mono text-xs sm:text-[10px] font-semibold uppercase tracking-wide" style={{ color: "#C99700" }}><MinusCircle className="h-4 w-4" />RP</span>
+                    <span className="flex items-center gap-1.5 font-mono text-xs sm:text-[11px] font-semibold uppercase tracking-wide" style={{ color: "#C99700" }}><MinusCircle className="h-4 w-4" />RP</span>
                   ) : null}
                 </div>
               )}
@@ -540,31 +542,32 @@ export function ProfileHeader({
           <ProfileTabPanel id="overview">
             <div id="overview" className="grid gap-4 p-4 pt-4 scroll-mt-[calc(var(--nav-offset)+56px)] sm:p-5 lg:grid-cols-[0.82fr_1.28fr_0.9fr] lg:p-6">
               <div className="rounded-xl border border-border bg-void/15 p-4">
-                <div className="mb-3 flex items-center justify-between gap-3"><p className="text-xs sm:text-[10px] font-semibold text-ink-secondary">Prospect Profile</p><span className="font-mono text-xs sm:text-[10px] text-ink-tertiary">Percentile · 0–100</span></div>
+                <div className="mb-3 flex items-center justify-between gap-3"><p className="text-xs sm:text-[11px] font-semibold text-ink-secondary">Prospect Profile</p><span className="font-mono text-xs sm:text-[11px] text-ink-tertiary">Percentile · 0–100</span></div>
                 {numericScores.length >= 3 ? <div className="flex min-h-[225px] items-center justify-center sm:min-h-[245px]"><SubScoreRadar points={numericScores} position={prospect.position} size={220} color={tier ? getTierColor(tier) : "#2563EB"} /></div> : <div className="flex min-h-[230px] items-center justify-center text-sm text-ink-tertiary">Profile data is still loading.</div>}
               </div>
 
               <div className="rounded-xl border border-border bg-void/15 p-4">
-                <p className="text-xs sm:text-[10px] font-semibold text-ink-secondary">Subscores</p>
+                <p className="text-xs sm:text-[11px] font-semibold text-ink-secondary">Subscores</p>
                 <div className="mt-3 grid gap-x-5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                   {prospect.subScores?.map((score) => {
                     const color = score.isPending ? "var(--color-border-strong)" : score.value === 100 ? "#7C3AED" : score.isElite ? getTierColor("Blue Chip") : score.value !== undefined ? getTierColor(getTierForScore(score.value) ?? "Roster Clogger") : getOpportunityColor(prospect.position, score.text);
                     const numeric = score.value !== undefined && !score.isPending;
-                    return <div key={score.label} className="flex items-center gap-2 border-b border-border py-2 last:border-b-0"><ScoreRing label="" value={score.value} text={score.text} size={48} decimals={0} color={color} /><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><span className="flex min-w-0 items-center gap-1"><span className="truncate text-xs sm:text-[10px] text-ink-tertiary">{score.label}</span><ScoreInfo label={score.label} info={subScoreDescription(prospect.position, score.label)} infoHref={`/methodology#${subScoreSlug(prospect.position, score.label)}`} buttonClassName="shrink-0 text-ink-tertiary transition-colors duration-150 hover:text-accent" iconClassName="h-3 w-3" /></span><span className="text-xs sm:text-[10px] font-semibold text-ink">{score.isPending ? "TBD" : numeric ? qualitativeLabelForPercentile(score.value as number) : ""}</span></div>{numeric && <div className="mt-1 h-1 bg-border"><div className="h-full" style={{ width: `${score.value}%`, backgroundColor: color }} /></div>}{!score.isPending && subScoreCaption(prospect, score.label, subScoreWeights) && <p className="mt-1 text-[11px] text-ink-tertiary">{subScoreCaption(prospect, score.label, subScoreWeights)}</p>}</div></div>;
+                    return <div key={score.label} className="flex items-center gap-2 border-b border-border py-2 last:border-b-0"><ScoreRing label="" value={score.value} text={score.text} size={48} decimals={0} color={color} /><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><span className="flex min-w-0 items-center gap-1"><span className="truncate text-xs sm:text-[11px] text-ink-tertiary">{score.label}</span><ScoreInfo label={score.label} info={subScoreDescription(prospect.position, score.label)} infoHref={`/methodology#${subScoreSlug(prospect.position, score.label)}`} buttonClassName="shrink-0 text-ink-tertiary transition-colors duration-150 hover:text-accent" iconClassName="h-3 w-3" /></span><span className="text-xs sm:text-[11px] font-semibold text-ink">{score.isPending ? "TBD" : numeric ? qualitativeLabelForPercentile(score.value as number) : ""}</span></div>{numeric && <div className="mt-1 h-1 bg-border"><div className="h-full" style={{ width: `${score.value}%`, backgroundColor: color }} /></div>}{!score.isPending && subScoreCaption(prospect, score.label, subScoreWeights) && <p className="mt-1 text-[11px] text-ink-tertiary">{subScoreCaption(prospect, score.label, subScoreWeights)}</p>}</div></div>;
                   })}
                 </div>
               </div>
 
               <div id="model-summary" className="rounded-xl border border-border bg-void/15 p-4">
-                <p className="text-xs sm:text-[10px] font-semibold text-ink-secondary">Model Summary</p>
+                <div className="flex items-center justify-between gap-3"><p className="text-xs sm:text-[11px] font-semibold text-ink-secondary">Model Summary</p><ShareLinkButton label="Share player" /></div>
                 <div className="mt-3 divide-y divide-border">
-                  {summaryRows.map(({ label, value, highlighted }, index) => <div key={`${label}-${index}`} className="flex items-center justify-between gap-3 py-3 first:pt-0"><span className={cn("font-mono text-xs sm:text-[10px] uppercase tracking-wide", highlighted ? "text-accent" : "text-ink-tertiary")}>{label}</span><span className={cn("font-data text-sm font-semibold tabular-nums", highlighted ? "text-accent" : "text-ink")}>{typeof value === "number" && Number.isFinite(value) ? value.toFixed(1) : "—"}</span></div>)}
+                  {summaryRows.map(({ label, value, highlighted }, index) => <div key={`${label}-${index}`} className="flex items-center justify-between gap-3 py-3 first:pt-0"><span className={cn("font-mono text-xs sm:text-[11px] uppercase tracking-wide", highlighted ? "text-accent" : "text-ink-tertiary")}>{label}</span><span className={cn("font-data text-sm font-semibold tabular-nums", highlighted ? "text-accent" : "text-ink")}>{formatScore(value)}</span></div>)}
                 </div>
+                <p className="mt-3 text-xs sm:text-[11px] leading-relaxed text-ink-tertiary">Each stage is scaled separately so its best player reads 100, so a score can differ between stages without the evaluation changing.</p>
               </div>
             </div>
 
             <Link href="/methodology" className="mx-4 mb-4 flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 transition-colors hover:border-accent/40 sm:mx-5 lg:mx-6 lg:mb-6">
-              <BookOpen className="h-4 w-4 shrink-0 text-accent" /><span className="min-w-0 flex-1"><span className="block text-xs font-medium text-ink">What do these scores mean?</span><span className="mt-0.5 block text-xs sm:text-[10px] text-ink-tertiary">Learn how we calculate each score and what drives the model.</span></span><ArrowRight className="h-4 w-4 shrink-0 text-accent" />
+              <BookOpen className="h-4 w-4 shrink-0 text-accent" /><span className="min-w-0 flex-1"><span className="block text-xs font-medium text-ink">What do these scores mean?</span><span className="mt-0.5 block text-xs sm:text-[11px] text-ink-tertiary">Learn how we calculate each score and what drives the model.</span></span><ArrowRight className="h-4 w-4 shrink-0 text-accent" />
             </Link>
           </ProfileTabPanel>
 

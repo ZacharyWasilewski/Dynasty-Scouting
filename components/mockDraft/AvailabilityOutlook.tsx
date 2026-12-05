@@ -83,7 +83,7 @@ export function AvailabilityOutlook({
     <div className="border-t border-border bg-surface px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-semibold text-ink-secondary">Who could last to my next pick?</p>
-        <button type="button" onClick={run} className="border border-border-strong px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest2 text-ink-secondary hover:text-accent">
+        <button type="button" onClick={run} className="border border-border-strong px-2.5 py-1 font-mono text-[11px] uppercase tracking-widest2 text-ink-secondary hover:text-accent">
           {outlook ? "Re-run" : "Estimate"}
         </button>
       </div>

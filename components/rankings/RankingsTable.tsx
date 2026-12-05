@@ -98,10 +98,10 @@ function displayedTier(p: Prospect, format: LeagueFormat, earlyWatchMode = false
 }
 
 function MarketGapTag({ gap }: { gap: number }) {
-  if (gap === 0) return <span className="ml-2 text-[10px] text-ink-tertiary">Mkt even</span>;
+  if (gap === 0) return <span className="ml-2 text-[11px] text-ink-tertiary">Mkt even</span>;
   const up = gap > 0;
   return (
-    <span className="ml-2 whitespace-nowrap font-data text-[10px] font-semibold" style={{ color: up ? "var(--color-riser)" : "var(--color-faller)" }} title={up ? `DD ranks this player ${gap} spot${gap === 1 ? "" : "s"} above FantasyCalc` : `DD ranks this player ${-gap} spot${gap === -1 ? "" : "s"} below FantasyCalc`}>
+    <span className="ml-2 whitespace-nowrap font-data text-[11px] font-semibold" style={{ color: up ? "var(--color-riser)" : "var(--color-faller)" }} title={up ? `DD ranks this player ${gap} spot${gap === 1 ? "" : "s"} above FantasyCalc` : `DD ranks this player ${-gap} spot${gap === -1 ? "" : "s"} below FantasyCalc`}>
       Mkt {up ? "+" : "−"}{Math.abs(gap)}
     </span>
   );
@@ -622,7 +622,7 @@ function RankingsTableInner({
                     applyFormat(nextFormat);
                   }}
                   className={cn(
-                    "h-full whitespace-nowrap rounded-md px-2.5 font-mono text-[10px] font-semibold uppercase tracking-widest2 transition-colors sm:px-3 sm:text-[11px]",
+                    "h-full whitespace-nowrap rounded-lg px-2.5 font-mono text-[11px] font-semibold uppercase tracking-widest2 transition-colors sm:px-3 sm:text-[11px]",
                     (format === value || (value === "1QB" && format === "1QB_TEP") || (value === "SUPERFLEX" && format === "SUPERFLEX_TEP"))
                       ? "bg-accent text-white" : "text-ink-secondary hover:text-ink"
                   )}
@@ -646,7 +646,7 @@ function RankingsTableInner({
               }}
               aria-pressed={format === "1QB_TEP" || format === "SUPERFLEX_TEP"}
               className={cn(
-                "h-full whitespace-nowrap rounded-md px-3 font-mono text-[10px] font-semibold uppercase tracking-widest2 transition-colors duration-150",
+                "h-full whitespace-nowrap rounded-lg px-3 font-mono text-[11px] font-semibold uppercase tracking-widest2 transition-colors duration-150",
                 format === "1QB_TEP" || format === "SUPERFLEX_TEP"
                   ? "bg-accent text-white"
                   : "text-ink-secondary hover:text-ink"
@@ -913,7 +913,7 @@ function RankingsTableInner({
                       >
                         <WatchlistButton prospectId={p.id} />
                       </td>
-                      <td className="w-9 px-1.5 py-4 font-data text-ink-tertiary sm:w-16 sm:px-4">{pick ?? "—"}{rankScope !== "collection" && <span className="block text-[10px]">{p.hasDraftData === true ? "DD" : p.draftClass}</span>}</td>
+                      <td className="w-9 px-1.5 py-4 font-data text-ink-tertiary sm:w-16 sm:px-4">{pick ?? "—"}{rankScope !== "collection" && <span className="block text-[11px]">{p.hasDraftData === true ? "DD" : p.draftClass}</span>}</td>
                       <td className="min-w-[96px] px-1.5 py-4 font-semibold text-ink sm:min-w-[200px] sm:px-4">
                         {/* Was prefetch={false} — that fully disables
                             Next's own viewport-based prefetching (it
@@ -936,7 +936,7 @@ function RankingsTableInner({
                         >
                           {p.name}
                         </Link>
-                        {(showOutcomes || outcomeFilter !== "all") && <span className="ml-2 text-[10px] text-ink-tertiary">{p.hitMiss ?? p.finish ?? "Unresolved"}</span>}
+                        {(showOutcomes || outcomeFilter !== "all") && <span className="ml-2 text-[11px] text-ink-tertiary">{p.hitMiss ?? p.finish ?? "Unresolved"}</span>}
                         {marketGaps?.get(p.id) && <MarketGapTag gap={marketGaps.get(p.id)!.gap} />}
                         <PhotoPrefetchTrigger photoUrl={p.photoUrl} />
                       </td>
@@ -1043,14 +1043,14 @@ function RankingsTableInner({
                 <Fragment key={p.id}>
                   {isRoundStart && (
                     <div className="border-t-2 border-accent/60 bg-accent/5 px-3 py-1.5">
-                      <span className="font-tech text-[10px] font-semibold uppercase tracking-widest2 text-accent">
+                      <span className="font-tech text-[11px] font-semibold uppercase tracking-widest2 text-accent">
                         Round {round} · Pick {pick}
                       </span>
                     </div>
                   )}
                   {isWaiverWireStart && (
                     <div className="border-t-2 border-accent/60 bg-accent/5 px-3 py-1.5">
-                      <span className="font-tech text-[10px] font-semibold uppercase tracking-widest2 text-accent">
+                      <span className="font-tech text-[11px] font-semibold uppercase tracking-widest2 text-accent">
                         Waiver Wire
                       </span>
                     </div>

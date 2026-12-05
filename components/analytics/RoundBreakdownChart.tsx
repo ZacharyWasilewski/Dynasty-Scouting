@@ -47,7 +47,7 @@ export function RoundBreakdownChart({
         <div className="grid grid-cols-[3.5rem_repeat(4,minmax(0,1fr))] gap-1">
           <span />
           {ROUND_LABELS.map((r) => (
-            <span key={r} className="text-center font-mono text-[10px] uppercase tracking-wide text-ink-tertiary">{r}</span>
+            <span key={r} className="text-center font-mono text-[11px] uppercase tracking-wide text-ink-tertiary">{r}</span>
           ))}
           {data.map((c) => (
             <div key={c.label} className="contents">
@@ -70,13 +70,13 @@ export function RoundBreakdownChart({
         >
           <span />
           {data.map((c) => (
-            <span key={c.label} className="text-center font-mono text-[10px] uppercase tracking-wide text-ink-tertiary">{c.label}</span>
+            <span key={c.label} className="text-center font-mono text-[11px] uppercase tracking-wide text-ink-tertiary">{c.label}</span>
           ))}
           {ROUND_LABELS.map((r, ri) => (
             <div key={r} className="contents">
-              <span className="flex items-center font-mono text-[10px] uppercase tracking-wide text-ink-tertiary">{r}</span>
+              <span className="flex items-center font-mono text-[11px] uppercase tracking-wide text-ink-tertiary">{r}</span>
               {data.map((c) => (
-                <span key={c.label} className="flex h-9 items-center justify-center font-mono text-[10px] font-medium lg:text-[11px]" style={heat(c.rounds[ri] ?? null, max)}>
+                <span key={c.label} className="flex h-9 items-center justify-center font-mono text-[11px] font-medium lg:text-[11px]" style={heat(c.rounds[ri] ?? null, max)}>
                   {fmt(c.rounds[ri] ?? null)}
                 </span>
               ))}

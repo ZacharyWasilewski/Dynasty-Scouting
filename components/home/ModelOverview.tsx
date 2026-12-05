@@ -23,7 +23,7 @@ export function ModelOverview() {
             percentile metrics, including production, athleticism, draft
             capital, and more, weighted differently depending on position.
             Those scores roll up into a single Positional Score, then get
-            calibrated against historical outcomes into a Dynasty Database
+            calibrated against historical outcomes into a DD
             Score and sorted into one of eight tiers.
           </p>
         </div>
@@ -42,7 +42,7 @@ export function ModelOverview() {
           ))}
         </div>
 
-        <div className="relative mt-1 h-5 font-data text-[10px] text-ink-tertiary" aria-label="Score axis: tier boundaries 30 to 90">
+        <div className="relative mt-1 h-5 font-data text-[11px] text-ink-tertiary" aria-label="Score axis: tier boundaries 30 to 90">
           {[30, 40, 50, 60, 70, 80, 90].map((score) => (
             <span
               key={score}

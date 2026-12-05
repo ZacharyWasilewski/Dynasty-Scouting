@@ -364,7 +364,7 @@ export function BoardEditor({ prospects, classYear }: { prospects: Prospect[]; c
           />
         ) : (
           <>
-            <p className="mt-2 h-4 font-mono text-[10px] text-ink-tertiary">
+            <p className="mt-2 h-4 font-mono text-[11px] text-ink-tertiary">
               {saveState === "saving" && "Saving…"}
               {saveState === "saved" && "Big Board saved"}
               {saveState === "error" && <span role="alert">Could not load or save your board. <button onClick={() => window.location.reload()} className="underline">Reload to retry</button></span>}
@@ -409,7 +409,7 @@ export function BoardEditor({ prospects, classYear }: { prospects: Prospect[]; c
                         >
                           {p.name}
                         </Link>
-                        <p className="mt-0.5 flex items-center gap-1 truncate text-[10px] text-ink-tertiary">
+                        <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-ink-tertiary">
                           {p.position} · <SchoolLogo url={p.schoolLogoUrl} size={10} /> {p.school ?? "—"}
                           {tier && (
                             <>
@@ -431,7 +431,7 @@ export function BoardEditor({ prospects, classYear }: { prospects: Prospect[]; c
                         {score !== undefined ? score.toFixed(1) : "TBD"}
                         {isOverridden ? "*" : ""}
                         {isOverridden && officialScore !== undefined && (
-                          <span className="block text-right text-[10px] font-normal text-ink-tertiary">Official {officialScore.toFixed(1)}</span>
+                          <span className="block text-right text-[11px] font-normal text-ink-tertiary">Official {officialScore.toFixed(1)}</span>
                         )}
                       </span>
                       <button
@@ -502,7 +502,7 @@ export function BoardEditor({ prospects, classYear }: { prospects: Prospect[]; c
                               <span className="font-headline text-sm uppercase text-ink-tertiary">
                                 Your opportunity call
                               </span>
-                              <span className="font-mono text-[10px] text-ink-tertiary">
+                              <span className="font-mono text-[11px] text-ink-tertiary">
                                 Official: {officialOpportunity}
                               </span>
                             </div>
@@ -522,7 +522,7 @@ export function BoardEditor({ prospects, classYear }: { prospects: Prospect[]; c
                                     onClick={() => setOpportunityOverride(p, option)}
                                     aria-pressed={isActive}
                                     className={cn(
-                                      "border px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wide transition-colors duration-150 disabled:opacity-50",
+                                      "border px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-wide transition-colors duration-150 disabled:opacity-50",
                                       isActive
                                         ? "border-accent bg-accent/10 text-accent"
                                         : "border-border-strong text-ink-secondary hover:border-accent/50 hover:text-ink"
@@ -537,7 +537,7 @@ export function BoardEditor({ prospects, classYear }: { prospects: Prospect[]; c
                                   type="button"
                                   disabled={savingOpportunityId !== null}
                                   onClick={() => setOpportunityOverride(p, null)}
-                                  className="flex items-center gap-1 border border-border-strong px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wide text-ink-tertiary transition-colors duration-150 hover:text-ink disabled:opacity-50"
+                                  className="flex items-center gap-1 border border-border-strong px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-wide text-ink-tertiary transition-colors duration-150 hover:text-ink disabled:opacity-50"
                                 >
                                   <RotateCcw className="h-3 w-3" />
                                   Reset

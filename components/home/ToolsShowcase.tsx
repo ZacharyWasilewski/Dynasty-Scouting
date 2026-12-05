@@ -67,7 +67,7 @@ export function ToolsShowcase() {
                   {tool.label}
                 </span>
                 <p className="mt-3 text-sm leading-relaxed text-ink-secondary">{tool.description}</p>
-                <span className="mt-5 inline-flex items-center gap-1.5 text-[10px] text-ink-tertiary transition-colors duration-200 group-hover:text-accent">
+                <span className="mt-5 inline-flex items-center gap-1.5 text-[11px] text-ink-tertiary transition-colors duration-200 group-hover:text-accent">
                   Open tool <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </div>

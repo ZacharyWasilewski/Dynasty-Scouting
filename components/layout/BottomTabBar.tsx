@@ -86,7 +86,7 @@ export function BottomTabBar() {
                 href={withFormatParam(tab.href, formatQuery)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "m-1 flex flex-col items-center gap-1 rounded-lg py-1.5 text-[10px] font-medium transition-transform duration-100 active:scale-90",
+                  "m-1 flex flex-col items-center gap-1 rounded-lg py-1.5 text-[11px] font-medium transition-transform duration-100 active:scale-90",
                   active && "bg-accent/10"
                 )}
               >
@@ -104,7 +104,7 @@ export function BottomTabBar() {
           <button
             onClick={() => setSearchOpen(true)}
             aria-label="Search"
-            className="m-1 flex flex-col items-center gap-1 rounded-lg py-1.5 text-[10px] font-medium transition-transform duration-100 active:scale-90"
+            className="m-1 flex flex-col items-center gap-1 rounded-lg py-1.5 text-[11px] font-medium transition-transform duration-100 active:scale-90"
           >
             <Search className="h-5 w-5 text-ink-tertiary" strokeWidth={1.75} />
             <span className="text-ink-tertiary">Search</span>
@@ -114,7 +114,7 @@ export function BottomTabBar() {
             onClick={() => setMoreOpen(true)}
             aria-label="More"
             aria-expanded={moreOpen}
-            className="m-1 flex flex-col items-center gap-1 rounded-lg py-1.5 text-[10px] font-medium transition-transform duration-100 active:scale-90"
+            className="m-1 flex flex-col items-center gap-1 rounded-lg py-1.5 text-[11px] font-medium transition-transform duration-100 active:scale-90"
           >
             <Menu className="h-5 w-5 text-ink-tertiary" strokeWidth={1.75} />
             <span className="text-ink-tertiary">More</span>

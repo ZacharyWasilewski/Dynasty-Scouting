@@ -50,21 +50,21 @@ export function ModelValidationStory({ prospects }: { prospects: Prospect[] }) {
             <h2 className="mt-3 font-headline text-4xl uppercase leading-[0.95] tracking-tight text-ink sm:text-5xl">The good calls matter. The misses matter too.</h2>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-secondary">This is the model facing its own track record. There are no hand-picked success stories. The same live sheet data that powers the rankings determines the sample, the scores, and the outcomes shown here.</p>
             <div className="mt-6 grid grid-cols-2 gap-px border border-border bg-border">
-              <div className="bg-surface p-4"><Target className="h-4 w-4 text-accent" /><p className="mt-3 font-headline text-3xl text-ink">{scored.length}</p><p className="mt-1 text-[10px] text-ink-tertiary">Resolved grades</p></div>
-              <div className="bg-surface p-4"><ShieldCheck className="h-4 w-4 text-accent" /><p className="mt-3 font-headline text-3xl text-ink">{topTierHitRate === undefined ? "—" : `${Math.round(topTierHitRate)}%`}</p><p className="mt-1 text-[10px] text-ink-tertiary">Blue Chip+ hit rate</p></div>
+              <div className="bg-surface p-4"><Target className="h-4 w-4 text-accent" /><p className="mt-3 font-headline text-3xl text-ink">{scored.length}</p><p className="mt-1 text-[11px] text-ink-tertiary">Resolved grades</p></div>
+              <div className="bg-surface p-4"><ShieldCheck className="h-4 w-4 text-accent" /><p className="mt-3 font-headline text-3xl text-ink">{topTierHitRate === undefined ? "—" : `${Math.round(topTierHitRate)}%`}</p><p className="mt-1 text-[11px] text-ink-tertiary">Blue Chip+ hit rate</p></div>
             </div>
-            <InPageAnchor targetId="performance" extraOffsetId="analytics-quick-nav" className="mt-6 inline-flex items-center gap-1.5 text-[10px] text-accent hover:underline">See the full backtest <ArrowRight className="h-3.5 w-3.5" /></InPageAnchor>
+            <InPageAnchor targetId="performance" extraOffsetId="analytics-quick-nav" className="mt-6 inline-flex items-center gap-1.5 text-[11px] text-accent hover:underline">See the full backtest <ArrowRight className="h-3.5 w-3.5" /></InPageAnchor>
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
             {stories.map(({ eyebrow, player, score, tone, copy }) => {
               const tier = tierForFormat(player, selection);
               const Icon = tone === "positive" ? TrendingUp : tone === "negative" ? TrendingDown : Target;
               return <Link key={`${eyebrow}-${player.id}`} href={playerHref(player.id, leagueFormatFromSelection(selection))} className="group rounded-xl border border-border bg-surface p-5 transition-colors hover:border-accent/50 hover:bg-surface-raised">
-                <div className="flex items-center justify-between gap-3"><span className="text-[10px] text-ink-tertiary">{eyebrow}</span><Icon className={`h-4 w-4 ${tone === "negative" ? "text-faller" : tone === "positive" ? "text-riser" : "text-accent"}`} /></div>
+                <div className="flex items-center justify-between gap-3"><span className="text-[11px] text-ink-tertiary">{eyebrow}</span><Icon className={`h-4 w-4 ${tone === "negative" ? "text-faller" : tone === "positive" ? "text-riser" : "text-accent"}`} /></div>
                 <p className="mt-5 font-headline text-2xl uppercase leading-none text-ink group-hover:text-accent">{player.name}</p>
                 <p className="mt-2 text-xs text-ink-secondary">{player.position} · DD {score.toFixed(1)}</p>
                 <p className="mt-4 text-xs leading-relaxed text-ink-tertiary">{copy}</p>
-                <div className="mt-5 flex items-center justify-between border-t border-border pt-3"><span className="text-xs font-medium text-ink">{outcomeLabel(player)}</span>{tier && <span className="text-[10px]" style={{ color: getTierColor(tier) }}>{tier}</span>}</div>
+                <div className="mt-5 flex items-center justify-between border-t border-border pt-3"><span className="text-xs font-medium text-ink">{outcomeLabel(player)}</span>{tier && <span className="text-[11px]" style={{ color: getTierColor(tier) }}>{tier}</span>}</div>
               </Link>;
             })}
           </div>

@@ -59,7 +59,7 @@ export function CalibrationCurveChart({ prospects }: { prospects: Prospect[] }) 
         </p>
         <ToggleGroup ariaLabel="Position" options={POSITIONS.map((pos) => ({ value: pos, label: pos }))} value={position} onChange={setPosition} />
       </div>
-      <p className="mb-5 font-mono text-[10px] uppercase tracking-widest text-ink-tertiary">
+      <p className="mb-5 font-mono text-[11px] uppercase tracking-widest text-ink-tertiary">
         The same curve is used for 1QB and Superflex because Positional Score is not format-dependent.
       </p>
 

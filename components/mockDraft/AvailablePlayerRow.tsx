@@ -50,7 +50,7 @@ export function AvailablePlayerRow({
       style={{ borderLeftColor: tier ? getTierColor(tier) : "transparent" }}
     >
       <div className="mock-player-identity order-2 flex h-full w-[190px] md:order-none min-w-[190px] items-center gap-2 bg-surface px-3 py-2 sm:w-[220px] sm:min-w-[220px] sm:px-4">
-        <span className="w-7 shrink-0 text-right font-mono tabular-nums text-[10px] text-ink-tertiary">{rank}</span>
+        <span className="w-7 shrink-0 text-right font-mono tabular-nums text-[11px] text-ink-tertiary">{rank}</span>
         <span className={cn("h-2 w-2 shrink-0 rounded-full", POSITION_DOT[p.position])} />
         <button
           type="button"
@@ -68,7 +68,7 @@ export function AvailablePlayerRow({
             </span>
           </span>
           {isSuggested && (
-            <span className="mt-1 inline-flex rounded-full bg-accent/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest2 text-accent">
+            <span className="mt-1 inline-flex rounded-full bg-accent/15 px-1.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-widest2 text-accent">
               Need
             </span>
           )}
@@ -94,9 +94,9 @@ export function AvailablePlayerRow({
           <Bookmark className="h-5 w-5" fill={queue.includes(p.id) ? "currentColor" : "none"} />
         </button>
       </div>
-      <div className="mock-player-stat order-4 shrink-0 md:order-none border-l border-border px-3"><p className="whitespace-nowrap text-[10px] text-ink-tertiary">{p.hasDraftData === true ? "DD Score" : "Pre-Draft"}</p><p className="mt-0.5 whitespace-nowrap tabular-nums text-xs font-semibold text-ink">{score?.toFixed(1) ?? "TBD"}</p></div>
-      <div className="mock-player-stat mock-player-stat-history order-5 shrink-0 md:order-none border-l border-border px-3"><p className="whitespace-nowrap text-[10px] text-ink-tertiary">{tierHistoryLabel(p, "mock")} hit %</p><p className="mt-0.5 whitespace-nowrap tabular-nums text-xs font-semibold text-ink">{tier && positionTierHitRates.get(`${playerScoreStage(p, "mock")}:${p.position}:${tier}`) !== undefined ? `${positionTierHitRates.get(`${playerScoreStage(p, "mock")}:${p.position}:${tier}`)!.toFixed(0)}%` : "—"}</p></div>
-      <div className="mock-player-stat order-6 shrink-0 md:order-none border-l border-border px-3"><p className="whitespace-nowrap text-[10px] text-ink-tertiary">COMM</p><p className={cn("mt-0.5 whitespace-nowrap tabular-nums text-xs font-semibold", diff === null ? "text-ink-tertiary" : diff > 0 ? "text-riser" : diff < 0 ? "text-faller" : "text-ink-secondary")}>{cr ?? "—"}</p></div>
+      <div className="mock-player-stat order-4 shrink-0 md:order-none border-l border-border px-3"><p className="whitespace-nowrap text-[11px] text-ink-tertiary">{p.hasDraftData === true ? "DD Score" : "Pre-Draft"}</p><p className="mt-0.5 whitespace-nowrap tabular-nums text-xs font-semibold text-ink">{score?.toFixed(1) ?? "TBD"}</p></div>
+      <div className="mock-player-stat mock-player-stat-history order-5 shrink-0 md:order-none border-l border-border px-3"><p className="whitespace-nowrap text-[11px] text-ink-tertiary">{tierHistoryLabel(p, "mock")} hit %</p><p className="mt-0.5 whitespace-nowrap tabular-nums text-xs font-semibold text-ink">{tier && positionTierHitRates.get(`${playerScoreStage(p, "mock")}:${p.position}:${tier}`) !== undefined ? `${positionTierHitRates.get(`${playerScoreStage(p, "mock")}:${p.position}:${tier}`)!.toFixed(0)}%` : "—"}</p></div>
+      <div className="mock-player-stat order-6 shrink-0 md:order-none border-l border-border px-3"><p className="whitespace-nowrap text-[11px] text-ink-tertiary">COMM</p><p className={cn("mt-0.5 whitespace-nowrap tabular-nums text-xs font-semibold", diff === null ? "text-ink-tertiary" : diff > 0 ? "text-riser" : diff < 0 ? "text-faller" : "text-ink-secondary")}>{cr ?? "—"}</p></div>
       {/* Draft Proj and School removed — reported directly as
           wanting numeric values only. Real subscores added in
           their place instead: reported directly that different
@@ -113,7 +113,7 @@ export function AvailablePlayerRow({
               to look similar to it. */}
           {p.subScores?.filter((s): s is typeof s & { value: number } => s.value !== undefined).map((s) => (
             <div key={s.label} className="mock-player-stat order-7 shrink-0 md:order-none border-l border-border px-3">
-              <p className="whitespace-nowrap text-[10px] text-ink-tertiary">{s.label}</p>
+              <p className="whitespace-nowrap text-[11px] text-ink-tertiary">{s.label}</p>
               <p className="mt-0.5 whitespace-nowrap tabular-nums text-xs font-semibold text-ink">{s.value}</p>
             </div>
           ))}

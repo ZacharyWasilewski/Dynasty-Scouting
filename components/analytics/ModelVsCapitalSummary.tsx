@@ -95,7 +95,7 @@ export function ModelVsCapitalSummary({ prospects }: { prospects: Prospect[] }) 
         {tierResults.map((t) => (
           <span
             key={t.tier}
-            className="border border-border px-2.5 py-1 font-mono text-[10px] uppercase tracking-wide text-ink-tertiary"
+            className="border border-border px-2.5 py-1 font-mono text-[11px] uppercase tracking-wide text-ink-tertiary"
             title={`n=${t.n} each`}
           >
             {t.tier} (n={t.n}):{" "}

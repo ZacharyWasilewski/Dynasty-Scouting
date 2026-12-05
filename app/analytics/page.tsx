@@ -22,6 +22,7 @@ import { InPageAnchor } from "@/components/ui/InPageAnchor";
 import { ModelVsCapitalSummary } from "@/components/analytics/ModelVsCapitalSummary";
 import { WhatDDAdds } from "@/components/analytics/WhatDDAdds";
 import { ValidationLadder } from "@/components/analytics/ValidationLadder";
+import { WithinRangeCheck } from "@/components/analytics/WithinRangeCheck";
 import { getProspects } from "@/lib/googleSheets";
 import { getDataFreshness } from "@/lib/dbMetadata";
 import { isClassMature } from "@/lib/classMaturity";
@@ -150,19 +151,25 @@ export default async function AnalyticsPage() {
                   trusting over just following draft position"), so it
                   gets real visual weight, not a secondary chart. */}
               <MobileAccordionSection title="Model Performance">
-                <div className="mt-8">
+                <p className="mt-8 font-headline text-sm uppercase text-ink-tertiary">What happened: retrospective results</p>
+                <div className="mt-3">
                   <ModelVsCapitalSummary prospects={prospects} />
                   <div className="mt-5"><WhatDDAdds prospects={prospects} /></div>
-                  <div className="mt-5"><ValidationLadder /></div>
                 </div>
 
-                <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(360px,.85fr)]">
+                <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(360px,.85fr)]">
                   <DashboardCard title="Hit Rate by DD-Score Round">
                     <DDScoreRoundHitRateChart prospects={prospects} classYears={matureClassYears} />
                   </DashboardCard>
                   <DashboardCard title="Hit Rate: Model vs. Draft Capital">
                     <CapitalVsModelChart prospects={prospects} />
                   </DashboardCard>
+                </div>
+
+                <p className="mt-10 font-headline text-sm uppercase text-ink-tertiary">What it predicts: stricter checks against draft capital</p>
+                <div className="mt-3">
+                  <ValidationLadder />
+                  <div className="mt-5"><WithinRangeCheck /></div>
                 </div>
               </MobileAccordionSection>
             </Container>

@@ -116,17 +116,34 @@ function preDraftTopPoolEliteRate(prospects: Prospect[], format: LeagueFormat): 
   return (preDraftEliteCount(pool, format) / CLASS_POOL_SIZE) * 100;
 }
 
+// Blue Chip+ share of a finalized class's top 48 measured at the PRE-DRAFT
+// stage, so a live class (scored on Pre-Draft Score) is compared with history
+// on the same stage rather than against post-draft DD Scores.
+function historicalPreDraftEliteRate(group: Prospect[], format: LeagueFormat): number | undefined {
+  const pool = [...group]
+    .filter((p) => preDraftScoreForComparison(p, format) !== undefined)
+    .sort((a, b) => (preDraftScoreForComparison(b, format) ?? -Infinity) - (preDraftScoreForComparison(a, format) ?? -Infinity))
+    .slice(0, CLASS_POOL_SIZE);
+  if (pool.length === 0) return undefined;
+  return (preDraftEliteCount(pool, format) / pool.length) * 100;
+}
+
+function historicalRate(group: Prospect[], format: LeagueFormat, stage: "dd" | "preDraft"): number | undefined {
+  return stage === "preDraft" ? historicalPreDraftEliteRate(group, format) : eliteRate(topPool(group, format), format);
+}
+
 // The benchmark for an upcoming class remains the actual average Blue Chip+ rate
 // produced by finalized drafted rookie classes. Only the live devy class uses
 // the size-normalized denominator, because its early prospect pool is inflated.
 function averageHistoricalClassEliteRate(
   prospects: Prospect[],
   classYear: string,
-  format: LeagueFormat
+  format: LeagueFormat,
+  stage: "dd" | "preDraft" = "dd"
 ): { rate: number | undefined; classesCompared: number } {
   const groups = finalizedHistoricalClassSizes(prospects, classYear);
   const rates = groups
-    .map((group) => eliteRate(topPool(group, format), format))
+    .map((group) => historicalRate(group, format, stage))
     .filter((rate): rate is number => rate !== undefined);
 
   return {
@@ -139,11 +156,12 @@ function classStrengthPercentile(
   prospects: Prospect[],
   classYear: string,
   format: LeagueFormat,
-  currentRate: number | undefined
+  currentRate: number | undefined,
+  stage: "dd" | "preDraft" = "dd"
 ): number | undefined {
   if (currentRate === undefined) return undefined;
   const rates = finalizedHistoricalClassSizes(prospects, classYear)
-    .map((group) => eliteRate(topPool(group, format), format))
+    .map((group) => historicalRate(group, format, stage))
     .filter((rate): rate is number => rate !== undefined);
   if (!rates.length) return undefined;
   return (rates.filter((rate) => rate <= currentRate).length / rates.length) * 100;
@@ -228,10 +246,10 @@ function computeClassSummary(classProspects: Prospect[], allProspects: Prospect[
   const classEliteRate = isPreDraftClass
     ? preDraftTopPoolEliteRate(classProspects, format)
     : eliteRate(topPool(classProspects, format), format);
-  const benchmark = averageHistoricalClassEliteRate(allProspects, isPreDraftClass ? classYear : "9999", format);
+  const benchmark = averageHistoricalClassEliteRate(allProspects, isPreDraftClass ? classYear : "9999", format, isPreDraftClass ? "preDraft" : "dd");
   // Drafted classes are ranked among every finalized class (themselves
   // included); a live pre-draft class is ranked against past classes only.
-  const percentile = classStrengthPercentile(allProspects, isPreDraftClass ? classYear : "9999", format, classEliteRate);
+  const percentile = classStrengthPercentile(allProspects, isPreDraftClass ? classYear : "9999", format, classEliteRate, isPreDraftClass ? "preDraft" : "dd");
 
   return {
     tierCounts,
@@ -265,14 +283,14 @@ function HistoricalClassExplorer({ prospects, format }: { prospects: Prospect[];
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl"><span className="font-headline text-sm uppercase text-accent">Historical class explorer</span><h2 className="mt-2 font-headline text-3xl uppercase leading-none text-ink sm:text-4xl">What became of this board?</h2><p className="mt-3 text-sm leading-relaxed text-ink-secondary">The model board above is the evaluation side. This layer closes the loop with the outcomes already recorded in the sheet.</p></div>
           <div className="grid grid-cols-3 divide-x divide-border border border-border bg-surface">
-            <div className="px-4 py-3"><p className="font-headline text-2xl text-ink">{Math.round(modelHitRate)}%</p><p className="text-[10px] text-ink-tertiary">Hit rate</p></div>
-            <div className="px-4 py-3"><p className="font-headline text-2xl text-ink">{hits.length}</p><p className="text-[10px] text-ink-tertiary">Hits</p></div>
-            <div className="px-4 py-3"><p className="font-headline text-2xl text-ink">{misses.length}</p><p className="text-[10px] text-ink-tertiary">Misses</p></div>
+            <div className="px-4 py-3"><p className="font-headline text-2xl text-ink">{Math.round(modelHitRate)}%</p><p className="text-[11px] text-ink-tertiary">Hit rate</p></div>
+            <div className="px-4 py-3"><p className="font-headline text-2xl text-ink">{hits.length}</p><p className="text-[11px] text-ink-tertiary">Hits</p></div>
+            <div className="px-4 py-3"><p className="font-headline text-2xl text-ink">{misses.length}</p><p className="text-[11px] text-ink-tertiary">Misses</p></div>
           </div>
         </div>
         <div className="mt-6 grid gap-4 lg:grid-cols-[1.3fr_.7fr]">
-          <div className="border border-border bg-surface"><div className="flex items-center justify-between border-b border-border px-4 py-3"><span className="font-headline text-sm uppercase text-ink-tertiary">Best model grades that hit</span><span className="text-[10px] text-ink-tertiary">Current format</span></div>{topHits.length ? topHits.map((p, i) => <Link key={p.id} href={playerHref(p.id, format)} className="flex items-center gap-3 border-b border-border px-4 py-3 last:border-0 hover:bg-surface-raised"><span className="w-6 font-data text-[10px] text-ink-tertiary">{i+1}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-ink">{p.name}</p><p className="mt-0.5 text-[10px] text-ink-tertiary">{p.position} · {p.finish ?? "Hit"}{p.adp !== undefined ? ` · NFL pick ${p.adp}` : ""}</p></div><span className="font-data text-sm text-accent">{scoreForProspect(p, format)?.toFixed(1) ?? "—"}</span></Link>) : <div className="p-4 text-sm text-ink-tertiary">No resolved hits are recorded for this class yet.</div>}</div>
-          <div className="border border-border bg-surface p-4"><p className="font-headline text-sm uppercase text-ink-tertiary">Where the board missed</p>{topMisses.length ? <div className="mt-3 space-y-3">{topMisses.map((p) => <Link key={p.id} href={playerHref(p.id, format)} className="block border-l-2 border-faller/60 pl-3"><p className="text-sm font-semibold text-ink">{p.name}</p><p className="mt-0.5 text-xs text-ink-tertiary">DD {scoreForProspect(p, format)?.toFixed(1) ?? "—"} · {p.finish ?? "Miss"}</p></Link>)}</div> : <p className="mt-3 text-sm text-ink-tertiary">No resolved misses are recorded for this class.</p>}{avgAdp !== undefined && <div className="mt-5 border-t border-border pt-4"><p className="text-[10px] text-ink-tertiary">Average NFL draft slot</p><p className="mt-1 font-headline text-3xl text-ink">#{avgAdp.toFixed(0)}</p></div>}</div>
+          <div className="border border-border bg-surface"><div className="flex items-center justify-between border-b border-border px-4 py-3"><span className="font-headline text-sm uppercase text-ink-tertiary">Best model grades that hit</span><span className="text-[11px] text-ink-tertiary">Current format</span></div>{topHits.length ? topHits.map((p, i) => <Link key={p.id} href={playerHref(p.id, format)} className="flex items-center gap-3 border-b border-border px-4 py-3 last:border-0 hover:bg-surface-raised"><span className="w-6 font-data text-[11px] text-ink-tertiary">{i+1}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-ink">{p.name}</p><p className="mt-0.5 text-[11px] text-ink-tertiary">{p.position} · {p.finish ?? "Hit"}{p.adp !== undefined ? ` · NFL pick ${p.adp}` : ""}</p></div><span className="font-data text-sm text-accent">{scoreForProspect(p, format)?.toFixed(1) ?? "—"}</span></Link>) : <div className="p-4 text-sm text-ink-tertiary">No resolved hits are recorded for this class yet.</div>}</div>
+          <div className="border border-border bg-surface p-4"><p className="font-headline text-sm uppercase text-ink-tertiary">Where the board missed</p>{topMisses.length ? <div className="mt-3 space-y-3">{topMisses.map((p) => <Link key={p.id} href={playerHref(p.id, format)} className="block border-l-2 border-faller/60 pl-3"><p className="text-sm font-semibold text-ink">{p.name}</p><p className="mt-0.5 text-xs text-ink-tertiary">DD {scoreForProspect(p, format)?.toFixed(1) ?? "—"} · {p.finish ?? "Miss"}</p></Link>)}</div> : <p className="mt-3 text-sm text-ink-tertiary">No resolved misses are recorded for this class.</p>}{avgAdp !== undefined && <div className="mt-5 border-t border-border pt-4"><p className="text-[11px] text-ink-tertiary">Average NFL draft slot</p><p className="mt-1 font-headline text-3xl text-ink">#{avgAdp.toFixed(0)}</p></div>}</div>
         </div>
       </Container>
     </section>
@@ -351,7 +369,7 @@ export function ClassYearContent({
                 {summary.classEliteRate !== undefined && summary.benchmark.rate !== undefined && (
                   <p className="leading-relaxed text-ink-secondary">
                     {summary.classEliteRate >= summary.benchmark.rate ? "Above" : "Below"} the {summary.benchmark.rate.toFixed(0)}%{" "}
-                    {summary.isPreDraftClass ? "historical drafted rookie average" : "average drafted class"}.
+                    {summary.isPreDraftClass ? "historical class average at the same pre-draft stage" : "average drafted class"}.
                   </p>
                 )}
                 {summary.strongestPosition && (
@@ -370,7 +388,7 @@ export function ClassYearContent({
                     const widthPct = (count / maxCount) * 100;
                     return (
                       <div key={tier.name} className="flex items-center gap-3">
-                        <span className="w-28 shrink-0 truncate font-mono text-[10px] uppercase tracking-wide text-ink-tertiary sm:w-32">{tier.name}</span>
+                        <span className="w-28 shrink-0 truncate font-mono text-[11px] uppercase tracking-wide text-ink-tertiary sm:w-32">{tier.name}</span>
                         <div className="h-2 flex-1 bg-border-strong/40"><div className="h-full transition-[width] duration-300" style={{ width: `${widthPct}%`, backgroundColor: tier.color }} /></div>
                         <span className="w-5 shrink-0 text-right font-data text-[11px] font-semibold text-ink">{count}</span>
                       </div>
@@ -389,7 +407,7 @@ export function ClassYearContent({
                           <button
                             type="button"
                             onClick={() => setTierDistributionExpanded(true)}
-                            className="mt-3 font-mono text-[10px] uppercase tracking-widest2 text-accent transition-opacity hover:opacity-70"
+                            className="mt-3 font-mono text-[11px] uppercase tracking-widest2 text-accent transition-opacity hover:opacity-70"
                             aria-expanded={false}
                           >
                             View full distribution ↓
@@ -401,7 +419,7 @@ export function ClassYearContent({
                             <button
                               type="button"
                               onClick={() => setTierDistributionExpanded(false)}
-                              className="mt-4 font-mono text-[10px] uppercase tracking-widest2 text-accent transition-opacity hover:opacity-70"
+                              className="mt-4 font-mono text-[11px] uppercase tracking-widest2 text-accent transition-opacity hover:opacity-70"
                               aria-expanded={true}
                             >
                               Show less ↑

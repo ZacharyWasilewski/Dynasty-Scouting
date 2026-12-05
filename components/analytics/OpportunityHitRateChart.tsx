@@ -41,7 +41,7 @@ export function OpportunityHitRateChart({ data }: { data: PositionOpportunityHit
         <p className="text-sm text-ink-tertiary">No Opportunity data available for {position} yet.</p>
       ) : (
         <>
-          <p className="mb-1.5 text-[10px] text-ink-tertiary sm:hidden">
+          <p className="mb-1.5 text-[11px] text-ink-tertiary sm:hidden">
             Scroll to see all →
           </p>
           <ScrollFade>
@@ -61,7 +61,7 @@ export function OpportunityHitRateChart({ data }: { data: PositionOpportunityHit
                   >
                     <div className="relative w-full" style={{ height: BAR_AREA_HEIGHT }}>
                       <span
-                        className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[10px] font-medium text-ink"
+                        className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[11px] font-medium text-ink"
                         style={{ bottom: barPx + 6 }}
                       >
                         {o.hitRate.toFixed(0)}%
@@ -71,10 +71,10 @@ export function OpportunityHitRateChart({ data }: { data: PositionOpportunityHit
                         style={{ height: barPx, backgroundColor: color }}
                       />
                     </div>
-                    <span className="whitespace-nowrap font-mono text-[10px] uppercase tracking-wide text-ink-tertiary">
+                    <span className="whitespace-nowrap font-mono text-[11px] uppercase tracking-wide text-ink-tertiary">
                       {o.label}
                     </span>
-                    <span className="whitespace-nowrap font-mono text-[10px] text-ink-tertiary">
+                    <span className="whitespace-nowrap font-mono text-[11px] text-ink-tertiary">
                       n={o.count}{o.lowSample ? " · small" : ""}
                     </span>
                   </div>

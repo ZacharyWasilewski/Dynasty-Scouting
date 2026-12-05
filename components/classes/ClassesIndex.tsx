@@ -120,7 +120,7 @@ export function ClassesIndex({ prospects }: { prospects: Prospect[] }) {
                   <div className="mt-3 border-t border-border pt-3 lg:mt-8 lg:pt-4">
                     <div className="flex items-center justify-between gap-4">
                       <span className="text-sm font-medium text-ink">{count > 0 ? `${count} prospects` : "Early look"}</span>
-                      <span className="font-mono text-[10px] uppercase tracking-widest text-ink-tertiary">{meta.label}</span>
+                      <span className="font-mono text-[11px] uppercase tracking-widest text-ink-tertiary">{meta.label}</span>
                     </div>
                   </div>
                 </Link>

@@ -273,7 +273,7 @@ export function CommandPalette() {
             Select
           </span>
           <span className="ml-auto flex items-center gap-1.5 text-xs text-ink-tertiary">
-            <kbd className="border border-border px-1.5 py-0.5 font-mono text-[10px]">
+            <kbd className="border border-border px-1.5 py-0.5 font-mono text-[11px]">
               Esc
             </kbd>
             Close
