@@ -60,6 +60,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 // far the largest component on the site) — see each import's own
 // file for why it was a safe, self-contained piece to move.
 import { AvailablePlayerRow } from "@/components/mockDraft/AvailablePlayerRow";
+import { Button } from "@/components/ui/Button";
 import { Segment, EngineCard, DraftTypeCard, Stat } from "@/components/mockDraft/MockDraftSetupControls";
 import { ResultsScreen } from "@/components/mockDraft/MockDraftResultsScreen";
 import {
@@ -1352,16 +1353,9 @@ export function MockDraftExperience({
           <div className="flex items-center gap-2 px-4 text-xs text-ink-secondary sm:px-0">
             {["Linear rookie draft", `${teams} teams`, qbFormat === "SUPERFLEX" ? "Superflex" : "1 QB", ...(teFormat === "TEP" ? ["TEP"] : []), formatPickTimerLabel(pickTimer)].join(" · ")}
           </div>
-          <button
-            type="button"
-            onClick={startSelectedDraft}
-            className={cn(
-              "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold text-white transition-colors sm:w-auto",
-              "bg-accent hover:bg-accent-dim"
-            )}
-          >
+          <Button onClick={startSelectedDraft} className="min-h-12 w-full text-white sm:w-auto">
             {mode === "existing" ? "Start Existing Draft" : "Start Draft"}<ChevronRight className="h-4 w-4" />
-          </button>
+          </Button>
         </div>
       </section>
     );
