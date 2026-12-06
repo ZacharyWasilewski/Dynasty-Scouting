@@ -5,7 +5,8 @@ import { SCORE_TYPE_LABELS, SCORE_TYPE_OPTIONS, type ScoreType } from "@/lib/sco
 
 /**
  * The default option is named for the score it actually shows (e.g.
- * "Pre-Draft Score" or "DD Score"), or "Score by stage" for mixed lists, and
+ * "Pre-Draft Score" or "DD Score"), or just "Score" for mixed lists (each
+ * player shown at their own current stage), and
  * the same stage is not listed a second time.
  */
 export function ScoreTypeSelect({
@@ -18,7 +19,7 @@ export function ScoreTypeSelect({
   /** The single stage "auto" resolves to for this list, or null when mixed/empty. */
   autoStage: ScoreType | null;
 }) {
-  const autoLabel = autoStage ? SCORE_TYPE_LABELS[autoStage] : "Score by stage";
+  const autoLabel = autoStage ? SCORE_TYPE_LABELS[autoStage] : "Score";
   const shown = value === autoStage ? "auto" : value;
   return (
     <FilterSelect label="Score type" value={shown} onChange={(e) => onChange(e.target.value as ScoreType)}>

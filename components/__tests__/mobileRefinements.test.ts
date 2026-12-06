@@ -30,7 +30,7 @@ it("starts mobile advanced filters collapsed, preserves their state on reopening
  expect(toggle.getAttribute("aria-expanded")).toBe("false");expect(toggle.textContent).toContain("4 active");
  const panel=host.querySelector("#rankings-advanced-filters")!;expect(panel.classList.contains("hidden")).toBe(true);expect(panel.classList.contains("sm:flex")).toBe(true);
  await act(async()=>toggle.click());expect(toggle.getAttribute("aria-expanded")).toBe("true");
- const stage=Array.from(host.querySelectorAll("label")).find(l => l.querySelector(".sr-only")?.textContent === "Evaluation stage")!.querySelector("select")!;expect(stage.value).toBe("preDraft");
+ const stage=Array.from(host.querySelectorAll("label")).find(l => l.querySelector(".sr-only")?.textContent === "Which players")!.querySelector("select")!;expect(stage.value).toBe("preDraft");
  await act(async()=>{stage.value="all";stage.dispatchEvent(new Event("change",{bubbles:true}));});await act(async()=>render());
  expect(toggle.textContent).toContain("3 active");expect(mocks.params.get("outcome")).toBe("MISS");expect(mocks.params.get("format")?.toLowerCase()).toBe("1qb");
  await act(async()=>toggle.click());await act(async()=>toggle.click());expect(Array.from(host.querySelectorAll("label")).find(l => l.querySelector(".sr-only")?.textContent === "Career outcome")!.querySelector("select")!.value).toBe("MISS");

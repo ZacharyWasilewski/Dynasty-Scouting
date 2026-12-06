@@ -60,5 +60,5 @@ export function describeScoreType(
   const list = [...stages];
   if (list.length === 1) return { columnLabel: SCORE_STAGE_LABELS[list[0]!], mixed: false, stagesShown: list };
   if (list.length === 0) return { columnLabel: SCORE_TYPE_LABELS.auto, mixed: false, stagesShown: [] };
-  return { columnLabel: "Score (by stage)", mixed: true, stagesShown: list };
+  return { columnLabel: "Score", mixed: true, stagesShown: list };
 }

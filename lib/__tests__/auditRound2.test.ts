@@ -78,7 +78,7 @@ describe("score type labels", () => {
   it("flags mixed-stage lists instead of picking one label", () => {
     const d = describeScoreType([...preDraft, drafted], "auto");
     expect(d.mixed).toBe(true);
-    expect(d.columnLabel).toBe("Score (by stage)");
+    expect(d.columnLabel).toBe("Score");
   });
 
   it("keeps labels stable for empty lists and explicit types", () => {

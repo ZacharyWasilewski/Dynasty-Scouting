@@ -720,14 +720,17 @@ function RankingsTableInner({
           </FilterSelect>
 
         <FilterSelect
-          label="Evaluation stage"
+          label="Which players"
           value={stageFilter}
           onChange={e => setResearchFilter("stage", e.target.value)}
         >
-          <option value="all">All stages</option>
-          <option value="dd">Drafted · DD</option>
-          <option value="preDraft">Pre-Draft</option>
-          <option value="raw">Raw only</option>
+          {/* Filters which players are listed. The Score menu above picks
+              which score is shown; the labels avoid the word "stage" here
+              so the two don't read as the same control. */}
+          <option value="all">All players</option>
+          <option value="dd">Drafted players</option>
+          <option value="preDraft">Pre-draft prospects</option>
+          <option value="raw">Raw-only prospects</option>
         </FilterSelect>
         <FilterSelect
           label="Career outcome"
@@ -804,17 +807,7 @@ function RankingsTableInner({
               )}
               {showScores && (
                 <SortTh
-                  label={
-                    // "Score (by stage)" wrapped onto three lines on tablets;
-                    // the stage is already named in the selector above, so the
-                    // bracketed part only shows on wide screens.
-                    scoreColumnLabel.includes(" (") ? (
-                      <>
-                        {scoreColumnLabel.slice(0, scoreColumnLabel.indexOf(" ("))}
-                        <span className="hidden xl:inline">{scoreColumnLabel.slice(scoreColumnLabel.indexOf(" ("))}</span>
-                      </>
-                    ) : scoreColumnLabel
-                  }
+                  label={scoreColumnLabel}
                   active={sortKey === scoreSortKey}
                   dir={sortDir}
                   onClick={() => handleSort(scoreSortKey)}
