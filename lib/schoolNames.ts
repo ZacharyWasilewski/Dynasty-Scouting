@@ -23,7 +23,7 @@ export const SCHOOL_NAMES: Record<string, string> = {
   SDSU: "san diego state", SJSU: "san jose state", USF: "south florida", HAW: "hawaii", TULSA: "tulsa",
   RICE: "rice", NEV: "nevada", MTSU: "middle tennessee", WKU: "western kentucky", WMU: "western michigan",
   EMU: "eastern michigan", CMU: "central michigan", NIU: "northern illinois", "BALL ST.": "ball state",
-  BGSU: "bowling green", BUF: "buffalo", "KENT ST.": "kent state", OHIO: "ohio", UMASS: "umass",
+  BGSU: "bowling green", BUF: "buffalo", "KENT ST.": "kent state", OHIO: "ohio", UMASS: "massachusetts",
   ODU: "old dominion", FAU: "florida atlantic", FIU: "florida international", "APP ST.": "app state",
   CHAR: "charlotte", "GA SO.": "georgia southern", JMU: "james madison", "JAX ST.": "jacksonville state",
   ULL: "louisiana", UL: "louisiana", ULM: "ul monroe", "SO MISS": "southern miss", "MIAMI OH": "miami oh",
@@ -33,7 +33,7 @@ export const SCHOOL_NAMES: Record<string, string> = {
 
 /** Names that share a prefix with one above; only used so the longest-prefix rule can tell them apart. */
 const EXTRA_NAMES = [
-  "south dakota state", "san diego", "tulane", "northern iowa", "western illinois", "southern illinois", "eastern illinois",
+  "south dakota state", "san diego", "tulane", "northern iowa", "western illinois", "southern illinois", "eastern illinois", "illinois state", "arkansas state", "missouri state", "northwestern state",
   "michigan state", "miami oh", "miami ohio", "ohio", "oregon state", "utah state", "washington state",
   "southern miss", "usf", "south florida", "georgia southern", "north carolina a&t", "north carolina central",
   "texas state", "texas san antonio", "kansas city", "iowa western", "arizona western", "boston university",
