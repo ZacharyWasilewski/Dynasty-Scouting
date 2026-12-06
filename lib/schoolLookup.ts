@@ -924,6 +924,7 @@ export const SCHOOL_LOOKUP: Record<string, string> = {
   "saquon barkley": "PSU",
   "savion williams": "TCU",
   "scott miller": "BGSU",
+  "scotty miller": "BGSU",
   "sean clifford": "PSU",
   "sean mannion": "ORE ST",
   "seth devalve": "PRIN",
