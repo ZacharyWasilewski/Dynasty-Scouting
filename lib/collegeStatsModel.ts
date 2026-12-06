@@ -125,7 +125,15 @@ export function parseAthleteStatsResponse(json: unknown): CollegeSeasonRow[] {
       rows.set(key, row);
     }
   }
-  return [...rows.values()].sort((a, b) => a.season - b.season);
+  return dropSeasonTotalRows([...rows.values()]).sort((a, b) => a.season - b.season);
+}
+
+/** ESPN adds a "2017 Totals" roll-up row beside the per-school rows of a season. Showing it
+ *  lists the season twice and double-counts it in career totals, so it is dropped whenever a
+ *  real school row exists for that season. */
+export function dropSeasonTotalRows(rows: CollegeSeasonRow[]): CollegeSeasonRow[] {
+  const isTotal = (r: CollegeSeasonRow) => r.teamId === undefined && /total/i.test(r.team ?? "");
+  return rows.filter((r) => !isTotal(r) || !rows.some((o) => o !== r && o.season === r.season && !isTotal(o)));
 }
 
 /**

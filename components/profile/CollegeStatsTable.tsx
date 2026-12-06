@@ -1,4 +1,4 @@
-import { STATS_COLUMNS, careerTotals, type CollegeSeasonRow, type StatsPosition } from "@/lib/collegeStatsModel";
+import { STATS_COLUMNS, careerTotals, dropSeasonTotalRows, type CollegeSeasonRow, type StatsPosition } from "@/lib/collegeStatsModel";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { SCHOOL_NAMES } from "@/lib/schoolNames";
@@ -63,7 +63,8 @@ function prettyTeam(slug: string | undefined): string {
  * career row. Columns depend on the position (see STATS_COLUMNS). On phones the
  * Year and School columns stay put while the stat columns scroll sideways.
  */
-export function CollegeStatsTable({ rows, position, school }: { rows: CollegeSeasonRow[]; position: StatsPosition; school?: string }) {
+export function CollegeStatsTable({ rows: allRows, position, school }: { rows: CollegeSeasonRow[]; position: StatsPosition; school?: string }) {
+  const rows = dropSeasonTotalRows(allRows);
   const columns = STATS_COLUMNS[position];
   const career = careerTotals(rows);
   const teams = new Set(rows.map((r) => r.teamId ?? r.team ?? ""));
