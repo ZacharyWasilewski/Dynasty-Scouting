@@ -10,8 +10,7 @@ import {
   getSleeperRosters,
   getSleeperLeagueUsers,
   getSleeperTradedPicks,
-  getSleeperLeagueDrafts,
-} from "@/lib/sleeper";
+  getSleeperLeagueDrafts, sleeperReachable, SLEEPER_DOWN } from "@/lib/sleeper";
 import { getSleeperPlayerIndexIfReady } from "@/lib/playerPhotos";
 import { computeValueBasedNeeds, buildRecommendations, computeOverallGrade, computeRealDraftOrder, isTepLeague } from "@/lib/teamNeeds";
 import { getMoversAtNeeds } from "@/lib/needsDigest";
@@ -75,6 +74,7 @@ export async function GET(request: Request) {
     }
     const sleeperUser = await getSleeperUser(username);
     if (!sleeperUser) {
+      if (!(await sleeperReachable())) return NextResponse.json({ error: SLEEPER_DOWN }, { status: 503 });
       return NextResponse.json({ error: `No Sleeper user found for "${username}".` }, { status: 404 });
     }
     const leagues = await getSleeperLeagues(sleeperUser.user_id);
@@ -101,6 +101,7 @@ export async function GET(request: Request) {
       getSleeperLeagueUsers(leagueId),
     ]);
     if (!league) {
+      if (!(await sleeperReachable())) return NextResponse.json({ error: SLEEPER_DOWN }, { status: 503 });
       return NextResponse.json({ error: "No league found for that ID." }, { status: 404 });
     }
     const usersById = new Map(leagueUsers.map((u) => [u.user_id, u]));

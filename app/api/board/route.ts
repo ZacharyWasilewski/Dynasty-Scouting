@@ -15,11 +15,14 @@ export async function GET(request: Request) {
   if (!user) return NextResponse.json({ classYears: [] });
 
   try {
-    const rows = await query<{ class_year: string }>(
-      `SELECT class_year FROM custom_boards WHERE user_id = $1 ORDER BY class_year DESC`,
+    const rows = await query<{ class_year: string; updated_at: string }>(
+      `SELECT class_year, updated_at FROM custom_boards WHERE user_id = $1 ORDER BY class_year DESC`,
       [user.id]
     );
-    return NextResponse.json({ classYears: rows.map((r) => r.class_year) });
+    return NextResponse.json({
+      classYears: rows.map((r) => r.class_year),
+      boards: rows.map((r) => ({ classYear: r.class_year, updatedAt: r.updated_at })),
+    });
   } catch (err) {
     console.error("[board] Failed to load board class years:", err);
     return NextResponse.json(

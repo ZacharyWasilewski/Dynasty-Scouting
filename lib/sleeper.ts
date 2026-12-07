@@ -118,6 +118,23 @@ async function sleeperGet<T>(path: string, opts?: { fresh?: boolean }): Promise<
   }
 }
 
+/**
+ * Whether Sleeper's API is answering at all. Lookups return null both for
+ * "no such league/user" and for an outage; callers use this to tell the two
+ * apart before telling someone their ID is wrong.
+ */
+export async function sleeperReachable(): Promise<boolean> {
+  try {
+    const res = await fetch("https://api.sleeper.app/v1/state/nfl", { next: { revalidate: 0 }, signal: AbortSignal.timeout(5000) });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+const SLEEPER_DOWN = "Sleeper isn’t responding right now, so we couldn’t check this. Try again in a minute.";
+export { SLEEPER_DOWN };
+
 export async function getSleeperUser(username: string): Promise<SleeperUser | null> {
   return sleeperGet<SleeperUser>(`/user/${encodeURIComponent(username.trim())}`);
 }

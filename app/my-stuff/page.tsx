@@ -188,7 +188,9 @@ export default function MyStuffPage() {
        variant="utility" />
 
       <section className="py-10">
-        <Container className="max-w-3xl">
+        {/* Same container as the page title, so the content lines up with it on wide screens. */}
+        <Container>
+          <div className="max-w-[1100px]">
           {previousVisit && (
             <p className="mb-4 font-headline text-sm uppercase text-ink-tertiary">
               Since your last visit, {relativeTimeAgo(previousVisit)}
@@ -205,7 +207,7 @@ export default function MyStuffPage() {
               action={{ label: "Log in", href: `/login?redirect=${encodeURIComponent("/my-stuff")}` }}
             />
           ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {cards.map((card) => (
                 <Link
                   key={card.title}
@@ -233,6 +235,7 @@ export default function MyStuffPage() {
           )}
           {user && <NotificationPreferences />}
           {user && <AccountDeletion />}
+          </div>
         </Container>
       </section>
     </main>

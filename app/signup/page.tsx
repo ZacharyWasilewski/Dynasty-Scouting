@@ -7,12 +7,15 @@ import { UserPlus } from "@/components/ui/SiteIcons";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { SignedInCard } from "@/components/auth/SignedInCard";
 
 export default function SignupPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect") || "/";
-  const { setUser } = useAuth();
+  const { setUser, user, loading: authLoading } = useAuth();
+  // Set while this form signs someone in, so the redirect isn't replaced by the card.
+  const [justSignedIn, setJustSignedIn] = useState(false);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -34,6 +37,7 @@ export default function SignupPage() {
         setError(data.error ?? "Could not create account.");
         return;
       }
+      setJustSignedIn(true);
       setUser(data.user);
       router.push(redirect);
     } catch {
@@ -42,6 +46,8 @@ export default function SignupPage() {
       setLoading(false);
     }
   }
+
+  if (!authLoading && user && !justSignedIn) return <SignedInCard />;
 
   return (
     <main className="flex min-h-[calc(100dvh-4rem)] items-center bg-grid-columns py-12">

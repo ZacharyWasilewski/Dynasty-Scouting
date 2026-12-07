@@ -54,7 +54,7 @@ export async function createUser(email: string, password: string): Promise<AuthU
   } catch (err) {
     // Postgres unique_violation
     if (err instanceof Error && "code" in err && (err as { code?: string }).code === "23505") {
-      throw new Error("An account with that email already exists.");
+      throw new Error("We couldn’t create an account with that email. If you already have one, log in or reset your password.");
     }
     throw err;
   }

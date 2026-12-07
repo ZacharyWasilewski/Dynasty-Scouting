@@ -4,7 +4,10 @@ import { SavedDraftBoard, type SavedBoardPick } from "@/components/mockDrafts/Sa
 import { playerHref } from "@/lib/playerLinks";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, LogIn } from "@/components/ui/SiteIcons";
+import { ArrowLeft, Check, LogIn, RotateCcw, Share2, Trash2 } from "@/components/ui/SiteIcons";
+import { useRouter } from "next/navigation";
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { useToast } from "@/components/ui/ToastProvider";
 import { Container } from "@/components/layout/Container";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -44,9 +47,50 @@ function toLeagueFormat(qb: "1QB" | "SUPERFLEX", te: "STANDARD" | "TEP"): "1QB" 
   return te === "TEP" ? "1QB_TEP" : "1QB";
 }
 
+function draftEngine(draft: { settings: Record<string, unknown> }): string | undefined {
+  const e = draft.settings.engine;
+  return e === "DD" || e === "COMMUNITY" || e === "BLEND" ? e : undefined;
+}
+
 export function SavedMockDraftDetail({ id }: { id: string }) {
   const { user, loading: authLoading } = useAuth();
   const [draft, setDraft] = useState<SavedDraft | null | "not-found" | "error">(null);
+  const router = useRouter();
+  const [confirm, confirmDialog] = useConfirmDialog();
+  const { showToast } = useToast();
+  const [copied, setCopied] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  async function share() {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/shared/mock-draft/${id}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      showToast("Couldn’t copy the link. Try again.");
+    }
+  }
+
+  async function remove() {
+    if (deleting) return;
+    const ok = await confirm({
+      title: "Delete this draft?",
+      body: "It's removed from your history and its share link stops working. This can't be undone.",
+      confirmLabel: "Delete draft",
+      destructive: true,
+    });
+    if (!ok) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/mock-drafts/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error();
+      showToast("Draft deleted");
+      router.push("/mock-drafts");
+    } catch {
+      showToast("Couldn’t delete the draft. Please try again.");
+      setDeleting(false);
+    }
+  }
 
   useEffect(() => {
     if (!user) return;
@@ -58,10 +102,11 @@ export function SavedMockDraftDetail({ id }: { id: string }) {
 
   return (
     <main className="py-10">
+      {confirmDialog}
       <Container className="max-w-2xl">
         <Link
           href="/mock-drafts"
-          className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-tertiary transition-colors duration-150 hover:text-ink"
+          className="relative inline-flex items-center gap-1.5 font-mono text-xs after:absolute after:-inset-x-2 after:-inset-y-3.5 after:content-[''] text-ink-tertiary transition-colors duration-150 hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           All mock drafts
@@ -93,6 +138,21 @@ export function SavedMockDraftDetail({ id }: { id: string }) {
                 <p className="mt-1 font-mono text-[11px] text-ink-tertiary">
                   {draft.settings.teams}-team · {getCommunityFormatLabel(draft.settings.qbFormat, draft.settings.teFormat)}
                 </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button type="button" onClick={share} className="flex min-h-9 items-center gap-1.5 border border-border-strong bg-surface px-3 text-xs text-ink-secondary transition-colors hover:text-ink">
+                    {copied ? <Check className="h-3.5 w-3.5 text-riser" /> : <Share2 className="h-3.5 w-3.5" />}
+                    {copied ? "Link copied" : "Share"}
+                  </button>
+                  <Link
+                    href={`/mock-draft?${new URLSearchParams({ class: draft.classYear, teams: String(draft.settings.teams), qb: draft.settings.qbFormat, te: draft.settings.teFormat, slot: String(draft.settings.slot ?? 1), ...(draftEngine(draft) ? { engine: draftEngine(draft) as string } : {}) })}`}
+                    className="flex min-h-9 items-center gap-1.5 border border-border-strong bg-surface px-3 text-xs text-ink-secondary transition-colors hover:text-ink"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" /> Draft again
+                  </Link>
+                  <button type="button" onClick={remove} disabled={deleting} className="flex min-h-9 items-center gap-1.5 border border-faller/40 bg-surface px-3 text-xs text-faller transition-colors hover:bg-faller/5 disabled:opacity-50">
+                    <Trash2 className="h-3.5 w-3.5" /> {deleting ? "Deleting…" : "Delete"}
+                  </button>
+                </div>
               </div>
               {draft.overallGrade && (
                 <div className={`text-6xl font-bold tracking-tight ${gradeTone(draft.overallGrade)}`}>

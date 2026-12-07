@@ -41,8 +41,14 @@ export function WatchlistButton({
         }
         track(saved ? "watchlist_remove" : "watchlist_add");
         if (loadError) { showToast("Watchlist could not load. Refresh and try again."); return; }
-        const ok = await toggle(prospectId);
-        showToast(ok ? (saved ? "Removed from Watchlist" : "Added to Watchlist") : "Could not save. Please try again.");
+        const result = await toggle(prospectId);
+        showToast(
+          result === "ok"
+            ? saved ? "Removed from Watchlist" : "Added to Watchlist"
+            : result === "signed-out"
+            ? "You’ve been logged out. Log in again to save players."
+            : "Could not save. Please try again."
+        );
       }}
       aria-pressed={saved}
       aria-label={

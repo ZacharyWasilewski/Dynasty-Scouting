@@ -9,7 +9,7 @@ interface WatchlistContextValue {
   /** Only meaningful when logged in — WatchlistButton itself checks
    *  useAuth() and redirects to /login instead of calling this when
    *  there's no user, but this stays safe to call either way. */
-  toggle: (id: string) => Promise<boolean>;
+  toggle: (id: string) => Promise<ToggleResult>;
   pending: Set<string>;
   loadError: boolean;
   count: number;
@@ -17,6 +17,8 @@ interface WatchlistContextValue {
    *  nothing to fetch" decision) resolves. */
   hydrated: boolean;
 }
+
+export type ToggleResult = "ok" | "error" | "signed-out";
 
 const WatchlistContext = createContext<WatchlistContextValue | null>(null);
 
@@ -26,7 +28,7 @@ const WatchlistContext = createContext<WatchlistContextValue | null>(null);
  * visitors always see an empty, non-persisting list.
  */
 export function WatchlistProvider({ children }: { children: ReactNode }) {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, refresh: refreshAuth } = useAuth();
   const [ids, setIds] = useState<Set<string>>(new Set());
   const activeUserId = useRef(user?.id);
   activeUserId.current = user?.id;
@@ -63,8 +65,24 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
     };
   }, [user, authLoading]);
 
-  async function toggle(id: string): Promise<boolean> {
-    if (!user || !hydrated || loadError || inFlight.current.has(id)) return false;
+  // Pick up saves made in another tab when this one comes back into view.
+  useEffect(() => {
+    if (!user) return;
+    const onVisible = () => {
+      if (document.visibilityState !== "visible" || inFlight.current.size > 0) return;
+      fetch("/api/watchlist")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { ids?: string[] } | null) => {
+          if (data?.ids && inFlight.current.size === 0) setIds(new Set(data.ids));
+        })
+        .catch(() => {});
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [user]);
+
+  async function toggle(id: string): Promise<ToggleResult> {
+    if (!user || !hydrated || loadError || inFlight.current.has(id)) return "error";
     inFlight.current.add(id);
     setPending(new Set(inFlight.current));
     const savingUserId = user.id;
@@ -72,11 +90,18 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
     setIds(prev => { const next = new Set(prev); wasSaved ? next.delete(id) : next.add(id); return next; });
     try {
       const res = await fetch("/api/watchlist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prospectId: id, saved: !wasSaved }) });
+      if (res.status === 401) {
+        // The session ended (expired, or logged out in another tab): undo the
+        // optimistic change and let the header switch to logged-out.
+        setIds(prev => { const next = new Set(prev); wasSaved ? next.add(id) : next.delete(id); return next; });
+        void refreshAuth();
+        return "signed-out";
+      }
       if (!res.ok) throw new Error("Save failed");
-      return true;
+      return "ok";
     } catch {
       if (activeUserId.current === savingUserId) setIds(prev => { const next = new Set(prev); wasSaved ? next.add(id) : next.delete(id); return next; });
-      return false;
+      return "error";
     } finally {
       inFlight.current.delete(id);
       setPending(new Set(inFlight.current));

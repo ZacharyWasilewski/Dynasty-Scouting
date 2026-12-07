@@ -44,6 +44,6 @@ it("rolls back a failed watchlist save and prevents concurrent toggles",async()=
  vi.stubGlobal("fetch",vi.fn(async(_url,init)=>!init?{ok:true,json:async()=>({ids:[]})}:new Promise(r=>{release=r;})));
  function Capture(){ctx=useWatchlist();return null;}
  await act(async()=>root.render(React.createElement(WatchlistProvider,null,React.createElement(Capture))));
- let saving:Promise<boolean>;await act(async()=>{saving=ctx!.toggle("a");});expect(ctx!.isSaved("a")).toBe(true);expect(await ctx!.toggle("a")).toBe(false);
- await act(async()=>{release!({ok:false});expect(await saving!).toBe(false);});expect(ctx!.isSaved("a")).toBe(false);expect(ctx!.pending.size).toBe(0);
+ let saving:Promise<string>;await act(async()=>{saving=ctx!.toggle("a");});expect(ctx!.isSaved("a")).toBe(true);expect(await ctx!.toggle("a")).toBe("error");
+ await act(async()=>{release!({ok:false,status:500});expect(await saving!).toBe("error");});expect(ctx!.isSaved("a")).toBe(false);expect(ctx!.pending.size).toBe(0);
 });

@@ -16,8 +16,13 @@ export async function GET() {
     settings: unknown;
     overall_grade: string | null;
     created_at: string;
+    first_picks: string[] | null;
   }>(
-    `SELECT id, class_year, settings - 'fullBoard' AS settings, overall_grade, created_at
+    // first_picks: the user's own first two picks, so history rows can be told apart.
+    `SELECT id, class_year, settings - 'fullBoard' AS settings, overall_grade, created_at,
+       (SELECT array_agg(e->>'playerName' ORDER BY (e->>'overall')::int)
+          FROM jsonb_array_elements(COALESCE(settings->'fullBoard', '[]'::jsonb)) e
+         WHERE (e->>'userPick')::boolean) AS first_picks
      FROM saved_mock_drafts WHERE user_id = $1 ORDER BY created_at DESC`,
     [user.id]
   );
@@ -28,6 +33,7 @@ export async function GET() {
       settings: r.settings,
       overallGrade: r.overall_grade,
       createdAt: r.created_at,
+      firstPicks: (r.first_picks ?? []).slice(0, 2),
     })),
   });
 }

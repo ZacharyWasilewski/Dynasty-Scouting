@@ -4,6 +4,7 @@ import { playerScoreStage, tierHistoryLabel } from "@/lib/scoreStage";
 import { validDraftCheckpoint } from "@/lib/draftCheckpoint";
 import { AvailabilityOutlook } from "@/components/mockDraft/AvailabilityOutlook";
 import { DialogSurface } from "@/components/ui/DialogSurface";
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -451,6 +452,41 @@ export function MockDraftExperience({
   const draftBoardScrollRef = useRef<HTMLDivElement | null>(null);
   const lastSnappedUserRoundRef = useRef<number | null>(null);
 
+  // "Draft again" from a saved draft links here with its settings in the URL
+  // (?class=2027&teams=12&qb=SUPERFLEX&te=STANDARD&slot=1&engine=DD&timer=UNTIMED).
+  // Applied once, only on the setup screen, so it never interrupts a draft in progress.
+  const urlSettingsApplied = useRef(false);
+  useEffect(() => {
+    if (!checkpointReady || urlSettingsApplied.current) return;
+    urlSettingsApplied.current = true;
+    const q = new URLSearchParams(window.location.search);
+    if (!q.has("teams") && !q.has("slot")) return;
+    // A finished draft left on this device is already saved to history, so it's
+    // safe to clear it for the new one. A draft still in progress is never touched.
+    if (stepRef.current === "results") {
+      picksRef.current = [];
+      void resetDraft();
+    } else if (stepRef.current !== "setup" || picksRef.current.length) return;
+    const cls = q.get("class");
+    if (cls && classProspectsByYear[cls]) setClassYear(cls);
+    const t = Number(q.get("teams"));
+    if ([8, 10, 12, 14, 16].includes(t)) setTeams(t as MockLeagueSize);
+    const qb = q.get("qb");
+    if (qb === "1QB" || qb === "SUPERFLEX") setQbFormat(qb);
+    const te = q.get("te");
+    if (te === "STANDARD" || te === "TEP") setTeFormat(te);
+    const sl = Number(q.get("slot"));
+    if (Number.isInteger(sl) && sl >= 1 && sl <= (([8, 10, 12, 14, 16].includes(t) ? t : 16))) setSlot(sl);
+    const en = q.get("engine");
+    if (en === "DD" || en === "COMMUNITY" || en === "BLEND") setEngine(en);
+    const tm = q.get("timer");
+    if (tm === "UNTIMED") setPickTimer("UNTIMED");
+    else if ([15, 30, 45, 60, 120, 300].includes(Number(tm))) setPickTimer(Number(tm) as MockPickTimer);
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+    // Mount-time, once checkpoint restore has settled.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkpointReady]);
+
   const settings: MockSettings = useMemo(
     () => ({ teams, qbFormat, teFormat, slot, engine, pickTimer }),
     [teams, qbFormat, teFormat, slot, engine, pickTimer]
@@ -731,8 +767,16 @@ export function MockDraftExperience({
     };
   }, [classYear, initialProspects, qbFormat, teFormat, step, isPreDraftClass]);
 
-  const resetDraft = useCallback(() => {
-    if (picksRef.current.length && !window.confirm("Start a new draft? This clears the draft stored in this browser. Account-saved results remain available.")) return;
+  const [confirm, confirmDialog] = useConfirmDialog();
+  const resetDraft = useCallback(async () => {
+    if (picksRef.current.length) {
+      const ok = await confirm({
+        title: "Start a new draft?",
+        body: "This clears the draft in progress on this device. Drafts saved to your account stay in your history.",
+        confirmLabel: "Start new draft",
+      });
+      if (!ok) return;
+    }
     try { localStorage.removeItem("dd-mock-checkpoint-v1"); } catch {}
     setSessionProspects(null); setDraftId(crypto.randomUUID()); setRecoveryNotice("");
     draftSessionRef.current += 1;
@@ -766,7 +810,7 @@ export function MockDraftExperience({
     }
     autoPickInFlight.current = false;
     setRemainingSeconds(null);
-  }, [initialProspects]);
+  }, [initialProspects, confirm]);
 
   const makePick = useCallback(
     (player: Prospect, userPick: boolean) => {
@@ -1345,6 +1389,8 @@ export function MockDraftExperience({
 
   if (step === "results" && !viewingBoardAfterComplete) {
     return (
+      <>
+      {confirmDialog}
       <ResultsScreen draftId={draftId}
         classYear={classYear}
         settings={settings}
@@ -1356,6 +1402,7 @@ export function MockDraftExperience({
         onReset={resetDraft}
         onViewBoard={() => setViewingBoardAfterComplete(true)}
       />
+      </>
     );
   }
 
@@ -1367,6 +1414,7 @@ export function MockDraftExperience({
   // replaced with the same theme tokens the rest of the site uses.
   return (
     <section className="mock-draft-shell fixed inset-x-0 bottom-0 top-[var(--nav-offset)] z-40 flex min-h-0 flex-col overflow-hidden bg-void sm:static sm:z-auto sm:block sm:min-h-0 sm:overflow-visible">
+      {confirmDialog}
       {recoveryNotice && <p role="status" className="shrink-0 border-b border-border px-4 py-2 text-xs text-ink-secondary">{recoveryNotice} <button onClick={() => setRecoveryNotice("")} className="underline">Dismiss</button></p>}
       {queueNotice && <p role="status" className="shrink-0 border-b border-border bg-surface-raised px-4 py-1.5 text-xs text-ink-secondary">{queueNotice}</p>}
       {mode === "existing" && existingPickIndex < maxPicks && existingPickIndex < manualEntryLimit && (

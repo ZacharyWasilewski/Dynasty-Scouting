@@ -32,7 +32,9 @@ export default async function BoardEditorPage({ params }: { params: { year: stri
   // Only the same classes Mock Draft offers — matches the index page,
   // and closes off directly visiting e.g. /board/2018 for a class
   // whose real outcomes are already known.
-  if (!getMockableClassYears(allProspects).includes(params.year)) notFound();
+  // Boards are built for the classes Mock Draft offers. A class that has
+  // since closed still opens, read-only, so a board saved for it isn't lost.
+  const editable = getMockableClassYears(allProspects).includes(params.year);
 
   const classProspects = allProspects.filter((p) => p.draftClass === params.year);
   if (classProspects.length === 0) notFound();
@@ -41,5 +43,5 @@ export default async function BoardEditorPage({ params }: { params: { year: stri
   const prospects = [...classProspects]
     .sort((a, b) => (rankMap.get(a.id) ?? Infinity) - (rankMap.get(b.id) ?? Infinity));
 
-  return <BoardEditor prospects={prospects} classYear={params.year} />;
+  return <BoardEditor prospects={prospects} classYear={params.year} readOnly={!editable} />;
 }

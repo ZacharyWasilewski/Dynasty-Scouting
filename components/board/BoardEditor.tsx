@@ -19,11 +19,12 @@ import { subScoreSlug, subScoreDescription } from "@/lib/methodologySlugs";
 import { cn } from "@/lib/utils";
 import { playerMatches } from "@/lib/search";
 import { FormatToggles } from "@/components/ui/FormatToggles";
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { track } from "@/lib/track";
 import { SchoolLogo } from "@/components/ui/SchoolLogo";
 import type { Prospect } from "@/types/prospect";
 
-export function BoardEditor({ prospects, classYear }: { prospects: Prospect[]; classYear: string }) {
+export function BoardEditor({ prospects, classYear, readOnly = false }: { prospects: Prospect[]; classYear: string; readOnly?: boolean }) {
   const { user, loading: authLoading } = useAuth();
 
   // Personal order stays fixed when the score format changes; reset uses that format.
@@ -55,6 +56,7 @@ export function BoardEditor({ prospects, classYear }: { prospects: Prospect[]; c
   const [opportunityError, setOpportunityError] = useState<Record<string, string>>({});
   const [savingOpportunityId, setSavingOpportunityId] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [confirm, confirmDialog] = useConfirmDialog();
   // Brief highlight on whichever row a move button just touched — a
   // lightweight "clearly show the new position" confirmation for the
   // arrow-reorder (rather than a toast on every single click, which
@@ -255,7 +257,13 @@ export function BoardEditor({ prospects, classYear }: { prospects: Prospect[]; c
   // the user just asked to restore.
   async function resetToDefault() {
     if (user && !boardReady) return;
-    if (!window.confirm("Reset this board and its opportunity overrides to the model defaults?")) return;
+    const ok = await confirm({
+      title: "Reset this board?",
+      body: "Your order and any Opportunity changes go back to the model's defaults.",
+      confirmLabel: "Reset board",
+      destructive: true,
+    });
+    if (!ok) return;
     if (user) {
       try {
         const res = await fetch(`/api/board/opportunity/${classYear}?all=1`, { method: "DELETE" });
@@ -308,6 +316,7 @@ export function BoardEditor({ prospects, classYear }: { prospects: Prospect[]; c
 
   return (
     <main className="py-10">
+      {confirmDialog}
       <Container className="max-w-2xl">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -328,13 +337,15 @@ export function BoardEditor({ prospects, classYear }: { prospects: Prospect[]; c
                 )}
                 {shareState === "copied" ? "Link copied" : shareState === "sharing" ? "Sharing…" : "Share"}
               </button>
-              <button
-                onClick={resetToDefault}
-                className="flex items-center gap-1.5 border border-border-strong px-3 py-2 text-xs text-ink-secondary transition-colors duration-150 hover:text-ink"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Reset to DD order
-              </button>
+              {!readOnly && (
+                <button
+                  onClick={resetToDefault}
+                  className="flex items-center gap-1.5 border border-border-strong px-3 py-2 text-xs text-ink-secondary transition-colors duration-150 hover:text-ink"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Reset to DD order
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -373,7 +384,12 @@ export function BoardEditor({ prospects, classYear }: { prospects: Prospect[]; c
               {saveState === "saved" && "Big Board saved"}
               {saveState === "error" && <span role="alert">Could not load or save your board. <button onClick={() => window.location.reload()} className="underline">Reload to retry</button></span>}
             </p>
-            <fieldset disabled={!!user && !boardReady} className="mt-2 min-w-0 border border-border bg-surface">
+            {readOnly && (
+              <p className="mt-3 border border-border bg-surface-raised px-3 py-2.5 text-sm text-ink-secondary">
+                The {classYear} class is no longer open for boards, so this saved board is read-only.
+              </p>
+            )}
+            <fieldset disabled={readOnly || (!!user && !boardReady)} className="mt-2 min-w-0 border border-border bg-surface">
               <div className="flex flex-wrap items-center gap-3 border-b border-border p-3">
                 <div className="relative w-full sm:max-w-xs">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-tertiary" />
@@ -412,7 +428,7 @@ export function BoardEditor({ prospects, classYear }: { prospects: Prospect[]; c
                         <Link
                           href={playerHref(p.id, format)}
                           prefetch={false}
-                          className="block truncate text-sm font-semibold text-ink hover:text-accent hover:underline"
+                          className="relative block truncate py-2.5 -my-2.5 text-sm font-semibold text-ink hover:text-accent hover:underline"
                         >
                           {p.name}
                         </Link>

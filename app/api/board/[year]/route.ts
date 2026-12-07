@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { checkRateLimit } from "@/lib/rateLimit";
+import { getProspects } from "@/lib/googleSheets";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,11 @@ export async function PUT(request: Request, { params }: { params: { year: string
 
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Log in to save your board." }, { status: 401 });
+
+  // Only real draft classes: a board saved under any other year could never be opened.
+  if (!/^\d{4}$/.test(params.year) || !(await getProspects()).some((p) => p.draftClass === params.year)) {
+    return NextResponse.json({ error: "Unknown draft class." }, { status: 400 });
+  }
 
   let body: { prospectIds?: unknown };
   try {

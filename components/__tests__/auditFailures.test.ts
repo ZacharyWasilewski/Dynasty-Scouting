@@ -3,11 +3,12 @@ import React, {act} from "react";
 import {createRoot, type Root} from "react-dom/client";
 import {afterEach,beforeEach,expect,it,vi} from "vitest";
 import {AuthProvider,useAuth} from "@/components/auth/AuthProvider";
+import {ToastProvider} from "@/components/ui/ToastProvider";
 import {SavedMockDraftsContent} from "@/components/mockDrafts/SavedMockDraftsContent";
 import {TierHitRateInfo} from "@/components/profile/TierHitRateInfo";
 vi.mock("next/link",()=>({default:({children,...props}:any)=>React.createElement("a",props,children)}));
 let host:HTMLDivElement;let root:Root;let auth:ReturnType<typeof useAuth>;
-function withAuth(children: React.ReactNode) { const props = {children}; return React.createElement(AuthProvider, props); }
+function withAuth(children: React.ReactNode) { const props = {children}; return React.createElement(ToastProvider, null, React.createElement(AuthProvider, props)); }
 function Probe(){auth=useAuth();return React.createElement("span",null,auth.user?.email??auth.error??"signed out");}
 const user={id:"u1",email:"test@example.com",isAdmin:false};
 const response=(data:unknown,ok=true)=>({ok,json:async()=>data});
@@ -41,13 +42,15 @@ it("shows a load error instead of empty draft history, retries, and preserves dr
  expect(host.textContent).toContain("Couldn’t load");expect(host.textContent).not.toContain("will show up here");
  loadFails=false;await act(async()=>Array.from(host.querySelectorAll("button")).find(b=>b.textContent==="Retry")!.click());
  expect(host.textContent).toContain("2027 Mock Draft");
- const confirm=vi.spyOn(window,"confirm").mockReturnValue(false);
+ const dialogButton=(label:string)=>Array.from(document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')).find(b=>b.textContent===label)!;
  await act(async()=>host.querySelector<HTMLButtonElement>('[aria-label="Delete this saved draft"]')!.click());
+ await act(async()=>dialogButton("Cancel").click());
  expect(fetcher.mock.calls.some(([,options])=>options?.method==="DELETE")).toBe(false);
- confirm.mockReturnValue(true);
  await act(async()=>host.querySelector<HTMLButtonElement>('[aria-label="Delete this saved draft"]')!.click());
+ await act(async()=>dialogButton("Delete draft").click());
  expect(host.textContent).toContain("Couldn’t delete");expect(host.textContent).toContain("2027 Mock Draft");
  deleteFails=false;await act(async()=>host.querySelector<HTMLButtonElement>('[aria-label="Delete this saved draft"]')!.click());
+ await act(async()=>dialogButton("Delete draft").click());
  expect(host.textContent).not.toContain("2027 Mock Draft");expect(host.textContent).toContain("will show up here");
 });
 it("opens tier help by tapping and closes it with Escape",async()=>{

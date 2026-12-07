@@ -6,7 +6,7 @@ import { SectionIntro } from "@/components/layout/SectionIntro";
 import { TierBadge } from "@/components/rankings/TierBadge";
 import { SchoolLogo } from "@/components/ui/SchoolLogo";
 import { getTierColor, getTierTextColor } from "@/lib/tiers";
-import { getDDScore, getDDTier } from "@/lib/ddScore";
+import { getScoreForFormat, getTierForFormat } from "@/lib/mockDraft";
 import { query } from "@/lib/db";
 import { getProspects } from "@/lib/googleSheets";
 import { isGenerationalScore } from "@/lib/scoreDisplay";
@@ -46,15 +46,17 @@ export default async function SharedBoardPage({ params }: { params: { id: string
         icon={ListOrdered}
         eyebrow={`${board.class_year} Big Board`}
         title="Someone's personal ranking"
-        description="A shared, read-only snapshot of someone's board. Scores and tiers reflect the live model, while the player order stays exactly as they left it."
+        description="A shared, read-only snapshot of someone's board. Superflex scores and tiers reflect the live model, while the player order stays exactly as they left it."
       />
       <section className="py-10">
         <Container className="max-w-2xl">
           <div className="border border-border bg-surface">
             {ranked.map((p, i) => {
-              const format: "1QB" | "SUPERFLEX" = "SUPERFLEX";
-              const tier = getDDTier(p, format);
-              const score = getDDScore(p, format);
+              // Boards are built for undrafted classes, so use the same
+              // Pre-Draft-aware score and tier the board editor shows
+              // (DD Score once a player has been drafted).
+              const tier = getTierForFormat(p, "SUPERFLEX", "STANDARD");
+              const score = getScoreForFormat(p, "SUPERFLEX", "STANDARD");
               return (
                 <Link
                   key={p.id}
@@ -79,6 +81,7 @@ export default async function SharedBoardPage({ params }: { params: { id: string
                     style={{ color: tier ? getTierTextColor(tier) : undefined }}
                   >
                     {score?.toFixed(1) ?? "—"}
+                    {score !== undefined && <span className="ml-0.5 font-sans text-[10px] font-semibold text-ink-tertiary">{p.hasDraftData === true ? "DD" : "PD"}</span>}
                   </span>
                   {tier && <TierBadge tier={tier} perfectScore={isGenerationalScore(score)} />}
                 </Link>

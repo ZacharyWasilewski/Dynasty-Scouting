@@ -9,6 +9,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { getCommunityFormatLabel, type MockQBFormat, type MockTEFormat } from "@/lib/mockDraft";
 import { gradeTextColorClass } from "@/lib/utils";
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { useToast } from "@/components/ui/ToastProvider";
 
 function gradeTone(grade: string | null) {
   return gradeTextColorClass(grade);
@@ -17,9 +19,16 @@ function gradeTone(grade: string | null) {
 interface SavedDraftSummary {
   id: string;
   classYear: string;
-  settings: { teams: number; qbFormat: MockQBFormat; teFormat: MockTEFormat };
+  settings: { teams: number; qbFormat: MockQBFormat; teFormat: MockTEFormat; slot?: number };
   overallGrade: string | null;
   createdAt: string;
+  firstPicks?: string[];
+}
+
+function draftTitle(draft: SavedDraftSummary): string {
+  const slot = draft.settings.slot ? `Pick 1.${String(draft.settings.slot).padStart(2, "0")}` : `${draft.classYear} Mock Draft`;
+  const picks = draft.firstPicks?.filter(Boolean) ?? [];
+  return picks.length ? `${slot} · ${picks.join(", ")}` : slot;
 }
 
 export function SavedMockDraftsContent() {
@@ -29,6 +38,8 @@ export function SavedMockDraftsContent() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirm, confirmDialog] = useConfirmDialog();
+  const { showToast } = useToast();
 
   useEffect(() => {
     if (!user) return;
@@ -46,13 +57,21 @@ export function SavedMockDraftsContent() {
   }, [user, attempt]);
 
   async function handleDelete(id: string) {
-    if (deletingId || !window.confirm("Permanently delete this saved draft? This cannot be undone.")) return;
+    if (deletingId) return;
+    const ok = await confirm({
+      title: "Delete this draft?",
+      body: "It's removed from your history and its share link stops working. This can't be undone.",
+      confirmLabel: "Delete draft",
+      destructive: true,
+    });
+    if (!ok) return;
     setDeletingId(id);
     setDeleteError(null);
     try {
       const res = await fetch(`/api/mock-drafts/${id}`, { method: "DELETE" });
       if (!res.ok) throw new Error();
       setDrafts((prev) => prev?.filter((d) => d.id !== id) ?? null);
+      showToast("Draft deleted");
     } catch {
       setDeleteError("Couldn’t delete the draft. It has been kept here; please try again.");
     } finally {
@@ -62,6 +81,7 @@ export function SavedMockDraftsContent() {
 
   return (
     <main>
+      {confirmDialog}
       <SectionIntro
         icon={ClipboardList}
         eyebrow="Your History"
@@ -69,7 +89,9 @@ export function SavedMockDraftsContent() {
         description="Every mock draft you've completed while logged in, saved automatically."
        variant="utility" />
       <section className="py-10">
-        <Container className="max-w-2xl">
+        {/* Same container as the title, so the list lines up with it on wide screens. */}
+        <Container>
+          <div className="max-w-2xl">
           {deleteError && <p role="alert" className="mb-4 text-sm text-faller">{deleteError}</p>}
           {authLoading ? (
             <div className="h-24" />
@@ -105,11 +127,12 @@ export function SavedMockDraftsContent() {
                     </span>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-ink group-hover:text-accent">
-                        {draft.classYear} Mock Draft
+                        {draftTitle(draft)}
                       </p>
-                      <p className="mt-0.5 truncate font-mono text-[11px] text-ink-tertiary">
-                        {draft.settings.teams}-team · {getCommunityFormatLabel(draft.settings.qbFormat, draft.settings.teFormat)} ·{" "}
-                        {new Date(draft.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
+                      {/* Wraps rather than truncates so the date is never cut off on a phone. */}
+                      <p className="mt-0.5 font-mono text-[11px] text-ink-tertiary">
+                        {new Date(draft.createdAt).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+                        {" · "}{draft.classYear} · {draft.settings.teams}-team · {getCommunityFormatLabel(draft.settings.qbFormat, draft.settings.teFormat)}
                       </p>
                     </div>
                   </Link>
@@ -125,6 +148,7 @@ export function SavedMockDraftsContent() {
               ))}
             </div>
           )}
+          </div>
         </Container>
       </section>
     </main>
