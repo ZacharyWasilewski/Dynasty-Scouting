@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useAnalyticsProspects } from "@/components/analytics/AnalyticsData";
 import type { Prospect } from "@/types/prospect";
 import { computeCapitalVsModelHitRates, type CapitalVsModelDatum } from "@/lib/analytics";
 import { useScoringMode } from "@/components/analytics/ScoringModeContext";
@@ -54,7 +55,8 @@ function formatValue(v: number): string {
   return `${v.toFixed(0)}%`;
 }
 
-export function CapitalVsModelChart({ prospects }: { prospects: Prospect[] }) {
+export function CapitalVsModelChart({ prospects: prospectsProp }: { prospects?: Prospect[] }) {
+  const prospects = useAnalyticsProspects(prospectsProp);
   const [mounted, setMounted] = useState(false);
   const { mode } = useScoringMode();
   const weighted = mode === "weighted";

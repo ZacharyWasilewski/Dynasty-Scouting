@@ -1,6 +1,7 @@
 "use client";
 
 import { ToggleGroup } from "@/components/ui/ToggleGroup";
+import { useAnalyticsProspects } from "@/components/analytics/AnalyticsData";
 import { useEffect, useMemo, useState } from "react";
 import type { Prospect } from "@/types/prospect";
 import { getCalibrationCurves, type PositionCalibration } from "@/lib/ddScore";
@@ -18,7 +19,8 @@ const PAD_X = 46;
 
 const POSITIONS: PositionCalibration["position"][] = ["QB", "RB", "WR", "TE"];
 
-export function CalibrationCurveChart({ prospects }: { prospects: Prospect[] }) {
+export function CalibrationCurveChart({ prospects: prospectsProp }: { prospects?: Prospect[] }) {
+  const prospects = useAnalyticsProspects(prospectsProp);
   const [mounted, setMounted] = useState(false);
   const { position, setPosition } = useAnalyticsPosition();
   const { mode } = useScoringMode();

@@ -1,6 +1,7 @@
 "use client";
 
 import type { Prospect } from "@/types/prospect";
+import { useAnalyticsProspects } from "@/components/analytics/AnalyticsData";
 import { CAPITAL_TIERS, ddScoreForFormat, tierForFormat } from "@/lib/analytics";
 import { useLeagueFormat } from "@/components/analytics/LeagueFormatContext";
 
@@ -10,7 +11,8 @@ function hitRate(rows: Prospect[]) {
   return r.length ? (r.filter(p => p.hitMiss === "HIT").length / r.length) * 100 : null;
 }
 
-export function WhatDDAdds({ prospects }: { prospects: Prospect[] }) {
+export function WhatDDAdds({ prospects: prospectsProp }: { prospects?: Prospect[] }) {
+  const prospects = useAnalyticsProspects(prospectsProp);
   const { selection } = useLeagueFormat();
   const historical = prospects.filter(p => p.hasDraftData === true && resolved(p) && ddScoreForFormat(p, selection) !== undefined && p.adp !== undefined);
   if (!historical.length) return null;

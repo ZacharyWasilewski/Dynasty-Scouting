@@ -6,19 +6,14 @@ import { ArrowRight, BarChart3, History, Search } from "@/components/ui/SiteIcon
 import type { Prospect } from "@/types/prospect";
 import { Container } from "@/components/layout/Container";
 import { GLOBAL_FORMAT_EVENT, getGlobalFormat } from "@/lib/globalFormat";
-import { getDDScore, type LeagueFormat } from "@/lib/ddScore";
-import { getDisplayedPreDraftScore } from "@/lib/prospects";
-import { MIN_TRACKED_CLASS_YEAR } from "@/lib/classCycle";
-
-function scoreForFormat(p: Prospect, format: LeagueFormat): number | undefined {
-  return p.hasDraftData === true ? getDDScore(p, format) : getDisplayedPreDraftScore(p, format);
-}
+import type { LeagueFormat } from "@/lib/ddScore";
+import { boardTop3 } from "@/lib/homeSelections";
 
 /**
  * The research layer. It intentionally avoids repeating the draft-room tools:
  * this section is about seeing the live board and studying resolved history.
  */
-export function ProductShowcase({ prospects }: { prospects: Prospect[] }) {
+export function ProductShowcase({ prospects, historyRange }: { prospects: Prospect[]; historyRange: { oldest?: string; newest?: string } }) {
   const [format, setFormat] = useState<LeagueFormat>("SUPERFLEX");
   useEffect(() => {
     const sync = (event?: Event) => setFormat((event as CustomEvent<LeagueFormat> | undefined)?.detail ?? getGlobalFormat());
@@ -27,23 +22,8 @@ export function ProductShowcase({ prospects }: { prospects: Prospect[] }) {
     return () => window.removeEventListener(GLOBAL_FORMAT_EVENT, sync);
   }, []);
 
-  const current = useMemo(
-    () => prospects
-      .map((p) => ({ prospect: p, score: scoreForFormat(p, format) }))
-      .filter((entry): entry is { prospect: Prospect; score: number } => entry.score !== undefined)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 3),
-    [prospects, format]
-  );
-
-  const historical = useMemo(
-    () => prospects
-      .filter((p) => p.hasDraftData === true && p.hitMiss && Number(p.draftClass ?? 0) >= MIN_TRACKED_CLASS_YEAR)
-      .sort((a, b) => Number(a.draftClass ?? 0) - Number(b.draftClass ?? 0)),
-    [prospects]
-  );
-  const oldest = historical[0];
-  const newest = historical[historical.length - 1];
+  const current = useMemo(() => boardTop3(prospects, format), [prospects, format]);
+  const { oldest, newest } = historyRange;
 
   return (
     <section className="border-b border-border bg-surface py-12 sm:py-24">
@@ -104,7 +84,7 @@ export function ProductShowcase({ prospects }: { prospects: Prospect[] }) {
                 Go back through past classes and inspect the same grades alongside the outcomes now recorded in the database.
               </p>
               <div className="mt-6 border-y border-border py-3 text-xs text-ink-tertiary">
-                {oldest && newest ? `${oldest.draftClass}–${newest.draftClass} resolved history available` : "Historical outcomes build as the dataset does"}
+                {oldest && newest ? `${oldest}–${newest} resolved history available` : "Historical outcomes build as the dataset does"}
               </div>
               <span className="mt-5 inline-flex items-center gap-1 text-xs text-accent">Explore classes <ArrowRight className="h-3.5 w-3.5" /></span>
             </div>

@@ -46,14 +46,16 @@ export interface RateLimitResult {
 
 export function checkRateLimit(
   request: Request,
-  { limit = 30, windowMs = 60_000 }: { limit?: number; windowMs?: number } = {}
+  { limit = 30, windowMs = 60_000, key }: { limit?: number; windowMs?: number; key?: string } = {}
 ): RateLimitResult {
   sweep();
   // IDs and years share a route budget; query strings never create new budgets.
   const path = new URL(request.url).pathname.replace(
     /^(\/api\/(?:mock-drafts|board\/opportunity|board))\/[^/]+/, "$1/:id"
   );
-  const ip = `${request.method}:${path}:${getClientIp(request)}`;
+  // `key` lets a caller budget per session instead of per IP (many people
+  // can share one IP on campus or office networks).
+  const ip = `${request.method}:${path}:${key ?? getClientIp(request)}`;
   const now = Date.now();
   const existing = buckets.get(ip);
 

@@ -7,11 +7,11 @@ import { Badge } from "@/components/ui/Badge";
 import { Container } from "@/components/layout/Container";
 import { useEffect, useState } from "react";
 import { GLOBAL_FORMAT_EVENT, getGlobalFormat } from "@/lib/globalFormat";
-import { getDDScore, type LeagueFormat } from "@/lib/ddScore";
+import type { LeagueFormat } from "@/lib/ddScore";
+import { topByPosition } from "@/lib/homeSelections";
 import { SearchBar } from "@/components/home/SearchBar";
 import type { Position, Prospect } from "@/types/prospect";
 
-const FEATURED_POSITIONS: Position[] = ["QB", "RB", "WR", "TE"];
 
 /**
  * Real, third attempt at this hero's right-side visual. Two earlier
@@ -30,20 +30,6 @@ const FEATURED_POSITIONS: Position[] = ["QB", "RB", "WR", "TE"];
  * drafted, DD-Score-only prospects now, so every number under that
  * label actually is one.
  */
-function topByPosition(prospects: Prospect[], format: LeagueFormat): { prospect: Prospect; score: number }[] {
-  const scored = prospects
-    .filter((p) => p.hasDraftData === true)
-    .map((p) => ({ prospect: p, score: getDDScore(p, format) }))
-    .filter((x): x is { prospect: Prospect; score: number } => x.score !== undefined);
-
-  return FEATURED_POSITIONS.map((pos) => {
-    const atPosition = scored.filter((x) => x.prospect.position === pos);
-    return atPosition.length > 0 ? atPosition.sort((a, b) => b.score - a.score)[0] : undefined;
-  })
-    .filter((x): x is { prospect: Prospect; score: number } => x !== undefined)
-    .sort((a, b) => b.score - a.score);
-}
-
 export function Hero({ prospects, activeClassYear }: { prospects: Prospect[]; activeClassYear?: string }) {
   const [format, setFormat] = useState<LeagueFormat>("SUPERFLEX");
   useEffect(() => {

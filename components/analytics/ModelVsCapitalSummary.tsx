@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useAnalyticsProspects } from "@/components/analytics/AnalyticsData";
 import type { Prospect } from "@/types/prospect";
 import { computeCapitalVsModelHitRates } from "@/lib/analytics";
 import { useScoringMode } from "@/components/analytics/ScoringModeContext";
@@ -16,7 +17,8 @@ import { useLeagueFormat } from "@/components/analytics/LeagueFormatContext";
  * real numbers say is what renders — if the pattern is mixed, the
  * copy below reflects that rather than picking a side.
  */
-export function ModelVsCapitalSummary({ prospects }: { prospects: Prospect[] }) {
+export function ModelVsCapitalSummary({ prospects: prospectsProp }: { prospects?: Prospect[] }) {
+  const prospects = useAnalyticsProspects(prospectsProp);
   const { selection } = useLeagueFormat();
   const { mode } = useScoringMode();
   const weighted = mode === "weighted";

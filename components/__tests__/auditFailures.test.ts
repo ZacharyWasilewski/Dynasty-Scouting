@@ -54,7 +54,7 @@ it("opens tier help by tapping and closes it with Escape",async()=>{
  await act(async()=>root.render(React.createElement(TierHitRateInfo,{stage:"Pre-Draft",position:"WR",tier:"Blue Chip",format:"Superflex",count:7})));
  const trigger=host.querySelector("button")!;trigger.focus();await act(async()=>trigger.click());
  expect(document.querySelector('[role="dialog"]')?.textContent).toContain("7 resolved prospects");
- expect(document.querySelector('[role="dialog"]')?.textContent).toContain("RP pushes");
+ expect(document.querySelector('[role="dialog"]')?.textContent).toContain("Role Player pushes");
  await act(async()=>document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true})));
  expect(document.querySelector('[role="dialog"]')).toBeNull();expect(document.activeElement).toBe(trigger);
 });

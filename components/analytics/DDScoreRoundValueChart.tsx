@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useAnalyticsProspects } from "@/components/analytics/AnalyticsData";
 import type { Prospect } from "@/types/prospect";
 import { computeDDScoreRoundAverages } from "@/lib/analytics";
 import { useLeagueFormat } from "@/components/analytics/LeagueFormatContext";
@@ -13,12 +14,13 @@ import { RoundBreakdownChart } from "@/components/analytics/RoundBreakdownChart"
  * toggle — there's no outcome proportion here to reweight.
  */
 export function DDScoreRoundValueChart({
-  prospects,
+  prospects: prospectsProp,
   classYears,
 }: {
-  prospects: Prospect[];
+  prospects?: Prospect[];
   classYears: string[];
 }) {
+  const prospects = useAnalyticsProspects(prospectsProp);
   const { selection } = useLeagueFormat();
 
   const data = useMemo(

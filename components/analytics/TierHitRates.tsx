@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useAnalyticsProspects } from "@/components/analytics/AnalyticsData";
 import Link from "next/link";
 import { ChevronDown } from "@/components/ui/SiteIcons";
 import type { Prospect, Position } from "@/types/prospect";
@@ -35,10 +36,11 @@ function formatValue(v: number | null, weighted: boolean): string {
  * shows a grey "N/A" bar.
  */
 export function TierHitRates({
-  prospects,
+  prospects: prospectsProp,
 }: {
-  prospects: Prospect[];
+  prospects?: Prospect[];
 }) {
+  const prospects = useAnalyticsProspects(prospectsProp);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const { mode } = useScoringMode();
   const weighted = mode === "weighted";

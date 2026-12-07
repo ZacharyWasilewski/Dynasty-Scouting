@@ -58,6 +58,10 @@ const TERMS: { term: string; blurb: string }[] = [
     blurb: "A plain-language label for a range of DD Scores or Pre-Draft Scores. See the full list below.",
   },
   {
+    term: "Early-Career Outcome",
+    blurb: "How a drafted player's first three to four NFL seasons went in fantasy terms, best to worst: Superstar, Stud, Multi-Year Starter, One-Year Starter, Role Player, Bench Player, Bust. One-Year Starter or better is a hit; Bench Player and Bust are misses; Role Player is a push. “After 2 seasons” means the window is still open and a miss can still become a hit. Too Early means not enough seasons yet.",
+  },
+  {
     term: "Community Rank",
     blurb: "An alternate ranking sourced from FantasyCalc's dynasty values, which FantasyCalc derives from completed fantasy trades. It is shown for comparison alongside the model's own rank.",
   },

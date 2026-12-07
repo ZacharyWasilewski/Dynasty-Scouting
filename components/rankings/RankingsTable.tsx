@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import { outcomeText } from "@/lib/outcomeLabels";
 import { evaluationStage, scopedRanks } from "@/lib/rankingScope";
 import { FORMAT_QUERY_PARAM } from "@/lib/playerLinks";
 import { Suspense, Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -223,13 +224,9 @@ function RankingsTableInner({
     : (earlyWatchMode ? "preDraftScore" : "rank");
   const initialSortDir: "asc" | "desc" = urlDir === "desc" ? "desc" : DEFAULT_DIR[initialSortKey];
 
-  // Format now has two layers: an explicit ?format= URL param always
-  // wins (a deliberate deep link), then a genuine browser Back/Forward
-  // back to this exact page restores whatever was active here, and
-  // otherwise this falls back to the user's sticky cross-page format
-  // preference (see lib/globalFormat) instead of hardcoding 1QB —
-  // that hardcoded reset was the actual complaint this replaces: a
-  // Superflex player had to reselect it on every single page.
+  // An explicit ?format= URL param wins (a deliberate deep link); then a
+  // genuine browser Back/Forward to this exact page restores what was
+  // active here; otherwise the page-local default (lib/globalFormat).
   const [format, setFormatState] = useState<LeagueFormat>(() => {
     const explicit = parseFormatParam(urlFormat);
     if (explicit) return explicit;
@@ -303,9 +300,7 @@ function RankingsTableInner({
 
   // Keep this page's own format persisted per-path so a genuine browser
   // Back/Forward back to this exact page can restore it (see the
-  // initializer above and lib/formatPersistence), and also report it
-  // as the user's sticky cross-page preference (lib/globalFormat) so
-  // every other page defaults to it going forward too.
+  // initializer above and lib/formatPersistence).
   useEffect(() => {
     saveFormatForPath(pathname, format);
   }, [pathname, format]);
@@ -334,6 +329,25 @@ function RankingsTableInner({
   }
 
   const schoolFilter = (searchParams.get("school") ?? "").trim();
+  // Drop parameters this page can't apply (e.g. ?position=K, ?page=-1), so the
+  // address bar and shared links never claim a filter that isn't in effect.
+  useEffect(() => {
+    const params = new URLSearchParams(searchParams.toString());
+    const drop = (key: string, valid: (v: string) => boolean) => {
+      const v = params.get(key);
+      if (v !== null && !valid(v)) params.delete(key);
+    };
+    drop("position", (v) => ALL_POSITIONS.includes(v as Position));
+    drop("tier", (v) => ALL_TIERS.includes(v as Tier));
+    drop("page", (v) => /^[1-9]\d*$/.test(v));
+    drop("sort", (v) => validSortKeys.includes(v as SortKey));
+    drop("dir", (v) => v === "asc" || v === "desc");
+    drop("stage", (v) => ["dd", "preDraft", "raw"].includes(v));
+    drop("outcome", (v) => ["HIT", "RP", "MISS", "unresolved"].includes(v));
+    if (params.toString() !== searchParams.toString()) router.replace(params.toString() ? `${pathname}?${params}` : pathname, { scroll: false });
+    // Mount-only clean-up of the incoming URL.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const stageFilter = searchParams.get("stage") ?? "all";
   const showOutcomes = searchParams.get("details") === "outcomes";
   const showMarket = searchParams.get("market") === "1";
@@ -741,7 +755,7 @@ function RankingsTableInner({
         >
           <option value="all">All outcomes</option>
           <option value="HIT">Hit</option>
-          <option value="RP">RP · Push</option>
+          <option value="RP">Push (Role Player)</option>
           <option value="MISS">Miss</option>
           <option value="unresolved">Unresolved</option>
         </FilterSelect>}
@@ -920,7 +934,7 @@ function RankingsTableInner({
                       >
                         <WatchlistButton prospectId={p.id} />
                       </td>
-                      <td className="w-9 px-1.5 py-4 font-data text-ink-tertiary sm:w-16 sm:px-4">{pick ?? "—"}{rankScope !== "collection" && <span className="block text-[11px]">{p.hasDraftData === true ? "DD" : p.draftClass}</span>}</td>
+                      <td className="w-9 px-1.5 py-4 font-data text-ink-tertiary sm:w-16 sm:px-4">{pick ?? "—"}{/* A year under the rank marks a within-class rank; DD rows need no tag (the score already says DD). */}{rankScope !== "collection" && p.hasDraftData !== true && <span className="block text-[11px]">{p.draftClass}</span>}</td>
                       <td className="min-w-[96px] px-1.5 py-4 font-semibold text-ink sm:min-w-[200px] sm:px-4">
                         {/* Was prefetch={false} — that fully disables
                             Next's own viewport-based prefetching (it
@@ -943,7 +957,7 @@ function RankingsTableInner({
                         >
                           {p.name}
                         </Link>
-                        {(showOutcomes || outcomeFilter !== "all") && <span className="ml-2 text-[11px] text-ink-tertiary">{p.hitMiss ?? p.finish ?? "Unresolved"}</span>}
+                        {(showOutcomes || outcomeFilter !== "all") && <span className="ml-2 text-[11px] text-ink-tertiary">{p.hitMiss ?? outcomeText(p.finish) ?? "Unresolved"}</span>}
                         {marketGaps?.get(p.id) && <MarketGapTag gap={marketGaps.get(p.id)!.gap} />}
                         <PhotoPrefetchTrigger photoUrl={p.photoUrl} />
                       </td>

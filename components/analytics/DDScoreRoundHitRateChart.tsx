@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useAnalyticsProspects } from "@/components/analytics/AnalyticsData";
 import type { Prospect } from "@/types/prospect";
 import { computeDDScoreRoundHitRates } from "@/lib/analytics";
 import { useScoringMode } from "@/components/analytics/ScoringModeContext";
@@ -12,12 +13,13 @@ import { RoundBreakdownChart } from "@/components/analytics/RoundBreakdownChart"
  * class, not the real NFL round — see computeDDScoreRoundHitRates.
  */
 export function DDScoreRoundHitRateChart({
-  prospects,
+  prospects: prospectsProp,
   classYears,
 }: {
-  prospects: Prospect[];
+  prospects?: Prospect[];
   classYears: string[];
 }) {
+  const prospects = useAnalyticsProspects(prospectsProp);
   const { mode } = useScoringMode();
   const weighted = mode === "weighted";
   const { selection } = useLeagueFormat();

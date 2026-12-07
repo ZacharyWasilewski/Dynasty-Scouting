@@ -1,6 +1,7 @@
 "use client";
 
 import { playerHref } from "@/lib/playerLinks";
+import { useAnalyticsProspects } from "@/components/analytics/AnalyticsData";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { Prospect } from "@/types/prospect";
@@ -17,12 +18,13 @@ export interface ClassSummaryRow {
 }
 
 export function ClassSummaryTable({
-  prospects,
+  prospects: prospectsProp,
   rows,
 }: {
-  prospects: Prospect[];
+  prospects?: Prospect[];
   rows: ClassSummaryRow[];
 }) {
+  const prospects = useAnalyticsProspects(prospectsProp);
   const { mode } = useScoringMode();
   const weighted = mode === "weighted";
   const { selection } = useLeagueFormat();

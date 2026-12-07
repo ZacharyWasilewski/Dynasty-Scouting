@@ -196,7 +196,9 @@ export default async function RootLayout({
                   regardless of notch size, rather than being tight
                   on exactly the devices most likely to need it. */}
               <div className="pb-24 lg:pb-0">
-                {children}
+                {/* At least one screen tall, so the footer stays below the fold while
+                    a page streams in instead of showing and then jumping down. */}
+                <div className="min-h-[calc(100svh-4rem)]">{children}</div>
                 <ConditionalFooter lastDataRefresh={sheetStatus?.lastSuccessAt ?? null} />
               </div>
               <CommandPalette />

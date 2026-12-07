@@ -18,9 +18,10 @@ describe("shared player search (FUNC-003)", () => {
     expect(playerMatches(chase, "zzzz")).toBe(false);
     expect(playerMatches(chase, "lsu", [])).toBe(false);
   });
-  it("ranks a name start above a later word and a school hit", () => {
-    expect(playerMatchScore(chase, "ja")).toBeGreaterThan(playerMatchScore(chase, "chase"));
-    expect(playerMatchScore(chase, "chase")).toBeGreaterThan(playerMatchScore(chase, "lsu"));
+  it("treats first- and last-name starts alike, above contains and school hits", () => {
+    expect(playerMatchScore(chase, "ja")).toBe(playerMatchScore(chase, "chase"));
+    expect(playerMatchScore(chase, "chase")).toBeGreaterThan(playerMatchScore(chase, "arr"));
+    expect(playerMatchScore(chase, "arr")).toBeGreaterThan(playerMatchScore(chase, "lsu"));
   });
   it("normalizes accents and punctuation", () => {
     expect(normalizeSearch("  Lé'Veon  Bell.  ")).toBe("leveon bell");

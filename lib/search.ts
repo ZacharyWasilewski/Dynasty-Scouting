@@ -39,15 +39,17 @@ export interface SearchablePlayer {
 }
 
 /**
- * How well a player matches, or 0 for no match: name starts with the query (4),
- * a later word of the name starts with it (3), name contains it (2), school or
- * position matches (1). Pass `fields` to limit what is searched.
+ * How well a player matches, or 0 for no match: the query starts the first
+ * name or any later part of the name (3), the name contains it (2), school or
+ * position matches (1). Equal scores are ordered by the caller (by rank), so
+ * "chase" lists Ja'Marr Chase ahead of lower-ranked players named Chase.
+ * Pass `fields` to limit what is searched.
  */
 export function playerMatchScore(p: SearchablePlayer, query: string, fields: ("school" | "position")[] = ["school"]): number {
   const q = normalizeSearch(query);
   if (!q) return 0;
   const name = normalizeSearch(p.name);
-  if (name.startsWith(q) || compact(name).startsWith(compact(q))) return 4;
+  if (name.startsWith(q) || compact(name).startsWith(compact(q))) return 3;
   const words = name.split(" ");
   if (words.some((_, i) => i > 0 && words.slice(i).join(" ").startsWith(q))) return 3;
   if (textMatches(p.name, q)) return 2;

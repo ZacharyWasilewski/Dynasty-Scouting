@@ -1,4 +1,6 @@
 import { AnalyticsQuickNav } from "@/components/analytics/AnalyticsQuickNav";
+import { AnalyticsDataProvider } from "@/components/analytics/AnalyticsData";
+import { toAnalyticsProspect } from "@/lib/analyticsProspects";
 import { BarChart3 } from "@/components/ui/SiteIcons";
 import { Container } from "@/components/layout/Container";
 import { DashboardStats } from "@/components/analytics/DashboardStats";
@@ -37,6 +39,7 @@ export const metadata = {
 
 export default async function AnalyticsPage() {
   const prospects = await getProspects();
+  const chartProspects = prospects.map(toAnalyticsProspect);
   const { lastUpdated } = getDataFreshness();
   const subScoreSignals = computeSubScoreSignals(prospects);
   const opportunityHitRates = computeOpportunityHitRates(prospects);
@@ -71,6 +74,7 @@ export default async function AnalyticsPage() {
 
   return (
     <ScoringModeProvider>
+    <AnalyticsDataProvider prospects={chartProspects}>
       <LeagueFormatProvider>
         <AnalyticsPositionProvider>
         <main>
@@ -128,7 +132,7 @@ export default async function AnalyticsPage() {
               </Container>
             </section>
 
-            <ModelValidationStory prospects={prospects} />
+            <ModelValidationStory />
           </MobileAccordionSection>
 
           {/* PERFORMANCE — the core proof that the model has been tested. */}
@@ -153,17 +157,17 @@ export default async function AnalyticsPage() {
               <MobileAccordionSection title="Model Performance">
                 <p className="mt-8 font-headline text-sm uppercase text-ink-tertiary">What happened: retrospective results</p>
                 <div className="mt-3">
-                  <ModelVsCapitalSummary prospects={prospects} />
-                  <div className="mt-5"><WhatDDAdds prospects={prospects} /></div>
+                  <ModelVsCapitalSummary />
+                  <div className="mt-5"><WhatDDAdds /></div>
                   <div className="mt-5"><WithinRangeCheck /></div>
                 </div>
 
                 <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(360px,.85fr)]">
                   <DashboardCard title="Hit Rate by DD-Score Round">
-                    <DDScoreRoundHitRateChart prospects={prospects} classYears={matureClassYears} />
+                    <DDScoreRoundHitRateChart classYears={matureClassYears} />
                   </DashboardCard>
                   <DashboardCard title="Hit Rate: Model vs. Draft Capital">
-                    <CapitalVsModelChart prospects={prospects} />
+                    <CapitalVsModelChart />
                   </DashboardCard>
                 </div>
 
@@ -191,7 +195,7 @@ export default async function AnalyticsPage() {
               <div className="mt-8">
                 <MobileAccordionSection title="Model Inputs" contentClassName="sm:!grid sm:gap-5 lg:grid-cols-2">
                   <DashboardCard title="Positional Score and Historical Outcomes">
-                    <CalibrationCurveChart prospects={prospects} />
+                    <CalibrationCurveChart />
                   </DashboardCard>
                   <DashboardCard title="Sub-Score Signal by Position">
                     <SubScoreSignalChart signals={subScoreSignals} />
@@ -202,7 +206,7 @@ export default async function AnalyticsPage() {
               <div className="mt-5">
                 <MobileAccordionSection title="Tier Hit Rates" contentClassName="sm:!grid sm:gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)]">
                   <DashboardCard title="Tier Hit Rates">
-                    <TierHitRates prospects={prospects} />
+                    <TierHitRates />
                   </DashboardCard>
                   <DashboardCard title="Hit Rate by Opportunity Label">
                     <OpportunityHitRateChart data={opportunityHitRates} />
@@ -228,12 +232,12 @@ export default async function AnalyticsPage() {
               <MobileAccordionSection title="Historical Results">
                 <div className="mt-8">
                   <DashboardCard title="Average DD Score by Round">
-                    <DDScoreRoundValueChart prospects={prospects} classYears={roundValueClassYears} />
+                    <DDScoreRoundValueChart classYears={roundValueClassYears} />
                   </DashboardCard>
                 </div>
                 <div className="mt-5">
                   <DashboardCard title="Every Class, at a Glance">
-                    <ClassSummaryTable prospects={prospects} rows={classSummaryRows} />
+                    <ClassSummaryTable rows={classSummaryRows} />
                   </DashboardCard>
                 </div>
               </MobileAccordionSection>
@@ -242,6 +246,7 @@ export default async function AnalyticsPage() {
         </main>
         </AnalyticsPositionProvider>
       </LeagueFormatProvider>
+        </AnalyticsDataProvider>
     </ScoringModeProvider>
   );
 }

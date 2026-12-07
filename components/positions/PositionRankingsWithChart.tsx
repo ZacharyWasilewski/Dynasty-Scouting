@@ -41,10 +41,9 @@ export function PositionRankingsWithChart({
   const searchParams = useSearchParams();
   const urlFormat = parseFormatParam(searchParams.get("format"));
 
-  // An explicit ?format= link wins, as on Players and Class pages. Then a genuine browser Back/Forward back to this exact position page
-  // restores whatever format was last active here; otherwise this
-  // falls back to the user's sticky cross-page format preference
-  // (lib/globalFormat) rather than always resetting to 1QB.
+  // An explicit ?format= link wins, as on Players and Class pages. Then a
+  // genuine browser Back/Forward to this exact position page restores what
+  // was active here; otherwise the page-local default (lib/globalFormat).
   const [initialFormat] = useState<LeagueFormat>(() => {
     if (urlFormat) return urlFormat;
     if (wasRecentBackNavigation()) {
@@ -80,7 +79,8 @@ export function PositionRankingsWithChart({
     const saved = getGlobalFormat();
     setQbFormat(saved === "SUPERFLEX" || saved === "SUPERFLEX_TEP" ? "SUPERFLEX" : "1QB");
     setTep(saved === "1QB_TEP" || saved === "SUPERFLEX_TEP");
-    // Mount-only: adopt the saved preference.
+    // Mount-only: adopt the default unless the URL or Back/Forward already set one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const hitRateByTier = useMemo(

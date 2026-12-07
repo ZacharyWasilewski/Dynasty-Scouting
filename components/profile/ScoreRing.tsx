@@ -138,6 +138,11 @@ export function ScoreRing({
   // wrap, the same way the label below the ring already wraps at
   // small sizes instead of trying to force everything onto one line.
   const textValueMaxWidth = isText && size < 100 ? Math.round(size * 0.62) : undefined;
+  // A single long word ("DEPTH", "BACKUP") can't wrap, so shrink it to fit the
+  // inscribed width instead of letting it run into the ring (monospace glyphs
+  // are about 0.62em wide). Never larger than the 11px used for short values.
+  const longestWord = isText && text ? Math.max(...text.split(/\s+/).map((w) => w.length)) : 0;
+  const textFontPx = textValueMaxWidth && longestWord > 0 ? Math.min(11, Math.floor((textValueMaxWidth / (longestWord * 0.62)) * 10) / 10) : undefined;
   const labelSizeClass = size < 100 ? "max-w-[64px] text-[11px] leading-tight" : "text-[11px]";
   const hasContent = value !== undefined || isText;
   const infoIconSize = size < 100 ? "h-4 w-4" : "h-5 w-5";
@@ -193,7 +198,7 @@ export function ScoreRing({
               hasContent ? "text-ink" : "text-ink-tertiary",
               mounted ? "opacity-100" : "opacity-0"
             )}
-            style={textValueMaxWidth ? { maxWidth: textValueMaxWidth } : undefined}
+            style={textValueMaxWidth ? { maxWidth: textValueMaxWidth, fontSize: textFontPx } : undefined}
           >
             {isText ? text : value !== undefined ? `${value.toFixed(decimals)}${suffix}` : "—"}
           </span>

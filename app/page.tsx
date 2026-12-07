@@ -11,6 +11,7 @@ import { Trending } from "@/components/home/Trending";
 import { ExploreDatabase } from "@/components/home/ExploreDatabase";
 import { getProspects } from "@/lib/googleSheets";
 import { toHomeProspects } from "@/lib/homeProspects";
+import { buildHomeData } from "@/lib/homeSelections";
 import { getScoreMovers, getSettledBaseline } from "@/lib/trending";
 import { getActiveClassYear } from "@/lib/classCycle";
 
@@ -59,6 +60,7 @@ export default async function HomePage() {
   // the full objects never need to cross into the client payload.
   // See lib/homeProspects.ts for the audited field list and why.
   const homeProspects = toHomeProspects(prospects);
+  const home = buildHomeData(homeProspects, activeClassYear);
 
   return (
     <main>
@@ -66,13 +68,13 @@ export default async function HomePage() {
           sections touch, at most two light ones in a row) and puts the
           current class right under the hero. Trending only renders when
           there is movement to show. */}
-      <Hero prospects={homeProspects} activeClassYear={activeClassYear} />
-      <NextClassSpotlight prospects={homeProspects} classYear={activeClassYear} />
+      <Hero prospects={home.heroProspects} activeClassYear={activeClassYear} />
+      <NextClassSpotlight prospects={home.spotlightProspects} classYear={activeClassYear} />
       <ModelOverview />
-      <ModelTrackRecord prospects={homeProspects} />
+      <ModelTrackRecord data={home.trackRecord} />
       <TryComparison />
       <Differentiation />
-      <ProductShowcase prospects={homeProspects} />
+      <ProductShowcase prospects={home.showcaseProspects} historyRange={home.historyRange} />
       <ExploreDatabase prospects={homeProspects} />
       <ToolsShowcase />
       <AccountValue />

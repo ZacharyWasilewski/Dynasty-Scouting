@@ -1,6 +1,7 @@
 "use client";
 
 import { playerScoreStage, scoreAtStage, tierHistoryLabel } from "@/lib/scoreStage";
+import { describeOutcome } from "@/lib/outcomeLabels";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -118,6 +119,7 @@ export function ProfileHeader({
     selectedFormat === "SUPERFLEX" ? prospect.ddScoreSuperflex :
     prospect.ddScoreSuperflexTEP;
   const isDrafted = prospect.hasDraftData === true;
+  const outcome = describeOutcome(prospect.finish);
   // A devy prospect has no ddScoreXXX yet (that field only exists
   // once someone's actually drafted) — without this fallback, the
   // primary score on the whole page just renders a literal "—" for
@@ -436,7 +438,7 @@ export function ProfileHeader({
               </div>
               {(prospect.finish || prospect.hitMiss) && (
                 <div className="mt-3 flex items-center justify-between gap-4 rounded-xl border border-border bg-void/20 px-4 py-3">
-                  <div><p className="text-xs sm:text-[11px] text-ink-tertiary">Early-Career Outcome</p><div className="mt-1.5">{prospect.finish && <Badge tone="neutral">{prospect.finish}</Badge>}</div></div>
+                  <div><p className="text-xs sm:text-[11px] text-ink-tertiary">Early-Career Outcome</p><div className="mt-1.5">{outcome && <Badge tone="neutral">{outcome.label}</Badge>}{outcome?.seasons !== undefined && <p className="mt-1 text-[11px] text-ink-tertiary">After {outcome.seasons} season{outcome.seasons === 1 ? "" : "s"}{prospect.hitMiss !== "HIT" ? "; can still change" : ""}</p>}</div></div>
                   {/* hitMiss only ever holds HIT or MISS (never RP —
                       that's stored on `finish` instead, e.g. the
                       test fixture finish: "RP"), which is exactly

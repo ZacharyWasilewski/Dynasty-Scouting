@@ -4,12 +4,11 @@ import { useEffect, useState } from "react";
 import { Target, Database, Layers, TrendingUp } from "@/components/ui/SiteIcons";
 import { Container } from "@/components/layout/Container";
 import { formatInterval } from "@/lib/wilson";
-import { computeCombinedHitRate, overallStats, selectionFromLeagueFormat } from "@/lib/analytics";
+import type { TrackRecordData } from "@/lib/homeSelections";
 import { GLOBAL_FORMAT_EVENT, getGlobalFormat } from "@/lib/globalFormat";
 import type { LeagueFormat } from "@/lib/ddScore";
 import ladder from "@/lib/data/validationLadder.json";
 import Link from "next/link";
-import type { Prospect } from "@/types/prospect";
 
 /**
  * Every number here is computed live from the same underlying data
@@ -27,7 +26,7 @@ import type { Prospect } from "@/types/prospect";
  * homepage — it now reads the same cross-page sticky preference
  * every other listing page respects, rather than a fixed baseline.
  */
-export function ModelTrackRecord({ prospects }: { prospects: Prospect[] }) {
+export function ModelTrackRecord({ data }: { data: TrackRecordData }) {
   const [format, setFormat] = useState<LeagueFormat>("SUPERFLEX");
   useEffect(() => {
     const sync = (event?: Event) => setFormat((event as CustomEvent<LeagueFormat> | undefined)?.detail ?? getGlobalFormat());
@@ -36,10 +35,10 @@ export function ModelTrackRecord({ prospects }: { prospects: Prospect[] }) {
     return () => window.removeEventListener(GLOBAL_FORMAT_EVENT, sync);
   }, []);
 
-  const stats = overallStats(prospects);
-  const topTier = computeCombinedHitRate(prospects, ["Elite", "Blue Chip"], selectionFromLeagueFormat(format));
-
-  const modelPositions = new Set(prospects.filter((p) => p.position === "QB" || p.position === "RB" || p.position === "WR" || p.position === "TE").map((p) => p.position)).size;
+  // Computed on the server for every format (lib/homeSelections), so the
+  // page doesn't ship the whole prospect list just to count it here.
+  const { stats, modelPositions } = data;
+  const topTier = data.topTierByFormat[format];
 
   const secondaryItems = [
     {

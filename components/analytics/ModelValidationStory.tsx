@@ -1,6 +1,8 @@
 "use client";
 
 import { playerHref } from "@/lib/playerLinks";
+import { useAnalyticsProspects } from "@/components/analytics/AnalyticsData";
+import { outcomeText } from "@/lib/outcomeLabels";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck, Target, TrendingDown, TrendingUp } from "@/components/ui/SiteIcons";
 import { InPageAnchor } from "@/components/ui/InPageAnchor";
@@ -10,12 +12,13 @@ import { useLeagueFormat } from "@/components/analytics/LeagueFormatContext";
 import { getTierColor, getTierTextColor } from "@/lib/tiers";
 
 function outcomeLabel(p: Prospect) {
-  if (p.finish) return p.finish;
+  if (p.finish) return outcomeText(p.finish) ?? p.finish;
   if (p.hitMiss) return p.hitMiss === "HIT" ? "Hit" : "Miss";
   return "Outcome pending";
 }
 
-export function ModelValidationStory({ prospects }: { prospects: Prospect[] }) {
+export function ModelValidationStory({ prospects: prospectsProp }: { prospects?: Prospect[] }) {
+  const prospects = useAnalyticsProspects(prospectsProp);
   const { selection } = useLeagueFormat();
   const resolved = prospects.filter((p) => p.hasDraftData === true && p.hitMiss);
   const scored = resolved

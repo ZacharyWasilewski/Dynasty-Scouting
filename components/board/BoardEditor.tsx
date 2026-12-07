@@ -8,7 +8,7 @@ import { type LeagueFormat } from "@/lib/ddScore";
 import { boardStorageKey, saveBoard } from "@/lib/boardSave";
 import Link from "next/link";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { ChevronUp, ChevronDown, ChevronRight, RotateCcw, LogIn, Share2, Check, Copy } from "@/components/ui/SiteIcons";
+import { ChevronUp, ChevronDown, ChevronRight, RotateCcw, LogIn, Share2, Check, Copy, Search } from "@/components/ui/SiteIcons";
 import { Container } from "@/components/layout/Container";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { getScoreForFormat, getTierForFormat } from "@/lib/mockDraft";
@@ -18,6 +18,7 @@ import { ScoreRing } from "@/components/profile/ScoreRing";
 import { subScoreSlug, subScoreDescription } from "@/lib/methodologySlugs";
 import { cn } from "@/lib/utils";
 import { playerMatches } from "@/lib/search";
+import { FormatToggles } from "@/components/ui/FormatToggles";
 import { track } from "@/lib/track";
 import { SchoolLogo } from "@/components/ui/SchoolLogo";
 import type { Prospect } from "@/types/prospect";
@@ -308,13 +309,13 @@ export function BoardEditor({ prospects, classYear }: { prospects: Prospect[]; c
   return (
     <main className="py-10">
       <Container className="max-w-2xl">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-headline text-sm uppercase text-accent">My Big Board</p>
-            <h1 className="mt-1 text-2xl font-semibold text-ink">{classYear} Class</h1>
+            <h1 className="mt-1 font-headline text-4xl uppercase leading-[0.95] tracking-tight text-ink sm:text-5xl">{classYear} Class</h1>
           </div>
           {user && (
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
               <button
                 onClick={handleShare}
                 disabled={shareState === "sharing" || order.length === 0}
@@ -374,8 +375,11 @@ export function BoardEditor({ prospects, classYear }: { prospects: Prospect[]; c
             </p>
             <fieldset disabled={!!user && !boardReady} className="mt-2 border border-border bg-surface">
               <div className="flex flex-wrap items-center gap-3 border-b border-border p-3">
-                <input aria-label="Search board" placeholder="Find a player" value={boardSearch} onChange={e => setBoardSearch(e.target.value)} className="border border-border bg-surface p-2 text-base" />
-                <select disabled={savingOpportunityId !== null} aria-label="Board score format" value={format} onChange={e => { setPersonalizedScores({}); setFormat(e.target.value as LeagueFormat); reportFormatUsed(e.target.value as LeagueFormat); }} className="border border-border bg-surface p-2 text-sm">{Object.keys(FORMAT_QUERY_PARAM).map(value => <option key={value} value={value}>{value.replace("SUPERFLEX", "Superflex").replace("_TEP", " · TEP")}</option>)}</select>
+                <div className="relative w-full sm:max-w-xs">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-tertiary" />
+                  <input aria-label="Search board" placeholder="Search player or school" value={boardSearch} onChange={e => setBoardSearch(e.target.value)} className="h-10 w-full rounded-lg border border-border-strong bg-surface py-0 pl-9 pr-3 text-base text-ink placeholder:text-ink-tertiary transition-colors duration-150 focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/10 md:text-sm" />
+                </div>
+                <FormatToggles disabled={savingOpportunityId !== null} format={format} onChange={(next) => { setPersonalizedScores({}); setFormat(next); reportFormatUsed(next); }} />
                 {previousOrder && <button onClick={() => { setOrder(previousOrder); setPreviousOrder(null); }}>Undo order change</button>}
               </div>
               {order.map((p, i) => {

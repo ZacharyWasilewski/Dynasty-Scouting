@@ -10,7 +10,7 @@ import { Container } from "@/components/layout/Container";
 import { TierBadge } from "@/components/rankings/TierBadge";
 import { SchoolLogo } from "@/components/ui/SchoolLogo";
 import { getTierColor, getTierTextColor, getTierForScore } from "@/lib/tiers";
-import { getDisplayedPreDraftScore } from "@/lib/prospects";
+import { classTop3 } from "@/lib/homeSelections";
 import { GLOBAL_FORMAT_EVENT, getGlobalFormat } from "@/lib/globalFormat";
 import type { LeagueFormat } from "@/lib/ddScore";
 import type { Prospect } from "@/types/prospect";
@@ -49,12 +49,7 @@ export function NextClassSpotlight({ prospects, classYear }: { prospects: Prospe
 
   if (!classYear) return null;
 
-  const top3 = prospects
-    .filter((p) => p.draftClass === classYear && p.hasDraftData !== true)
-    .map((p) => ({ prospect: p, score: getDisplayedPreDraftScore(p, format) }))
-    .filter((x): x is { prospect: Prospect; score: number } => x.score !== undefined)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 3);
+  const top3 = classTop3(prospects, classYear, format);
 
   if (top3.length === 0) return null;
 

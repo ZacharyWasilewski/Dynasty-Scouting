@@ -11,12 +11,12 @@ import { cn } from "@/lib/utils";
 import { CalibrationExplainer } from "@/components/analytics/CalibrationExplainer";
 
 const FINISH_ORDER: { key: keyof typeof FINISH_WEIGHTS; label: string }[] = [
-  { key: "superstar", label: "SuperStar" },
+  { key: "superstar", label: "Superstar" },
   { key: "stud", label: "Stud" },
-  { key: "mys", label: "MYS" },
-  { key: "1ys", label: "1YS" },
-  { key: "rp", label: "RP" },
-  { key: "bench", label: "Bench" },
+  { key: "mys", label: "Multi-Year Starter" },
+  { key: "1ys", label: "One-Year Starter" },
+  { key: "rp", label: "Role Player" },
+  { key: "bench", label: "Bench Player" },
   { key: "bust", label: "Bust" },
 ];
 
@@ -124,8 +124,8 @@ export default function MethodologyPage() {
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-ink-secondary">
               <span className="font-semibold text-ink">Standard: </span>
-              Standard hit rate is HIT ÷ (HIT + MISS). A 1YS outcome or better
-              counts as a hit; Bench and Bust count as misses. RP pushes and
+              Standard hit rate is HIT ÷ (HIT + MISS). A One-Year Starter outcome or better
+              counts as a hit; Bench Player and Bust count as misses. Role Player pushes and
               unresolved outcomes are excluded. This describes historical results
               for a group of prospects, not an individual player&apos;s probability.
             </p>

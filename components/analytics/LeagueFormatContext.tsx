@@ -23,10 +23,8 @@ const LeagueFormatContext = createContext<LeagueFormatContextValue | undefined>(
 export function LeagueFormatProvider({ children }: { children: ReactNode }) {
   // Same rule as ScoringModeProvider: default first (matches SSR),
   // restore in an effect only on a genuine Back/Forward into this page.
-  // Otherwise falls back to the same sticky cross-page format
-  // preference every other listing page uses (lib/globalFormat), so
-  // Analytics' toggle isn't its own separate silo from the rest of
-  // the site.
+  // Otherwise it starts on the site default, like every other page:
+  // league format is page-local (see lib/globalFormat).
   const [qbFormat, setQbFormatState] = useState<QbFormat>("SF");
   const [tepFormat, setTepFormatState] = useState<TepFormat>("STANDARD");
 
@@ -34,8 +32,7 @@ export function LeagueFormatProvider({ children }: { children: ReactNode }) {
     const restoredQb = initialStateFor(QB_KEY, "SF", VALID_QB);
     const restoredTep = initialStateFor(TEP_KEY, "STANDARD", VALID_TEP);
     if (restoredQb !== "SF" || restoredTep !== "STANDARD") {
-      // A genuine Back/Forward into this exact page — trust it over
-      // the sticky global default.
+      // A genuine Back/Forward into this exact page: restore what was set here.
       setQbFormatState(restoredQb);
       setTepFormatState(restoredTep);
       return;
