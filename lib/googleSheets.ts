@@ -339,7 +339,7 @@ const POSITION_METRICS: Record<"QB" | "RB" | "WR" | "TE", SubScoreMetric[]> = {
   ],
 };
 
-interface RawTabData {
+export interface RawTabData {
   school?: string;
   metrics: Record<string, number | undefined>; // keyed by SubScoreMetric.col
   metricIsElite?: Record<string, boolean>; // e.g. an Age value written as "18.5+"
@@ -546,7 +546,7 @@ async function fetchLivePositionData(prospects: Prospect[], scaleTables?: Record
   // through reliably instead.
   const CONCURRENCY = 3;
   const keys = [...combos];
-  const merged = new Map<string, RawTabData>();
+  const tabs: [string, Map<string, RawTabData>][] = [];
 
   for (let i = 0; i < keys.length; i += CONCURRENCY) {
     const batch = keys.slice(i, i + CONCURRENCY);
@@ -556,12 +556,49 @@ async function fetchLivePositionData(prospects: Prospect[], scaleTables?: Record
         return fetchPositionTab(position, tabName, scaleTables?.[position]);
       })
     );
-    for (const m of maps) {
-      for (const [k, v] of m) merged.set(k, v);
-    }
+    maps.forEach((m, idx) => tabs.push([batch[idx]?.split("|")[1] ?? "", m]));
   }
 
+  return mergePositionTabs(tabs);
+}
+
+const UNIQUE_NAME_TAB = "*";
+
+/**
+ * Combine per-tab rows into one lookup keyed by tab and name. Names that
+ * appear in exactly one tab are also indexed on their own, so a row filed
+ * under another year is still found, without letting two different players
+ * who share a name overwrite each other's school and draft data.
+ */
+export function mergePositionTabs(tabs: [string, Map<string, RawTabData>][]): Map<string, RawTabData> {
+  const merged = new Map<string, RawTabData>();
+  const nameCounts = new Map<string, number>();
+  for (const [tabName, m] of tabs) {
+    for (const [name, v] of m) {
+      merged.set(rawDataKey(tabName, name), v);
+      nameCounts.set(name, (nameCounts.get(name) ?? 0) + 1);
+    }
+  }
+  const shared = [...nameCounts].filter(([, n]) => n > 1).map(([name]) => name);
+  if (shared.length > 0) console.warn(`[sheet] names in more than one position tab (matched by class): ${shared.slice(0, 12).join(", ")}`);
+  for (const [tabName, m] of tabs) {
+    for (const [name, v] of m) if (nameCounts.get(name) === 1) merged.set(rawDataKey(UNIQUE_NAME_TAB, name), v);
+  }
   return merged;
+}
+
+function rawDataKey(tabName: string, normalizedName: string): string {
+  return `${tabName}|${normalizedName}`;
+}
+
+/** A prospect's position-tab row: their own class tab first, else the only tab carrying that name. */
+export function lookupRawData(data: Map<string, RawTabData>, p: Prospect): RawTabData | undefined {
+  const name = normalizeNameLoose(p.name);
+  if (p.draftClass && VALID_POSITIONS.includes(p.position)) {
+    const own = data.get(rawDataKey(resolveTabName(p.position as "QB" | "RB" | "WR" | "TE", p.draftClass), name));
+    if (own) return own;
+  }
+  return data.get(rawDataKey(UNIQUE_NAME_TAB, name));
 }
 
 /**
@@ -754,7 +791,7 @@ function applySubScores(prospects: Prospect[], rawData: Map<string, RawTabData>)
   for (const p of prospects) {
     if (!(p.position in byPosition)) continue;
     const pos = p.position as keyof typeof byPosition;
-    let raw = rawData.get(normalizeNameLoose(p.name));
+    let raw = lookupRawData(rawData, p);
 
     if (pos === "WR" && ELITE_BREAKOUT_AGE_WRS.has(normalizeName(p.name))) {
       // Force this WR's Breakout Age to the best possible raw value
@@ -1550,7 +1587,7 @@ async function fetchLiveSheetData(): Promise<SheetData> {
     fetchSubScoreWeights(),
   ]);
   for (const p of prospects) {
-    const live = livePositionData.get(normalizeNameLoose(p.name));
+    const live = lookupRawData(livePositionData, p);
     if (live?.school) p.school = live.school;
   }
   applySubScores(prospects, livePositionData);
