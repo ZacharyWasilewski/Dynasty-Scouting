@@ -373,7 +373,7 @@ export function BoardEditor({ prospects, classYear }: { prospects: Prospect[]; c
               {saveState === "saved" && "Big Board saved"}
               {saveState === "error" && <span role="alert">Could not load or save your board. <button onClick={() => window.location.reload()} className="underline">Reload to retry</button></span>}
             </p>
-            <fieldset disabled={!!user && !boardReady} className="mt-2 border border-border bg-surface">
+            <fieldset disabled={!!user && !boardReady} className="mt-2 min-w-0 border border-border bg-surface">
               <div className="flex flex-wrap items-center gap-3 border-b border-border p-3">
                 <div className="relative w-full sm:max-w-xs">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-tertiary" />
