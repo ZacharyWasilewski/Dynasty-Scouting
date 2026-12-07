@@ -21,7 +21,7 @@ export function PositionHeader({ theme }: { theme: PositionTheme }) {
       <Container className="py-10 sm:py-12">
         <span
           className="font-headline text-sm uppercase"
-          style={{ color: theme.accent }}
+          style={{ color: theme.accentText }}
         >
           Position Group
         </span>

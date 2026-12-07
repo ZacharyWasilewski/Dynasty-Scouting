@@ -40,6 +40,8 @@ const config: Config = {
           secondary: "rgb(var(--color-ink-secondary-rgb) / <alpha-value>)",
           tertiary: "rgb(var(--color-ink-tertiary-rgb) / <alpha-value>)",
         },
+        // Dark gold, safe for text (the Upside Shot tier colour itself is not)
+        "gold-text": "rgb(var(--color-gold-text-rgb) / <alpha-value>)",
         // Signature accent — "spotlight blue" (draft grade / spotlight)
         accent: {
           DEFAULT: "rgb(var(--color-accent-rgb) / <alpha-value>)",

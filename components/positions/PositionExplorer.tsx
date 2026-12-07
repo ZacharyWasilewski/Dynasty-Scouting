@@ -13,6 +13,7 @@ import {
   Inbox,
 } from "@/components/ui/SiteIcons";
 import { cn } from "@/lib/utils";
+import { playerMatches } from "@/lib/search";
 import { TierBadge } from "@/components/rankings/TierBadge";
 import { SchoolLogo } from "@/components/ui/SchoolLogo";
 import { ScoreBar } from "@/components/ui/ScoreBar";
@@ -157,9 +158,7 @@ export function PositionExplorer({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return prospects.filter((p) => {
-      const school = (p.school ?? "").toLowerCase();
-      if (q && !p.name.toLowerCase().includes(q) && !school.includes(q))
-        return false;
+      if (q && !playerMatches(p, q)) return false;
       if (draftClass !== "all" && p.draftClass !== draftClass) return false;
       if (tier !== "all" && (scoreType === "auto" ? getDDTier(p, format) : getTierForStageScore(scoreForType(p, scoreType, format), scoreType)) !== tier) return false;
       return true;
@@ -418,7 +417,7 @@ export function PositionExplorer({
               <button
                 onClick={clearFilters}
                 className="font-headline text-sm uppercase hover:underline"
-                style={{ color: theme.accent }}
+                style={{ color: theme.accentText }}
               >
                 Clear filters
               </button>
@@ -528,7 +527,7 @@ export function PositionExplorer({
                 {/* Same compact row as the rankings page: tier as text on the
                     second line, gold rank for a generational score. */}
                 {isGenerationalScore(scoreType === "auto" ? getDDScore(p, format) : scoreForType(p, scoreType, format)) ? (
-                  <span className="relative w-7 shrink-0 text-center font-data text-xs font-bold text-[#8A6700]" title="Generational score">
+                  <span className="relative w-7 shrink-0 text-center font-data text-xs font-bold text-gold-text" title="Generational score">
                     {collectionRankMap.get(p.id) ?? "—"}
                     <span aria-hidden="true" className="absolute -bottom-1 left-1/2 h-0.5 w-3.5 -translate-x-1/2 rounded-full bg-[#FACC15]" />
                   </span>
@@ -616,7 +615,7 @@ function SortTh({
           "flex items-center gap-1.5 p-1.5 -m-1.5 font-mono text-[11px] font-medium uppercase tracking-widest2 transition-colors duration-150 text-ink-tertiary hover:text-ink",
           className?.includes("text-right") && "ml-auto"
         )}
-        style={{ color: active ? theme.accent : undefined }}
+        style={{ color: active ? theme.accentText : undefined }}
       >
         {label}
         {active ? (

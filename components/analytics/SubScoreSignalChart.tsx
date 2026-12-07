@@ -50,7 +50,7 @@ export function SubScoreSignalChart({ signals }: { signals: PositionSubScoreSign
           <p className="mb-1.5 text-[11px] text-ink-tertiary sm:hidden">
             Scroll to see all →
           </p>
-          <ScrollFade>
+          <ScrollFade label="Hit rate by sub-score signal">
             <div className="flex items-end gap-2" style={{ minWidth: withData.length * 92 }}>
               {withData.map((s) => {
                 const bottomPx = mounted ? ((s.bottomHitRate ?? 0) / 100) * drawable : 0;

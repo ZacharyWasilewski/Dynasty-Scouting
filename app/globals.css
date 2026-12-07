@@ -122,6 +122,8 @@
   --color-ink-rgb: 20 22 27;
   --color-ink-secondary-rgb: 86 93 107;
   --color-ink-tertiary-rgb: 102 109 122;
+  /* Gold for text and small icons on light surfaces: #8A6700, 5.2:1 on white. */
+  --color-gold-text-rgb: 138 103 0;
   --color-accent-rgb: 37 99 235;
   --color-accent-dim-rgb: 30 64 175;
   --color-accent-soft-rgb: 147 197 253;

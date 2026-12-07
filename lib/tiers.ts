@@ -1,5 +1,8 @@
 import type { Tier } from "@/types/prospect";
 
+/** The one dark gold for text and small icons (5.2:1 on white). Tailwind: text-gold-text. */
+export const GOLD_TEXT = "#8A6700";
+
 export interface TierDefinition {
   name: Tier;
   min: number; // inclusive lower bound on the score
@@ -35,7 +38,7 @@ export const TIER_DEFINITIONS: TierDefinition[] = [
   // Upside Shot's first deepened value (#B7860B) computed to only
   // 3.05:1 against the light background — clears WCAG's 3:1 large-text
   // floor but not the 4.5:1 this 11px badge text actually needs.
-  // Recomputed and deepened further to #8A6608 (4.92:1).
+  // Text uses GOLD_TEXT (#8A6700, 5.2:1) via TIER_TEXT_OVERRIDES below.
   { name: "Flex", min: 60, color: "#4D7C0F" }, // lime (4.66:1 on the light background); hue-separated from Starter green
   { name: "Upside Shot", min: 50, color: "#C99700" }, // brighter gold/yellow
   // Same problem as Flex/Upside Shot above, missed in that pass:
@@ -63,7 +66,7 @@ export const ALL_TIERS: Tier[] = TIER_DEFINITIONS.map((t) => t.name);
 // #EA580C is 3.56:1). Fills, bars, dots and borders keep the brighter
 // getTierColor values; only text drawn in a tier color uses these.
 const TIER_TEXT_OVERRIDES: Partial<Record<Tier, string>> = {
-  "Upside Shot": "#8A6700", // 5.2:1 on white
+  "Upside Shot": GOLD_TEXT, // 5.2:1 on white
   "Taxi Squad": "#C2410C", // 5.2:1 on white
 };
 

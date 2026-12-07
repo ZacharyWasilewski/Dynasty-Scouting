@@ -17,6 +17,7 @@ import { OPPORTUNITY_OPTIONS_BY_POSITION, normalizeOpportunityLabel } from "@/li
 import { ScoreRing } from "@/components/profile/ScoreRing";
 import { subScoreSlug, subScoreDescription } from "@/lib/methodologySlugs";
 import { cn } from "@/lib/utils";
+import { playerMatches } from "@/lib/search";
 import { track } from "@/lib/track";
 import { SchoolLogo } from "@/components/ui/SchoolLogo";
 import type { Prospect } from "@/types/prospect";
@@ -378,7 +379,7 @@ export function BoardEditor({ prospects, classYear }: { prospects: Prospect[]; c
                 {previousOrder && <button onClick={() => { setOrder(previousOrder); setPreviousOrder(null); }}>Undo order change</button>}
               </div>
               {order.map((p, i) => {
-                if (boardSearch && !`${p.name} ${p.position} ${p.school}`.toLowerCase().includes(boardSearch.toLowerCase())) return null;
+                if (boardSearch && !playerMatches(p, boardSearch, ["school", "position"])) return null;
                 const officialScore = getScoreForFormat(p, qb, te);
                 const score = opportunityOverrides[p.id] ? personalizedScores[p.id] : officialScore;
                 const tier = personalizedScores[p.id] !== undefined ? getTierForScore(personalizedScores[p.id]) : getTierForFormat(p, qb, te);

@@ -319,6 +319,7 @@ export function ClassYearContent({
   void earlyWatchMode;
   const [format, setFormat] = useState<LeagueFormat>("SUPERFLEX");
   const [tierDistributionExpanded, setTierDistributionExpanded] = useState(false);
+  const [strengthOpen, setStrengthOpen] = useState(false);
   const handleFormatChange = useCallback((next: LeagueFormat) => setFormat(next), []);
 
   const summary = useMemo(
@@ -336,8 +337,14 @@ export function ClassYearContent({
       {summary.resolvedCount > 0 && (
         <section className="border-b border-border bg-surface">
           <Container className="py-2 sm:py-3">
-            <details className="group/summary">
-              <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center gap-x-5 gap-y-1 py-1.5 text-sm text-ink-secondary [&::-webkit-details-marker]:hidden">
+            {/* A div with a real toggle button rather than <details>: the row holds a
+                player link, and a link inside <summary> is unreachable for some screen
+                readers. Clicking anywhere on the row still toggles, as before. */}
+            <div>
+              <div
+                onClick={() => setStrengthOpen((open) => !open)}
+                className="flex min-h-12 cursor-pointer flex-wrap items-center gap-x-5 gap-y-1 py-1.5 text-sm text-ink-secondary"
+              >
                 <span className="font-headline text-base uppercase text-ink-tertiary">
                   {summary.isPreDraftClass ? "Pre-Draft Class Strength" : "Class Strength"}
                 </span>
@@ -359,10 +366,17 @@ export function ClassYearContent({
                     <span style={{ color: getTierTextColor(topTier) }}>({topTier})</span>
                   </span>
                 )}
-                <span className="ml-auto font-mono text-[11px] uppercase tracking-widest2 text-accent group-open/summary:hidden">Details ↓</span>
-                <span className="ml-auto hidden font-mono text-[11px] uppercase tracking-widest2 text-accent group-open/summary:inline">Hide ↑</span>
-              </summary>
-            <div className="flex flex-col gap-6 pt-4 pb-3 lg:flex-row lg:items-start lg:gap-12">
+                <button
+                  type="button"
+                  aria-expanded={strengthOpen}
+                  aria-controls="class-strength-details"
+                  onClick={(e) => { e.stopPropagation(); setStrengthOpen((open) => !open); }}
+                  className="ml-auto min-h-11 font-mono text-[11px] uppercase tracking-widest2 text-accent"
+                >
+                  {strengthOpen ? "Hide ↑" : "Details ↓"}
+                </button>
+              </div>
+            <div id="class-strength-details" className={cn("flex-col gap-6 pt-4 pb-3 lg:flex-row lg:items-start lg:gap-12", strengthOpen ? "flex" : "hidden")}>
               {/* The summary row already shows strength, Blue Chip+ rate and the top
                   prospect; this panel only adds what it doesn't. */}
               <div className="text-sm lg:w-72 lg:shrink-0">
@@ -432,7 +446,7 @@ export function ClassYearContent({
                 })()}
               </div>
             </div>
-            </details>
+            </div>
             {summary.percentile !== undefined && (
               <p className="pb-1 text-xs leading-relaxed text-ink-tertiary sm:text-[13px]">
                 {/* Plain-language reading of the percentile above: share of past classes with the same or lower Blue Chip+ rate. */}

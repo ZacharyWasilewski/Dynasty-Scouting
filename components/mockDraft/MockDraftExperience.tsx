@@ -52,6 +52,7 @@ import {
   availableQueue,
 } from "@/lib/mockDraft";
 import { cn } from "@/lib/utils";
+import { playerMatches } from "@/lib/search";
 import { getGlobalFormat, reportFormatUsed } from "@/lib/globalFormat";
 import { track } from "@/lib/track";
 import { MockDraftPlayerCard } from "@/components/mockDraft/MockDraftPlayerCard";
@@ -1013,13 +1014,13 @@ export function MockDraftExperience({
         return false;
       }
       if (!q) return true;
-      return `${p.name} ${p.school ?? ""}`.toLowerCase().includes(q);
+      return playerMatches(p, q);
     });
   }, [available, positionFilter, search, activeSyncedNeeds, userPositionCounts]);
 
   const existingCandidates = useMemo(() => {
     const q = existingPlayerSearch.trim().toLowerCase();
-    return sortedProspects.filter((p) => !picks.some((pick) => pick.playerId === p.id) && (!q || p.name.toLowerCase().includes(q))).slice(0, 12);
+    return sortedProspects.filter((p) => !picks.some((pick) => pick.playerId === p.id) && (!q || playerMatches(p, q, []))).slice(0, 12);
   }, [existingPlayerSearch, picks, sortedProspects]);
 
   const selectNewDraft = () => setMode("new");
@@ -1200,7 +1201,7 @@ export function MockDraftExperience({
                   <span className="text-riser"> Loaded: {teams} teams and {userPickNumbers?.size ?? 0} of your own picks.</span>
                 )}
                 {useRealPickOrder && !realOrderLoading && realOrderNotDetermined && (
-                  <span className="text-[#8A6608]">
+                  <span className="text-gold-text">
                     {" "}Not available yet. The {classYear} class&apos;s draft order depends on your league&apos;s{" "}
                     {realOrderNotDetermined.leagueSeason} season, which {
                       realOrderNotDetermined.leagueStatus === "pre_draft" ? "hasn't started"

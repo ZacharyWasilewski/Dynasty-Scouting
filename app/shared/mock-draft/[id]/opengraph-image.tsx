@@ -40,7 +40,7 @@ function gradeColor(grade: string | null): string {
   if (!grade) return OG_COLORS.inkTertiary;
   if (grade.startsWith("A")) return "#15803D";
   if (grade.startsWith("B")) return OG_COLORS.accent;
-  if (grade.startsWith("C")) return "#8A6608";
+  if (grade.startsWith("C")) return "#8A6700";
   return "#B91C1C";
 }
 

@@ -44,7 +44,7 @@ export function OpportunityHitRateChart({ data }: { data: PositionOpportunityHit
           <p className="mb-1.5 text-[11px] text-ink-tertiary sm:hidden">
             Scroll to see all →
           </p>
-          <ScrollFade>
+          <ScrollFade label="Hit rate by draft-night opportunity">
             <div
               className="flex items-end gap-3"
               style={{ height: BAR_AREA_HEIGHT + LABEL_AREA_PX, minWidth: active.options.length * MIN_COLUMN_PX }}

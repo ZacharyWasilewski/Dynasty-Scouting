@@ -9,6 +9,7 @@ import { useSearch } from "@/components/search/SearchProvider";
 import { Badge } from "@/components/ui/Badge";
 import { SchoolLogo } from "@/components/ui/SchoolLogo";
 import { cn } from "@/lib/utils";
+import { playerMatchScore } from "@/lib/search";
 import { GLOBAL_FORMAT_EVENT, getGlobalFormat } from "@/lib/globalFormat";
 import type { LeagueFormat } from "@/lib/ddScore";
 import type { Prospect } from "@/types/prospect";
@@ -29,20 +30,13 @@ function rankForFormat(p: SearchProspect, format: LeagueFormat): number | undefi
   }
 }
 
-function rankResults(query: string, prospects: SearchProspect[]): SearchProspect[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
-
+function rankResults(query: string, prospects: SearchProspect[], format: LeagueFormat): SearchProspect[] {
+  if (!query.trim()) return [];
+  // Best name match first; among equal matches, the higher-ranked player first.
   return prospects
-    .map((p) => {
-      const name = p.name.toLowerCase();
-      let score = -1;
-      if (name.startsWith(q)) score = 3;
-      else if (name.includes(q)) score = 2;
-      return { p, score };
-    })
+    .map((p) => ({ p, score: playerMatchScore(p, query, []) }))
     .filter((r) => r.score > 0)
-    .sort((a, b) => b.score - a.score || a.p.name.localeCompare(b.p.name))
+    .sort((a, b) => b.score - a.score || (rankForFormat(a.p, format) ?? 9999) - (rankForFormat(b.p, format) ?? 9999) || a.p.name.localeCompare(b.p.name))
     .slice(0, 8)
     .map((r) => r.p);
 }
@@ -73,7 +67,7 @@ export function CommandPalette() {
   const urlFormat = searchParams.get("format");
   useEffect(() => { if (urlFormat) setFormat(formatFromParam(urlFormat)); }, [urlFormat]);
 
-  const results = useMemo(() => rankResults(query, prospects), [query, prospects]);
+  const results = useMemo(() => rankResults(query, prospects, format), [query, prospects, format]);
 
   useEffect(() => {
     const sync = (event?: Event) => setFormat((event as CustomEvent<LeagueFormat> | undefined)?.detail ?? getGlobalFormat());

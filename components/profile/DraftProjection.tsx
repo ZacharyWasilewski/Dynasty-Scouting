@@ -52,6 +52,7 @@ function DraftTrack({ projection, color }: { projection: DraftProjectionResult; 
         <span
           className="absolute top-1/2 z-10 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-surface shadow-sm"
           style={{ left: `${pointLeft}%`, borderColor: color, boxShadow: `0 0 0 3px color-mix(in srgb, ${color} 14%, transparent)` }}
+          role="img"
           aria-label={`Model pick equivalent ${projection.expectedPick}`}
         />
       </div>

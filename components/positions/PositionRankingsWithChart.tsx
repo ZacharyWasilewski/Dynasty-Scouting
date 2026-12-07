@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Container } from "@/components/layout/Container";
 import { SectionHeading } from "@/components/layout/SectionHeading";
@@ -10,7 +10,8 @@ import { ScoreRing } from "@/components/profile/ScoreRing";
 import { computeHitRateByTier, selectionFromLeagueFormat } from "@/lib/analytics";
 import { ALL_TIERS, getTierColor } from "@/lib/tiers";
 import { wasRecentBackNavigation, getSavedFormatForPath, saveFormatForPath } from "@/lib/formatPersistence";
-import { getGlobalFormat, reportFormatUsed } from "@/lib/globalFormat";
+import { getGlobalFormat, parseFormatParam, reportFormatUsed } from "@/lib/globalFormat";
+import { FORMAT_QUERY_PARAM } from "@/lib/playerLinks";
 import type { LeagueFormat } from "@/lib/ddScore";
 import type { Prospect } from "@/types/prospect";
 import type { PositionTheme } from "@/lib/positionThemes";
@@ -36,12 +37,16 @@ export function PositionRankingsWithChart({
   scoreDeltas: Record<string, number>;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const urlFormat = parseFormatParam(searchParams.get("format"));
 
-  // A genuine browser Back/Forward back to this exact position page
+  // An explicit ?format= link wins, as on Players and Class pages. Then a genuine browser Back/Forward back to this exact position page
   // restores whatever format was last active here; otherwise this
   // falls back to the user's sticky cross-page format preference
   // (lib/globalFormat) rather than always resetting to 1QB.
   const [initialFormat] = useState<LeagueFormat>(() => {
+    if (urlFormat) return urlFormat;
     if (wasRecentBackNavigation()) {
       const restored = getSavedFormatForPath(pathname);
       if (restored) return restored;
@@ -63,8 +68,15 @@ export function PositionRankingsWithChart({
     saveFormatForPath(pathname, format);
   }, [pathname, format]);
 
+  // Keep the active format in the URL so shared and Back links carry it.
   useEffect(() => {
-    if (wasRecentBackNavigation()) return;
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("format", FORMAT_QUERY_PARAM[format]);
+    if (params.toString() !== searchParams.toString()) router.replace(`${pathname}?${params}`, { scroll: false });
+  }, [format, pathname, router, searchParams]);
+
+  useEffect(() => {
+    if (urlFormat || wasRecentBackNavigation()) return;
     const saved = getGlobalFormat();
     setQbFormat(saved === "SUPERFLEX" || saved === "SUPERFLEX_TEP" ? "SUPERFLEX" : "1QB");
     setTep(saved === "1QB_TEP" || saved === "SUPERFLEX_TEP");
@@ -122,7 +134,7 @@ export function PositionRankingsWithChart({
             {eliteHitRate !== undefined && (
               <>
                 {" "}Prospects earning an Elite or Blue Chip grade have hit{" "}
-                <span className="font-semibold" style={{ color: theme.accent }}>
+                <span className="font-semibold" style={{ color: theme.accentText }}>
                   {eliteHitRate.toFixed(0)}% of the time
                 </span>{" "}
                 historically. Filter by tier in the rankings below for the full breakdown.

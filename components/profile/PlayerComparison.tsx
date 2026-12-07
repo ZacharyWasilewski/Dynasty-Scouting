@@ -10,7 +10,7 @@ import { X, Users, User, CheckCircle2, XCircle, MinusCircle, HelpCircle } from "
 import { findSimilarProspects, isResolved } from "@/lib/similarProspects";
 import { SchoolLogo } from "@/components/ui/SchoolLogo";
 import { ComparisonPanel } from "@/components/comparison/ComparisonPanel";
-import { getTierColor, getTierTextColor, getTierForStageScore } from "@/lib/tiers";
+import { getTierColor, getTierTextColor, getTierForStageScore, GOLD_TEXT } from "@/lib/tiers";
 import { getDDScore, getDDTier, type LeagueFormat } from "@/lib/ddScore";
 import { applyFormatAdjustment } from "@/lib/formatAdjustment";
 import type { Prospect } from "@/types/prospect";
@@ -57,7 +57,7 @@ function OutcomeIcon({ prospect }: { prospect: Prospect }) {
   if (prospect.finish?.toUpperCase() === "RP") {
     const label = "Push: neither a hit nor a miss";
     return (
-      <span style={{ color: "#C99700" }} title={label} role="img" aria-label={label}>
+      <span style={{ color: GOLD_TEXT }} title={label} role="img" aria-label={label}>
         <MinusCircle className="h-4 w-4" />
       </span>
     );
@@ -140,7 +140,7 @@ export function PlayerComparison({
       <ul aria-label="Outcome key" className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-ink-secondary">
         <li className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-riser" aria-hidden="true" />Hit</li>
         <li className="flex items-center gap-1.5"><XCircle className="h-4 w-4 text-faller" aria-hidden="true" />Miss</li>
-        <li className="flex items-center gap-1.5"><MinusCircle className="h-4 w-4" style={{ color: "#C99700" }} aria-hidden="true" />Push</li>
+        <li className="flex items-center gap-1.5"><MinusCircle className="h-4 w-4" style={{ color: GOLD_TEXT }} aria-hidden="true" />Push</li>
         <li className="flex items-center gap-1.5"><HelpCircle className="h-4 w-4 text-ink-tertiary" aria-hidden="true" />Too early to tell</li>
       </ul>
       {/* The closest match gets real visual emphasis — a full-width

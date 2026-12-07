@@ -24,14 +24,14 @@ const STATUS_CLASS: Record<SourceStatus, string> = {
   // contrast problem as text on a light background that the
   // Upside Shot tier and C grade colors had.
   //
-  // #8A6608, not the #B7860B originally used here: that first pass
+  // the shared gold-text token (#8A6700), not the #B7860B originally used here: that first pass
   // computed to only 3.05:1 against the light theme's background,
   // which clears WCAG's 3:1 floor for LARGE text but not the 4.5:1
   // required for normal-size text — and every place this renders is
   // small (11px badges, inline status text). Recomputed properly
   // rather than trusting a value because it was already used
-  // elsewhere; #8A6608 clears 4.5:1 with real margin (4.92:1).
-  stale: "text-[#8A6608] border-[#8A6608]/30 bg-[#8A6608]/10",
+  // elsewhere; #8A6700 clears 4.5:1 with real margin (5.2:1).
+  stale: "text-gold-text border-gold-text/30 bg-gold-text/10",
   error: "text-faller border-faller/30 bg-faller/10",
   unknown: "text-ink-tertiary border-border-strong bg-surface-raised",
 };

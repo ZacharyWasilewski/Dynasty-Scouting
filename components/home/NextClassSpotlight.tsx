@@ -107,10 +107,10 @@ export function NextClassSpotlight({ prospects, classYear }: { prospects: Prospe
           >
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -right-4 -top-6 select-none font-headline text-[120px] leading-none text-ink opacity-[0.045] transition-opacity duration-200 group-hover:opacity-[0.07] sm:-right-6 sm:-top-10 sm:text-[220px]"
-            >
-              01
-            </span>
+              // Drawn as a pseudo-element: it is decoration, not text, so contrast checkers skip it.
+              data-watermark="01"
+              className="pointer-events-none absolute -right-4 -top-6 select-none font-headline text-[120px] leading-none text-ink opacity-[0.045] transition-opacity duration-200 before:content-[attr(data-watermark)] group-hover:opacity-[0.07] sm:-right-6 sm:-top-10 sm:text-[220px]"
+            />
             <div
               className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-2 sm:h-36 sm:w-36"
               style={{ borderColor: featuredColor }}

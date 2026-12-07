@@ -8,6 +8,8 @@ export interface PositionTheme {
   label: string;
   singular: string;
   accent: string; // hex
+  /** Darker shade of accent for text and small labels: at least 4.5:1 on white and on surface-raised. */
+  accentText: string;
   description: string;
 }
 
@@ -23,6 +25,7 @@ export const POSITION_THEMES: Record<PositionSlug, PositionTheme> = {
     // against near-black specifically, with less margin for
     // contrast against the new light background.
     accent: "#3D6FCC",
+    accentText: "#2F5DB8",
     description:
       "Draft capital is king. We'll leave the intangibles to the pro scouts.",
   },
@@ -35,6 +38,7 @@ export const POSITION_THEMES: Record<PositionSlug, PositionTheme> = {
     // original #4ADE80 is the same class of pale, dark-tuned green
     // with real contrast problems as text on a light background.
     accent: "#3F8F5F",
+    accentText: "#347A50",
     description:
       "Size and speed are the biggest tells towards NFL success. Don't worry, receiving skill set is included for your PPR leagues.",
   },
@@ -46,6 +50,7 @@ export const POSITION_THEMES: Record<PositionSlug, PositionTheme> = {
     // Deepened from the original #A78BFA (a pale lavender) for the
     // same reason as QB and RB above.
     accent: "#7C5CE0",
+    accentText: "#6A48D6",
     description:
       "Production, production, production. Not much else matters, see Matt Harmon for some fun separation analytics.",
   },
@@ -55,6 +60,7 @@ export const POSITION_THEMES: Record<PositionSlug, PositionTheme> = {
     label: "Tight Ends",
     singular: "Tight End",
     accent: "#FB923C",
+    accentText: "#C2410C",
     description:
       "The best tight ends are freaks of nature. RAS plays a huge part in these grades on top of draft capital.",
   },

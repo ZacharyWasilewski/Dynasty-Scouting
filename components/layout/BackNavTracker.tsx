@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { markPopState } from "@/lib/formatPersistence";
+import { recordInSiteNav } from "@/lib/inSiteNav";
 
 const SCROLL_KEY_PREFIX = "dd-scroll:";
 const RESTORE_WINDOW_MS = 2500;
@@ -97,6 +98,22 @@ export function BackNavTracker() {
       window.requestAnimationFrame(tick);
     }
 
+    // Note which page each in-site navigation came from (see lib/inSiteNav).
+    // Wrapping pushState catches links, router.push and the search palette alike.
+    const originalPush = window.history.pushState;
+    window.history.pushState = function (this: History, ...args: Parameters<History["pushState"]>) {
+      try {
+        const target = args[2];
+        if (target !== undefined && target !== null) {
+          const next = new URL(String(target), window.location.href);
+          if (next.origin === window.location.origin) recordInSiteNav(window.location.pathname + window.location.search, next.pathname);
+        }
+      } catch {
+        // never block navigation
+      }
+      return originalPush.apply(this, args);
+    };
+
     window.addEventListener("popstate", onPopState);
     window.addEventListener("scroll", record, { passive: true });
     document.addEventListener("click", onClick, true);
@@ -104,6 +121,7 @@ export function BackNavTracker() {
       window.removeEventListener("popstate", onPopState);
       window.removeEventListener("scroll", record);
       document.removeEventListener("click", onClick, true);
+      window.history.pushState = originalPush;
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, []);

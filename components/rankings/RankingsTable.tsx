@@ -17,6 +17,7 @@ import {
   Inbox,
 } from "@/components/ui/SiteIcons";
 import { cn } from "@/lib/utils";
+import { playerMatches } from "@/lib/search";
 import { applyFormatAdjustment } from "@/lib/formatAdjustment";
 import { Badge } from "@/components/ui/Badge";
 import { TierBadge } from "@/components/rankings/TierBadge";
@@ -358,6 +359,7 @@ function RankingsTableInner({
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const advancedCount = Number(tier !== "all") + Number(stageFilter !== "all") + Number(outcomeFilter !== "all") + Number(showOutcomes) + Number(showMarket);
   const filtersActive = query.trim() !== "" || position !== "all" || advancedCount > 0 || schoolFilter !== "";
+  const anyDrafted = useMemo(() => prospects.some((p) => p.hasDraftData === true), [prospects]);
   const scopedRankMap = useMemo(() => scopedRanks(prospects, format), [prospects, format]);
   // Same threshold ClassYearContent/[year]/page.tsx already use for
   // "early watch": a class is genuinely future/devy once it's more
@@ -379,8 +381,7 @@ function RankingsTableInner({
       if (stageFilter !== "all" && evaluationStage(p) !== stageFilter) return false;
       const outcome = p.hitMiss ?? (p.finish?.toUpperCase() === "RP" ? "RP" : "unresolved");
       if (outcomeFilter !== "all" && outcome !== outcomeFilter) return false;
-      const school = (p.school ?? "").toLowerCase();
-      if (q && !p.name.toLowerCase().includes(q) && !school.includes(q)) return false;
+      if (q && !playerMatches(p, q)) return false;
       if (position !== "all" && p.position !== position) return false;
       if (tier !== "all" && displayedTier(p, format, earlyWatchMode, scoreType) !== tier) return false;
       return true;
@@ -728,11 +729,12 @@ function RankingsTableInner({
               which score is shown; the labels avoid the word "stage" here
               so the two don't read as the same control. */}
           <option value="all">All players</option>
-          <option value="dd">Drafted players</option>
+          {anyDrafted && <option value="dd">Drafted players</option>}
           <option value="preDraft">Pre-draft prospects</option>
           <option value="raw">Raw-only prospects</option>
         </FilterSelect>
-        <FilterSelect
+        {/* Outcome filters only mean something once someone in scope has been drafted. */}
+        {anyDrafted && <FilterSelect
           label="Career outcome"
           value={outcomeFilter}
           onChange={e => setResearchFilter("outcome", e.target.value)}
@@ -742,8 +744,8 @@ function RankingsTableInner({
           <option value="RP">RP · Push</option>
           <option value="MISS">Miss</option>
           <option value="unresolved">Unresolved</option>
-        </FilterSelect>
-        <label className="flex items-center gap-2"><input type="checkbox" checked={showOutcomes} onChange={e => setResearchFilter("details", e.target.checked ? "outcomes" : "all")} />Show outcomes</label>
+        </FilterSelect>}
+        {anyDrafted && <label className="flex items-center gap-2"><input type="checkbox" checked={showOutcomes} onChange={e => setResearchFilter("details", e.target.checked ? "outcomes" : "all")} />Show outcomes</label>}
         <label className="flex items-center gap-2"><input type="checkbox" checked={showMarket} onChange={e => setResearchFilter("market", e.target.checked ? "1" : "all")} />Compare to market</label>
         {showMarket && (
           <div className="flex flex-wrap items-center gap-2 text-ink-secondary">
@@ -1075,7 +1077,7 @@ function RankingsTableInner({
                         generational score (the gold-outlined Elite badge on
                         desktop) is marked here with a gold rank instead. */}
                     {showScores && isGenerationalScore(scoreValue(p)) ? (
-                      <span className="relative w-7 shrink-0 text-center font-data text-xs font-bold text-[#8A6700]" title="Generational score">
+                      <span className="relative w-7 shrink-0 text-center font-data text-xs font-bold text-gold-text" title="Generational score">
                         {pick}
                         <span aria-hidden="true" className="absolute -bottom-1 left-1/2 h-0.5 w-3.5 -translate-x-1/2 rounded-full bg-[#FACC15]" />
                       </span>

@@ -8,7 +8,7 @@ import { cn, ordinalSuffix } from "@/lib/utils";
 import { track } from "@/lib/track";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SchoolLogo } from "@/components/ui/SchoolLogo";
-import { getTierColor, getTierTextColor } from "@/lib/tiers";
+import { getTierColor, getTierTextColor, GOLD_TEXT } from "@/lib/tiers";
 import { GradeDisplay } from "@/components/profile/GradeDisplay";
 import { MobileAccordionSection } from "@/components/ui/MobileAccordionSection";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -97,7 +97,7 @@ const GRADE_COLORS: Record<string, string> = {
   A: "#2563EB",
   "B+": "#15803D",
   B: "#2F6B4A",
-  "C+": "#8A6608",
+  "C+": GOLD_TEXT,
   C: "#8A4A0A",
   "D+": "#B8460A",
   D: "#B8460A",

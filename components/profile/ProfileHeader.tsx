@@ -7,6 +7,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, type ReactNode } from "react";
 import { CheckCircle2, XCircle, MinusCircle, HelpCircle, ArrowLeft, BookOpen, ArrowRight } from "@/components/ui/SiteIcons";
 import { cn } from "@/lib/utils";
+import { inSiteFrom, backLabelFor } from "@/lib/inSiteNav";
 import { Badge } from "@/components/ui/Badge";
 import { TierBadge } from "@/components/rankings/TierBadge";
 import { TierHitRateInfo } from "@/components/profile/TierHitRateInfo";
@@ -15,7 +16,7 @@ import { GradeDisplay } from "@/components/profile/GradeDisplay";
 import { SubScoreRadar } from "@/components/profile/SubScoreRadar";
 import { DecisionSignals } from "@/components/profile/DecisionSignals";
 import { subScoreCaption } from "@/lib/subScoreCaption";
-import { getTierColor, getTierTextColor, getTierForScore, getOpportunityColor, qualitativeLabelForPercentile } from "@/lib/tiers";
+import { getTierColor, getTierTextColor, getTierForScore, getOpportunityColor, qualitativeLabelForPercentile, GOLD_TEXT } from "@/lib/tiers";
 import { subScoreSlug, subScoreDescription } from "@/lib/methodologySlugs";
 import { formatScore } from "@/lib/formatNumber";
 import { ShareLinkButton } from "@/components/ui/ShareLinkButton";
@@ -95,6 +96,12 @@ export function ProfileHeader({
   // way reading searchParams in the server component would.
   const router = useRouter();
   const pathname = usePathname();
+  // Where this profile was opened from, if from another page on the site.
+  // Read after mount: sessionStorage doesn't exist during server render.
+  const [backFrom, setBackFrom] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    setBackFrom(inSiteFrom(pathname));
+  }, [pathname]);
   const searchParams = useSearchParams();
   const formatParam = searchParams.get("format");
 
@@ -255,30 +262,21 @@ export function ProfileHeader({
       <div className="mx-auto w-full max-w-[1840px] px-3 sm:px-5 lg:px-8 xl:px-10">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <Link
-            href="/players"
+            href={backFrom ?? "/players"}
             onClick={(event) => {
-              // Came from another page on this site: go back to it exactly as
-              // it was (filters, sort and league format included).
-              try {
-                if (document.referrer && new URL(document.referrer).origin === window.location.origin && window.history.length > 1) {
-                  event.preventDefault();
-                  router.back();
-                }
-              } catch {
-                // Fall through to the plain /players link.
+              // Reached from another page on this site: step back to it exactly
+              // as it was (filters, sort, page, format and scroll position).
+              if (backFrom && window.history.length > 1) {
+                event.preventDefault();
+                router.back();
               }
             }}
             className="flex w-fit items-center gap-1.5 text-xs sm:text-[11px] text-ink-tertiary transition-colors hover:text-accent"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            {/* Shortened below sm: specifically to give the format
-                toggle beside it more breathing room at the narrowest
-                supported width (320px) — the two together were only
-                about 30px from the edge at that size. "Back" alone
-                is still an unambiguous label next to a left-pointing
-                arrow. */}
+            {/* "Back" alone below sm: to leave the format toggle beside it room at 320px. */}
             <span className="sm:hidden">Back</span>
-            <span className="hidden sm:inline">Back to Players</span>
+            <span className="hidden sm:inline">{backLabelFor(backFrom)}</span>
           </Link>
 
           {/* Moved here from inside the identity card, on request —
@@ -454,7 +452,7 @@ export function ProfileHeader({
                   ) : prospect.outcomePending ? (
                     <span className="flex items-center gap-1.5 font-mono text-xs sm:text-[11px] font-semibold uppercase tracking-wide text-ink-tertiary"><HelpCircle className="h-4 w-4" />Too early</span>
                   ) : prospect.finish?.toUpperCase() === "RP" ? (
-                    <span className="flex items-center gap-1.5 font-mono text-xs sm:text-[11px] font-semibold uppercase tracking-wide" style={{ color: "#C99700" }}><MinusCircle className="h-4 w-4" />RP</span>
+                    <span className="flex items-center gap-1.5 font-mono text-xs sm:text-[11px] font-semibold uppercase tracking-wide" style={{ color: GOLD_TEXT }}><MinusCircle className="h-4 w-4" />RP</span>
                   ) : null}
                 </div>
               )}
@@ -525,7 +523,7 @@ export function ProfileHeader({
                   // expanded after tapping one of these.
                   forceHeaderCollapse();
                 }}
-                aria-current={activeTab === id ? "page" : undefined}
+                aria-current={activeTab === id ? "location" : undefined}
                 className={cn(
                   "relative flex items-center px-0 py-4 text-xs font-medium text-ink-secondary hover:text-accent sm:py-3 sm:text-sm",
                   // Just the blue text, no underline/background — the

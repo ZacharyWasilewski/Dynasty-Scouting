@@ -69,12 +69,12 @@ export function gradeTextColorClass(grade: string | null | undefined): string {
   // for A/B/D/F, left as the one unfixed original with nothing
   // explaining why.
   //
-  // #8A6608, not the #B7860B this was first changed to: that value
+  // the shared gold-text token (#8A6700), not the #B7860B this was first changed to: that value
   // computes to only 3.05:1 against the light theme's background,
   // clearing WCAG's 3:1 large-text floor but not the 4.5:1 required
   // for normal-size text, which this renders as. Recomputed properly
   // rather than trusting a value because it was already used
   // elsewhere in the codebase for the same problem.
-  if (grade.startsWith("C")) return "text-[#8A6608]";
+  if (grade.startsWith("C")) return "text-gold-text";
   return "text-faller";
 }

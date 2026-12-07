@@ -4,22 +4,15 @@ import { useId, useMemo, useRef, useState } from "react";
 import { X, Search, Users } from "@/components/ui/SiteIcons";
 import type { Prospect } from "@/types/prospect";
 import { SchoolLogo } from "@/components/ui/SchoolLogo";
+import { playerMatchScore } from "@/lib/search";
 
 function rankResults(query: string, prospects: Prospect[], position?: string): Prospect[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
-
+  if (!query.trim()) return [];
   return prospects
     .filter((p) => !position || p.position === position)
-    .map((p) => {
-      const name = p.name.toLowerCase();
-      let score = -1;
-      if (name.startsWith(q)) score = 2;
-      else if (name.includes(q)) score = 1;
-      return { p, score };
-    })
+    .map((p) => ({ p, score: playerMatchScore(p, query, []) }))
     .filter((r) => r.score > 0)
-    .sort((a, b) => b.score - a.score || a.p.name.localeCompare(b.p.name))
+    .sort((a, b) => b.score - a.score || (a.p.ddRankSuperflex ?? 9999) - (b.p.ddRankSuperflex ?? 9999) || a.p.name.localeCompare(b.p.name))
     .slice(0, 8)
     .map((r) => r.p);
 }
@@ -66,7 +59,7 @@ export function PlayerPicker({
               onSelect(null);
               setQuery("");
             }}
-            className="shrink-0 text-ink-tertiary transition-colors duration-150 hover:text-ink"
+            className="relative shrink-0 text-ink-tertiary transition-colors duration-150 after:absolute after:-inset-3.5 after:content-[''] hover:text-ink"
             aria-label={`Clear ${label}`}
           >
             <X className="h-4 w-4" />
@@ -88,7 +81,7 @@ export function PlayerPicker({
             onKeyDown={e => { if (e.key === "Escape") { setFocused(false); return; } if (e.key === "ArrowDown") { e.preventDefault(); inputRef.current?.parentElement?.querySelector<HTMLButtonElement>("button")?.focus(); } }}
             onFocus={() => setFocused(true)}
             onBlur={(e) => { if (!e.currentTarget.parentElement?.contains(e.relatedTarget)) setFocused(false); }}
-            placeholder={disabled ? disabledHint ?? "Select the other player first" : "Search prospects"}
+            placeholder={disabled ? disabledHint ?? "Select the other player first" : positionFilter ? `Search ${positionFilter}s` : "Search prospects"}
             className="w-full border border-border-strong bg-surface py-3 pl-10 pr-4 text-base text-ink placeholder:text-ink-tertiary focus:border-accent/50 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           />
 
