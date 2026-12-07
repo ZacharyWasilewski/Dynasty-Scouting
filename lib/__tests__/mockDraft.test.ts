@@ -111,3 +111,29 @@ describe("deriveManualEntryLimit", () => {
     expect(deriveManualEntryLimit(owned, staleDefaultSlot)).not.toBe(0);
   });
 });
+
+import { overallDraftGrade, gradeForValueGain } from "@/lib/mockDraft";
+import { largestMissLabel } from "@/components/mockDraft/MockDraftResultsScreen";
+
+describe("overall draft grade (FUNC-002)", () => {
+  it("uses the per-pick scale: four at-value picks are an A", () => {
+    expect(overallDraftGrade([0, 0, 0, 0])).toBe("A");
+    expect(gradeForValueGain(0)).toBe("A");
+  });
+  it("needs no big reach for an A+", () => {
+    expect(overallDraftGrade([6, 6, 6, 0])).toBe("A+");
+    expect(overallDraftGrade([8, 8, 8, -4])).toBe("A");
+  });
+  it("matches pick boundaries below slot", () => {
+    expect(overallDraftGrade([-3, -3])).toBe("B");
+    expect(overallDraftGrade([])).toBe("—");
+  });
+});
+
+describe("largest value miss label (FUNC-001)", () => {
+  it("never prints template text", () => {
+    expect(largestMissLabel([0, 0], "Pre-Draft")).toBe("None, every pick at or above value");
+    expect(largestMissLabel([0, 2.44], "Pre-Draft")).toBe("2.4 Pre-Draft points");
+    expect(largestMissLabel([], "DD")).toBe("—");
+  });
+});

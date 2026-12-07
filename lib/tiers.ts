@@ -1,5 +1,4 @@
 import type { Tier } from "@/types/prospect";
-import { stageScale } from "@/lib/scoreScale";
 
 export interface TierDefinition {
   name: Tier;
@@ -99,31 +98,6 @@ export const getDDTierForScore = getTierForScore;
 /** Kept so call sites that pass a stage keep working; all stages share one scale. */
 export function getTierForStageScore(score: number | undefined, _stage?: string): Tier | undefined {
   return getTierForScore(score);
-}
-
-/**
- * Positional Score tiers used exclusively for historical position-page
- * hit-rate analysis. These intentionally retain the original positional
- * calibration bands and are different from the newer DD Score tiers.
- */
-const scaleBand = (min: number): number => (min === 0 ? 0 : Math.round(min * stageScale("positional") * 100) / 100);
-export const POSITIONAL_TIER_DEFINITIONS: TierDefinition[] = [
-  { name: "Elite", min: scaleBand(95), color: "#7C3AED" },
-  { name: "Blue Chip", min: scaleBand(90), color: "#2563EB" },
-  { name: "Starter", min: scaleBand(85), color: "#15803D" }, // see TIER_DEFINITIONS above
-  { name: "Flex", min: scaleBand(80), color: "#4D7C0F" },
-  { name: "Upside Shot", min: scaleBand(75), color: "#C99700" }, // see TIER_DEFINITIONS above
-  { name: "Bench", min: scaleBand(70), color: "#A85A0F" }, // see TIER_DEFINITIONS above for the contrast fix reasoning
-  { name: "Taxi Squad", min: scaleBand(60), color: "#EA580C" },
-  { name: "Roster Clogger", min: scaleBand(0), color: "#B91C1C" }, // see TIER_DEFINITIONS above
-];
-
-export function getPositionalTierForScore(score: number | undefined): Tier | undefined {
-  if (score === undefined) return undefined;
-  for (const t of POSITIONAL_TIER_DEFINITIONS) {
-    if (score >= t.min) return t.name;
-  }
-  return undefined;
 }
 
 /**

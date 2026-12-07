@@ -419,6 +419,33 @@ export function formatPick(overall: number, teams: number): string {
   return `${round}.${String(slot).padStart(2, "0")}`;
 }
 
+/** Letter for a value gain against slot expectation. Shared by each pick and the overall draft grade. */
+export function gradeForValueGain(valueGain: number): string {
+  return valueGain >= 3 ? "A+" :
+    valueGain >= 0 ? "A" :
+    valueGain >= -1 ? "A-" :
+    valueGain >= -2.5 ? "B+" :
+    valueGain >= -4 ? "B" :
+    valueGain >= -6 ? "B-" :
+    valueGain >= -8 ? "C+" :
+    valueGain >= -12 ? "C" :
+    valueGain >= -16 ? "C-" :
+    valueGain >= -20 ? "D" : "F";
+}
+
+/**
+ * Whole-draft grade on the same scale as each pick, from the average gain.
+ * An A+ also needs no single pick worse than 2.5 points below its slot, so
+ * one big reach can't hide behind a strong average.
+ */
+export function overallDraftGrade(gains: number[]): string {
+  if (gains.length === 0) return "—";
+  const avg = gains.reduce((sum, g) => sum + g, 0) / gains.length;
+  const grade = gradeForValueGain(avg);
+  if (grade === "A+" && Math.min(...gains) < -2.5) return "A";
+  return grade;
+}
+
 export function getPickGrade(
   picked: Prospect,
   expectedScore: number | undefined,
@@ -431,17 +458,7 @@ export function getPickGrade(
   // Draft grades are based on value gained/lost relative to the DD value
   // expected at that exact draft slot. A+ requires meaningful value gained;
   // drafting exactly at slot value (0.0 gain) earns an A.
-  const grade =
-    valueGain >= 3 ? "A+" :
-    valueGain >= 0 ? "A" :
-    valueGain >= -1 ? "A-" :
-    valueGain >= -2.5 ? "B+" :
-    valueGain >= -4 ? "B" :
-    valueGain >= -6 ? "B-" :
-    valueGain >= -8 ? "C+" :
-    valueGain >= -12 ? "C" :
-    valueGain >= -16 ? "C-" :
-    valueGain >= -20 ? "D" : "F";
+  const grade = gradeForValueGain(valueGain);
 
   // Retain scoreGap for the existing results callout, but it now represents
   // the magnitude of value missed relative to the expected slot value.

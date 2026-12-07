@@ -41,6 +41,8 @@ import {
   getCommunityFormatKey,
   getCommunityFormatLabel,
   getPickGrade,
+  overallDraftGrade,
+  MOCK_MAX_ROUNDS,
   computeDDValueCaptured,
   getScoreForFormat,
   getTierForFormat,
@@ -580,7 +582,7 @@ export function MockDraftExperience({
   // draftComplete here a genuine runtime ReferenceError (a `const`
   // accessed before its own declaration, JavaScript's temporal dead
   // zone). Caught and fixed before this ever shipped.
-  const MAX_ROUNDS = 4;
+  const MAX_ROUNDS = MOCK_MAX_ROUNDS;
   const draftComplete = currentOverall > Math.min(initialProspects.length, teams * MAX_ROUNDS);
   useEffect(() => {
     if (!draftComplete) return;
@@ -1099,39 +1101,7 @@ export function MockDraftExperience({
     return rows;
   }, [picks, prospectById, settings, sortedProspects]);
 
-  const overallGrade = useMemo(() => {
-    if (!gradeRows.length) return "—";
-    const totalGain = gradeRows.reduce((sum, row) => sum + row.valueGain, 0);
-    const avgGain = totalGain / gradeRows.length;
-    const worstGain = Math.min(...gradeRows.map((row) => row.valueGain));
-
-    // A full-draft grade rewards total value gained and consistency.
-    // A negative total value can never receive better than an A-.
-    // A+ requires meaningful positive value on average AND no major value miss.
-    if (totalGain < 0) {
-      if (avgGain >= -1) return "A-";
-      if (avgGain >= -2.5) return "B+";
-      if (avgGain >= -4) return "B";
-      if (avgGain >= -6) return "B-";
-      if (avgGain >= -8) return "C+";
-      if (avgGain >= -12) return "C";
-      if (avgGain >= -16) return "C-";
-      if (avgGain >= -20) return "D";
-      return "F";
-    }
-
-    if (avgGain >= 2.5 && worstGain >= -2.5) return "A+";
-    if (avgGain >= 1) return "A";
-    if (avgGain >= 0) return "A-";
-    if (avgGain >= -1) return "A-";
-    if (avgGain >= -2.5) return "B";
-    if (avgGain >= -4) return "B-";
-    if (avgGain >= -6) return "C+";
-    if (avgGain >= -8) return "C";
-    if (avgGain >= -12) return "C-";
-    if (avgGain >= -16) return "D";
-    return "F";
-  }, [gradeRows]);
+  const overallGrade = useMemo(() => overallDraftGrade(gradeRows.map((row) => row.valueGain)), [gradeRows]);
 
   const ddValueCaptured = useMemo(() => computeDDValueCaptured(
     gradeRows, initialProspects, picks, qbFormat, teFormat

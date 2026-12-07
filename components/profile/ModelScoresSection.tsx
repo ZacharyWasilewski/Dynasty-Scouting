@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { SectionHeading } from "@/components/layout/SectionHeading";
 import { GENERATIONAL_MIN } from "@/lib/scoreDisplay";
 import { ScoreRing } from "@/components/profile/ScoreRing";
-import { getTierColor, getPositionalTierForScore } from "@/lib/tiers";
+import { getTierColor, getTierForScore } from "@/lib/tiers";
 import { scoreAtStage } from "@/lib/scoreStage";
 import { applyFormatAdjustment } from "@/lib/formatAdjustment";
 import { getDDScore, type LeagueFormat } from "@/lib/ddScore";
@@ -109,8 +109,9 @@ export function ModelScoresSection({
     dd: "The final Dynasty Database Score, which calibrates the core positional grade against historical outcomes.",
   };
 
-  const stageColor = (score: number) =>
-    getTierColor(getPositionalTierForScore(score) ?? "Roster Clogger");
+  // Same tier bands as every tier badge on the site, so a stage's colour
+  // never disagrees with the tier label shown for that score.
+  const stageColor = (score: number) => getTierColor(getTierForScore(score) ?? "Roster Clogger");
 
   return (
     <section id="class-progression" className="scroll-mt-[calc(var(--nav-offset)+56px)] border-b border-border bg-surface py-7 sm:py-8">
