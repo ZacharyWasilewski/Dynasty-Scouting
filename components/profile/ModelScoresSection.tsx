@@ -46,12 +46,15 @@ function formatFromParam(value: string | null): LeagueFormat {
 export function ModelScoresSection({
   prospect,
   classPool = [],
+  format: formatOverride,
 }: {
   prospect: Prospect;
   classPool?: Prospect[];
+  /** Used where there is no ?format= in the URL (the Mock Draft card). */
+  format?: LeagueFormat;
 }) {
   const searchParams = useSearchParams();
-  const format = formatFromParam(searchParams.get("format"));
+  const format = formatOverride ?? formatFromParam(searchParams.get("format"));
 
   const rawScore = scoreAtStage(prospect, "raw", format);
   const preDraftScore = scoreAtStage(prospect, "preDraft", format);

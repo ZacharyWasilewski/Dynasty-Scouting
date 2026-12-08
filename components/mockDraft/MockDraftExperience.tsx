@@ -2001,6 +2001,7 @@ export function MockDraftExperience({
                       communityDiff={pickDiff}
                       qbFormat={qbFormat}
                       teFormat={teFormat}
+                      classPool={initialProspects}
                     />
                   </div>
                   {/* An available (not yet drafted) player can still be

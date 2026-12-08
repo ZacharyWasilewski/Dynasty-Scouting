@@ -78,11 +78,14 @@ function getProjectionPrecision(windowSize: number) {
 
 export function DraftProjection({
   projectionsByFormat,
+  format: formatOverride,
 }: {
   projectionsByFormat: Record<LeagueFormat, DraftProjectionResult>;
+  /** Used where there is no ?format= in the URL (the Mock Draft card). */
+  format?: LeagueFormat;
 }) {
   const searchParams = useSearchParams();
-  const format = selectedFormatFromParam(searchParams.get("format"));
+  const format = formatOverride ?? selectedFormatFromParam(searchParams.get("format"));
   const projection = projectionsByFormat[format];
   const color = projection.tier ? getTierColor(projection.tier) : "var(--color-accent)";
 

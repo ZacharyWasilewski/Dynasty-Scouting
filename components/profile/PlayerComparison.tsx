@@ -4,6 +4,7 @@ import { Monogram } from "@/components/ui/Monogram";
 import { scoreAtStage, sharedScoreStage } from "@/lib/scoreStage";
 import { DialogSurface } from "@/components/ui/DialogSurface";
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { X, Users, User, CheckCircle2, XCircle, MinusCircle, HelpCircle } from "@/components/ui/SiteIcons";
@@ -75,11 +76,14 @@ export function PlayerComparison({
   similar,
   allProspects,
   weights = {},
+  format: formatOverride,
 }: {
   current: Prospect;
   similar: Prospect[];
   allProspects?: Prospect[];
   weights?: Record<string, number>;
+  /** Used where there is no ?format= in the URL (the Mock Draft card). */
+  format?: LeagueFormat;
 }) {
   const [comparing, setComparing] = useState<Prospect | null>(null);
   // Real, confirmed mismatch this fixes: this used to read the
@@ -93,12 +97,12 @@ export function PlayerComparison({
   // URL param ProfileHeader does, so both are guaranteed to agree.
   const searchParams = useSearchParams();
   const formatParam = searchParams.get("format");
-  const format: LeagueFormat =
-    formatParam === "1qb" ? "1QB" :
+  const format: LeagueFormat = formatOverride ??
+    (formatParam === "1qb" ? "1QB" :
     formatParam === "sf" ? "SUPERFLEX" :
     formatParam === "1qb-tep" ? "1QB_TEP" :
     formatParam === "sf-tep" ? "SUPERFLEX_TEP" :
-    "SUPERFLEX";
+    "SUPERFLEX");
 
   const dynamicSimilar = useMemo(
     () => allProspects
@@ -220,8 +224,10 @@ export function PlayerComparison({
         </div>
       )}
 
-      {comparing && (
-        <DialogSurface onClose={() => setComparing(null)} aria-label="Player comparison"  className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      {/* Portaled to <body> so it also works inside another dialog (the
+          Mock Draft player card), whose scroll box would otherwise trap it. */}
+      {comparing && typeof document !== "undefined" && createPortal(
+        <DialogSurface onClose={() => setComparing(null)} aria-label="Player comparison"  className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-void/80 backdrop-blur-sm" onClick={() => setComparing(null)} />
           <div className="relative z-10 max-h-[85dvh] overflow-y-auto w-full max-w-lg border border-border-strong bg-surface p-6 shadow-xl sm:p-8">
             <button
@@ -241,7 +247,8 @@ export function PlayerComparison({
               <ComparisonPanel current={current} other={comparing} format={format} />
             </div>
           </div>
-        </DialogSurface>
+        </DialogSurface>,
+        document.body,
       )}
     </div>
   );

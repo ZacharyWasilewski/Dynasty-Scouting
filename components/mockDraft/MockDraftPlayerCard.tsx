@@ -1,5 +1,18 @@
+"use client";
+
 import { tierHistoryLabel } from "@/lib/scoreStage";
 import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ModelScoresSection } from "@/components/profile/ModelScoresSection";
+import { PlayerComparison } from "@/components/profile/PlayerComparison";
+import { DraftProjection } from "@/components/profile/DraftProjection";
+import { CollegeStatsSection } from "@/components/profile/CollegeStatsSection";
+import type { DraftProjectionResult } from "@/lib/draftProjection";
+import type { LeagueFormat } from "@/lib/ddScore";
+import type { CollegeSeasonRow } from "@/lib/collegeStatsModel";
+import { playerHref } from "@/lib/playerLinks";
+import { Loader2 } from "@/components/ui/SiteIcons";
 import type { Prospect, Tier } from "@/types/prospect";
 import type { MockQBFormat, MockTEFormat } from "@/lib/mockDraft";
 import { mockLeagueFormat } from "@/lib/mockDraft";
@@ -45,6 +58,7 @@ export function MockDraftPlayerCard({
   communityDiff,
   qbFormat,
   teFormat,
+  classPool = [],
 }: {
   prospect: Prospect;
   rank: number | string;
@@ -56,7 +70,22 @@ export function MockDraftPlayerCard({
   communityDiff: number | null;
   qbFormat: MockQBFormat;
   teFormat: MockTEFormat;
+  /** The draft class, for the Progression tab's class ranks. */
+  classPool?: Prospect[];
 }) {
+  const format: LeagueFormat = mockLeagueFormat(qbFormat, teFormat);
+  const [tab, setTab] = useState<CardTab>("overview");
+  const extra = useProfileExtras(prospect.id, format, tab !== "overview");
+  useEffect(() => setTab("overview"), [prospect.id]);
+
+  const tabs: { id: CardTab; label: string }[] = [
+    { id: "overview", label: "Overview" },
+    { id: "progression", label: "Progression" },
+    { id: "comps", label: "Comps" },
+    { id: "stats", label: "Stats" },
+    { id: "draft", label: "Draft" },
+  ];
+
   return (
     <div>
       {/* Rebuilt to genuinely match the real profile page's own
@@ -135,6 +164,63 @@ export function MockDraftPlayerCard({
         </div>
       </div>
 
+      <div role="tablist" aria-label="Player details" className="mt-4 flex gap-1 overflow-x-auto rounded-xl bg-surface-raised p-[3px] [scrollbar-width:none]">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            onClick={(e) => { setTab(t.id); e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" }); }}
+            className={cn(
+              "min-h-9 flex-1 shrink-0 whitespace-nowrap rounded-[9px] px-2 py-1.5 text-xs font-semibold transition-colors duration-150 sm:px-3 sm:text-[13px]",
+              tab === t.id ? "bg-surface text-accent shadow-[0_1px_3px_rgba(15,23,42,0.08)]" : "text-ink-secondary"
+            )}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab !== "overview" && (
+        <div className="-mx-5 mt-2 sm:-mx-7">
+          {tab === "progression" ? (
+            <ModelScoresSection prospect={prospect} classPool={classPool} format={format} />
+          ) : extra.state === "loading" ? (
+            <div className="flex items-center justify-center gap-2 py-12 text-xs text-ink-tertiary">
+              <Loader2 className="h-4 w-4 animate-spin" /> Loading…
+            </div>
+          ) : extra.state === "error" || !extra.data ? (
+            <p className="px-5 py-10 text-center text-xs text-ink-secondary sm:px-7">Couldn’t load this right now. Try again in a moment.</p>
+          ) : tab === "comps" ? (
+            extra.data.similar.length > 0 ? (
+              <div className="px-5 py-4 sm:px-7">
+                <PlayerComparison current={prospect} similar={extra.data.similar} weights={extra.data.weights} format={format} />
+              </div>
+            ) : (
+              <p className="px-5 py-10 text-center text-xs text-ink-secondary sm:px-7">No close comps for this player yet.</p>
+            )
+          ) : tab === "stats" ? (
+            extra.data.collegeStats.length > 0 ? (
+              <CollegeStatsSection prospect={prospect} rows={extra.data.collegeStats} />
+            ) : (
+              <p className="px-5 py-10 text-center text-xs text-ink-secondary sm:px-7">No college stats on record for this player yet.</p>
+            )
+          ) : (
+            <div className="px-5 py-4 sm:px-7">
+              <DraftProjection projectionsByFormat={extra.data.draftProjectionByFormat} format={format} />
+            </div>
+          )}
+          <div className="px-5 pb-1 pt-3 sm:px-7">
+            <Link href={playerHref(prospect.id, format)} target="_blank" className="text-xs font-semibold text-accent hover:underline">
+              Open full profile in a new tab ↗
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {tab === "overview" && (
+      <>
       <div className="-mx-5 mt-4 sm:-mx-7">
         <DecisionSignals subScores={prospect.subScores} />
       </div>
@@ -197,6 +283,48 @@ export function MockDraftPlayerCard({
         {prospect.draftProjection?.range && <p><span className="text-ink-tertiary">Draft projection:</span> {prospect.draftProjection.range}</p>}
         {prospect.summary && <p className="line-clamp-4"><span className="text-ink-tertiary">Summary:</span> {prospect.summary}</p>}
       </div>
+      </>
+      )}
     </div>
   );
+}
+
+type CardTab = "overview" | "progression" | "comps" | "stats" | "draft";
+
+interface ProfileExtras {
+  similar: Prospect[];
+  weights: Record<string, number>;
+  draftProjectionByFormat: Record<LeagueFormat, DraftProjectionResult>;
+  collegeStats: CollegeSeasonRow[];
+}
+
+// Session cache so reopening a player (or switching tabs) doesn't refetch.
+const extrasCache = new Map<string, ProfileExtras>();
+
+/** Comps, college stats and draft projection, loaded the first time a
+ *  tab that needs them is opened (never during the draft otherwise). */
+function useProfileExtras(id: string, format: LeagueFormat, wanted: boolean) {
+  const key = `${id}|${format}`;
+  const [state, setState] = useState<{ key: string; state: "idle" | "loading" | "ready" | "error"; data?: ProfileExtras }>(() =>
+    extrasCache.has(key) ? { key, state: "ready", data: extrasCache.get(key) } : { key, state: "idle" }
+  );
+  useEffect(() => {
+    if (!wanted) return;
+    const cached = extrasCache.get(key);
+    if (cached) {
+      setState({ key, state: "ready", data: cached });
+      return;
+    }
+    let cancelled = false;
+    setState({ key, state: "loading" });
+    fetch(`/api/prospects/${encodeURIComponent(id)}/profile?format=${format}`)
+      .then((r) => { if (!r.ok) throw new Error("load"); return r.json(); })
+      .then((d: ProfileExtras) => {
+        extrasCache.set(key, d);
+        if (!cancelled) setState({ key, state: "ready", data: d });
+      })
+      .catch(() => { if (!cancelled) setState({ key, state: "error" }); });
+    return () => { cancelled = true; };
+  }, [id, format, key, wanted]);
+  return state.key === key ? state : { key, state: wanted ? ("loading" as const) : ("idle" as const), data: undefined };
 }
