@@ -89,13 +89,21 @@ export function AvailabilityOutlook({
     <div className="border-t border-border bg-surface px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-semibold text-ink-secondary">Who could last to my next pick?</p>
-        <button type="button" onClick={run} className="rounded-[10px] border border-border-strong px-3 py-1.5 text-xs font-semibold text-ink-secondary transition-colors duration-150 hover:border-accent/50 hover:text-accent">
-          {outlook ? "Re-run" : "Estimate"}
-        </button>
+        <div className="flex items-center gap-2">
+          {(outlook || none) && (
+            <button type="button" onClick={() => { setOutlook(null); setNone(false); }} className="rounded-[10px] px-3 py-1.5 text-xs font-semibold text-ink-tertiary transition-colors duration-150 hover:text-ink">
+              Hide
+            </button>
+          )}
+          <button type="button" onClick={run} className="rounded-[10px] border border-border-strong px-3 py-1.5 text-xs font-semibold text-ink-secondary transition-colors duration-150 hover:border-accent/50 hover:text-accent">
+            {outlook ? "Re-run" : "Estimate"}
+          </button>
+        </div>
       </div>
       {none && <p className="mt-2 text-xs text-ink-tertiary">You have no later pick in this draft to estimate.</p>}
       {outlook && (
-        <div className="mt-3">
+        // Capped on phones so the player list below always stays reachable.
+        <div className="mt-3 max-h-[34vh] overflow-y-auto overscroll-contain lg:max-h-none lg:overflow-visible">
           <p className="text-[11px] text-ink-tertiary">
             Chance each player is still on the board at {formatPick(outlook.targetOverall, settings.teams)}, after {outlook.picksBetween} computer pick{outlook.picksBetween === 1 ? "" : "s"} ({outlook.runs} simulations).
             {outlook.assumedUserPickId && byId.get(outlook.assumedUserPickId) ? ` Assumes you take ${byId.get(outlook.assumedUserPickId)?.name} now.` : ""}

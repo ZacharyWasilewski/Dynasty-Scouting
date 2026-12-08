@@ -1529,7 +1529,7 @@ export function MockDraftExperience({
             </div>
           </div>
 
-          <div ref={draftBoardScrollRef} className="mock-board-scroll min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth lg:h-auto lg:max-h-[calc(100vh-17rem)] lg:overflow-auto">
+          <div ref={draftBoardScrollRef} className="mock-board-scroll min-h-0 flex-1 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth lg:h-auto lg:max-h-[calc(100vh-17rem)] lg:overflow-auto">
             {/* Reverted the grid-line extension entirely, not just
                 toned it down — reported directly, correctly: even
                 without fake pick data, continuing the grid's own
@@ -1549,24 +1549,14 @@ export function MockDraftExperience({
               style={{ minWidth: `calc(${teams} * var(--mock-col-width))` }}
             >
               <div className="mock-draft-grid grid border-b border-border" style={{ gridTemplateColumns: `repeat(${teams}, var(--mock-col-width))` }}>
-                {/* snap-start here, not on some wrapping "column" div —
-                    this is a CSS grid, so a team's own picks are
-                    separate cells sharing a grid-column position, not
-                    nested inside one discrete column element. The
-                    header cell is the one real per-team DOM node,
-                    positioned by the grid at the correct horizontal
-                    spot, so it's what the browser's native scroll-snap
-                    aligns to. Genuine native scroll-snap, not a custom
-                    touch handler — swiping between teams now settles
-                    cleanly on a column edge instead of stopping at
-                    whatever arbitrary position momentum happened to
-                    leave it at. */}
+                {/* No scroll-snap: the board scrolls freely between teams,
+                    like Sleeper's (snapping made long swipes slower). */}
                 {Array.from({ length: teams }, (_, i) => i + 1).map((team) => (
-                  <div key={team} className={cn("snap-start border-b border-r border-border bg-surface-raised px-1.5 py-1.5", team === slot && "mock-user-draft-column bg-accent/5")}>
+                  <div key={team} className={cn("border-b border-r border-border bg-surface-raised px-1.5 py-1.5", team === slot && "mock-user-draft-column bg-accent/5")}>
                     <div className="flex items-center justify-between gap-2">
                       <span className="flex min-w-0 items-center gap-2">
                         <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-data text-[11px] font-semibold", team === slot ? "border-accent bg-accent/10 text-accent" : "border-border-strong bg-surface-raised text-ink-tertiary")}>{team}</span>
-                        <span className="truncate text-[11px] font-semibold text-ink-secondary">Team {team}</span>
+                        <span className="truncate text-[11px] font-semibold text-ink-secondary max-md:hidden">Team {team}</span>
                       </span>
                       {team === slot && <span className="text-[11px] text-accent">You</span>}
                     </div>
@@ -1630,7 +1620,7 @@ export function MockDraftExperience({
                             <span className={cn("absolute left-0 top-0 inline-flex rounded-[4px] border px-1 py-px font-mono text-[10px] font-semibold leading-tight", POSITION_CLASS[player.position])}>{player.position}</span>
                             <div className="min-w-0 flex-1 lg:pr-16">
                               <p className="line-clamp-2 break-words text-[11px] font-semibold leading-[1.15] text-ink">{player.name}</p>
-                              <p className="mt-1 font-data text-[11px] font-semibold" style={{ color: pickTier ? getTierTextColor(pickTier) : undefined }}>{tierHistoryLabel(player, "mock")} {getScoreForFormat(player, qbFormat, teFormat)?.toFixed(1) ?? "TBD"}</p>
+                              <p className="mt-1 font-data text-[11px] font-semibold" style={{ color: pickTier ? getTierTextColor(pickTier) : undefined }}><span className="max-md:hidden">{tierHistoryLabel(player, "mock")} </span>{getScoreForFormat(player, qbFormat, teFormat)?.toFixed(1) ?? "TBD"}</p>
                             </div>
                             {player.photoUrl && (
                               <Image
@@ -1639,7 +1629,7 @@ export function MockDraftExperience({
                                 width={24}
                                 height={24}
                                 unoptimized
-                                className="h-6 w-6 shrink-0 rounded-full object-cover opacity-90 lg:absolute lg:bottom-2 lg:right-2 lg:h-12 lg:w-12"
+                                className="h-6 w-6 shrink-0 rounded-full object-cover opacity-90 max-md:hidden lg:absolute lg:bottom-2 lg:right-2 lg:h-12 lg:w-12"
                               />
                             )}
                           </div>

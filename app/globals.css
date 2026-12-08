@@ -638,8 +638,9 @@
        for desktop, where there's room to spare; at mobile widths it
        makes every cell look squat and stretched rather than
        balanced. Narrower here only; desktop keeps its original
-       142px default from :root above, unaffected by this override. */
-    --mock-col-width: 116px;
+       142px default from :root above, unaffected by this override.
+       84px fits about 4.5 teams on a phone, like Sleeper's board. */
+    --mock-col-width: 84px;
   }
 
   html:has(.mock-draft-shell),
