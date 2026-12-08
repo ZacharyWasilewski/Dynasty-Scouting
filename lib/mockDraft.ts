@@ -581,8 +581,12 @@ export function simulateAvailability(args: {
   const picksBetween = Math.max(0, targetOverall - startOverall);
   const stillThere = new Map<string, number>(pool.map((p) => [p.id, 0]));
 
+  // Same weights as getSelectionWeight, computed for the board at once
+  // (see createWeigher) so a few hundred runs finish in a blink.
+  const weigher = createWeigher(pool, settings, community, ddRankMap);
   const pickOnce = (list: Prospect[], overall: number): Prospect | undefined => {
-    const weighted = list.map((p) => ({ p, w: getSelectionWeight(p, list, settings, community, overall, ddRankMap) })).filter((x) => x.w > 0);
+    const ws = weigher.weights(list, overall);
+    const weighted = list.map((p, i) => ({ p, w: ws[i]! })).filter((x) => x.w > 0);
     if (!weighted.length) return [...list].sort((a, b) => rankOf(a) - rankOf(b))[0];
     const total = weighted.reduce((sum, x) => sum + x.w, 0);
     let r = rng() * total;
@@ -607,5 +611,138 @@ export function simulateAvailability(args: {
     runs,
     assumedUserPickId,
     estimates: pool.map((p) => ({ playerId: p.id, probability: (stillThere.get(p.id) ?? 0) / runs })),
+  };
+}
+
+// ---- Fast board weights ---------------------------------------------------
+
+/**
+ * The same numbers getSelectionWeight (lib/mockDraft.ts) gives every
+ * available player, computed for the whole board at once.
+ *
+ * getSelectionWeight re-scans the full board for each candidate (to find the
+ * best-ranked player, top tier, max value), so one pick costs n² work and a
+ * few hundred simulated drafts take seconds on a phone. Here those board-wide
+ * values are found once per pick and every per-player value is cached up
+ * front, so the weights are identical but a pick costs n.
+ * lib/__tests__/fastWeights.test.ts checks equality for every engine.
+ */
+export function createWeigher(
+  pool: Prospect[],
+  settings: MockSettings,
+  community?: Map<string, CommunityPlayer>,
+  ddRankMap?: Map<string, number>
+) {
+  const { qbFormat, teFormat } = settings;
+  const info = new Map(
+    pool.map((p) => {
+      const c = community?.get(normalizePlayerName(p.name));
+      return [
+        p.id,
+        {
+          rank: ddRankMap?.get(p.id) ?? getRankForFormat(p, qbFormat, teFormat) ?? 999999,
+          score: getScoreForFormat(p, qbFormat, teFormat),
+          tierIndex: TIER_ORDER[getTierForFormat(p, qbFormat, teFormat) ?? "Roster Clogger"] ?? 99,
+          community: c && Number.isFinite(c.rank) ? c : undefined,
+        },
+      ];
+    })
+  );
+
+  function ddWeights(available: Prospect[], overallPick: number): number[] {
+    const round = Math.floor((overallPick - 1) / settings.teams) + 1;
+    let best: { rank: number; score: number; tierIndex: number } | undefined;
+    for (const p of available) {
+      const e = info.get(p.id)!;
+      if (e.score === undefined) continue;
+      if (!best || e.rank < best.rank) best = { rank: e.rank, score: e.score, tierIndex: e.tierIndex };
+    }
+    return available.map((p) => {
+      const e = info.get(p.id)!;
+      if (e.score === undefined || !best) return 0;
+      const tierGap = Math.max(0, e.tierIndex - best.tierIndex);
+      const rankGap = Math.max(0, e.rank - best.rank);
+      const scoreGap = Math.max(0, best.score - e.score);
+      if (rankGap > 8) return 0;
+      if (tierGap >= 2) return 0;
+      if (tierGap === 1 && (rankGap > 2 || scoreGap > 2.0)) return 0;
+      if (rankGap > 5 && scoreGap > 1.0) return 0;
+      if (rankGap > 3 && scoreGap > 1.75) return 0;
+      if (round === 1 && rankGap > 4) return 0;
+      if (round === 1 && scoreGap > 10) return 0;
+      if (scoreGap >= 20) return 0;
+      const rankWeight = Math.exp(-Math.pow(rankGap / 2.0, 1.38));
+      const scoreWeight = Math.exp(-Math.pow(scoreGap / 3.4, 2.0));
+      let weight = Math.pow(rankWeight, 0.72) * Math.pow(scoreWeight, 0.28);
+      if (tierGap === 1) {
+        weight *= 0.012;
+        if (round === 1) weight *= 0.25;
+      }
+      if (qbFormat === "SUPERFLEX" && p.position === "QB") weight *= 1.24;
+      if (qbFormat === "1QB" && p.position === "QB") weight *= 0.84;
+      if (teFormat === "TEP" && p.position === "TE") weight *= 1.08;
+      return Math.max(weight, 0.000001);
+    });
+  }
+
+  function communityWeights(available: Prospect[], overallPick: number): number[] {
+    let bestRank = Infinity;
+    let bestRankedValue: number | undefined;
+    let bestTier = Infinity;
+    let maxValue = 0;
+    let any = false;
+    for (const p of available) {
+      const c = info.get(p.id)!.community;
+      if (!c) continue;
+      any = true;
+      if (c.rank < bestRank) {
+        bestRank = c.rank;
+        bestRankedValue = c.value;
+      }
+      bestTier = Math.min(bestTier, c.tier ?? 99);
+      maxValue = Math.max(maxValue, c.value ?? 0);
+    }
+    return available.map((p) => {
+      const cp = info.get(p.id)!.community;
+      if (!cp || !any) return 0;
+      const rankGap = Math.max(0, cp.rank - bestRank);
+      const tierGap = Math.max(0, (cp.tier ?? 99) - bestTier);
+      if (
+        rankGap > 0 &&
+        Number.isFinite(bestRankedValue) &&
+        Number.isFinite(cp.value) &&
+        (bestRankedValue as number) - (cp.value as number) > 1000
+      ) {
+        return 0;
+      }
+      if (tierGap >= 2) return 0;
+      let weight = Math.exp(-Math.pow(rankGap / 3.8, 1.42));
+      if (tierGap === 1) {
+        weight *= 0.035;
+        weight *= Math.exp(-rankGap / 4.5);
+      }
+      if (overallPick <= settings.teams && tierGap === 1) weight *= 0.5;
+      if (maxValue > 0 && (cp.value ?? 0) > 0) {
+        weight *= 0.82 + 0.28 * Math.pow((cp.value ?? 0) / maxValue, 0.9);
+      }
+      if (qbFormat === "SUPERFLEX" && p.position === "QB") weight *= 1.40;
+      if (qbFormat === "1QB" && p.position === "QB") weight *= 0.64;
+      if (teFormat === "TEP" && p.position === "TE") weight *= 1.16;
+      return Math.max(weight, 0.000001);
+    });
+  }
+
+  return {
+    rankOf: (p: Prospect) => info.get(p.id)?.rank ?? 999999,
+    /** Weights in the same order as `available`. */
+    weights(available: Prospect[], overallPick: number): number[] {
+      if (settings.engine === "COMMUNITY") return communityWeights(available, overallPick);
+      if (settings.engine === "BLEND") {
+        const dd = ddWeights(available, overallPick);
+        const market = communityWeights(available, overallPick);
+        return dd.map((w, i) => 0.5 * w + 0.5 * market[i]!);
+      }
+      return ddWeights(available, overallPick);
+    },
   };
 }
