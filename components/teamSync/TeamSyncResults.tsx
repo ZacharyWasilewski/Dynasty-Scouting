@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight } from "@/components/ui/SiteIcons";
@@ -239,49 +238,6 @@ function heroLine(label: string, pct: number): string {
   return `A coin flip at ${label}: there in ${pct}% of simulated drafts.`;
 }
 
-function FullTargets({ result, href }: { result: NeedsResult; href: (id: string) => string }) {
-  if (result.recommendations.length === 0) {
-    return <p className="mt-3 text-sm text-ink-secondary">Every position on your roster is at the 66th percentile or better in this league.</p>;
-  }
-  return (
-    <div className="mt-2 space-y-5">
-      {result.recommendations.map((group) => (
-        <div key={group.position}>
-          <p className="flex items-center gap-2 pt-2 text-sm font-semibold text-ink">
-            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: POSITION_COLOR[group.position] }} />
-            {group.position}
-            <span className="font-mono text-[11px] font-normal text-ink-tertiary">{ordinalSuffix(group.need.percentile)} percentile in your league</span>
-          </p>
-          <div className="mt-1">
-            {group.prospects.map((p, i) => (
-              <PlayerRow key={p.id} player={fromRecommendation(p, result)} href={href(p.id)} rank={i + 1} />
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function SeeAll({ result, href, label }: { result: NeedsResult; href: (id: string) => string; label: string }) {
-  const [open, setOpen] = useState(false);
-  if (result.recommendations.length === 0) return null;
-  return (
-    <div className="mt-2 border-t border-border">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between py-3.5 text-sm font-semibold text-accent"
-      >
-        {open ? "Hide full target list" : label}
-        <ArrowRight className={cn("h-4 w-4 transition-transform duration-150", open && "rotate-90")} />
-      </button>
-      {open && <FullTargets result={result} href={href} />}
-    </div>
-  );
-}
-
 function WaiverList({ waivers, href, limit }: { waivers: PlanWaiver[]; href: (id: string) => string; limit: number }) {
   return (
     <div className="mt-1">
@@ -351,7 +307,6 @@ function DraftTargets({ result, href }: { result: NeedsResult; href: (id: string
             <PlayerRow key={p.id} player={fromRecommendation(p, result)} href={href(p.id)} rank={i + 1} />
           ))}
         </div>
-        <SeeAll result={result} href={href} label="See all targets" />
       </section>
     );
   }
@@ -485,13 +440,6 @@ function DraftTargets({ result, href }: { result: NeedsResult; href: (id: string
         );
       })}
 
-      {plan.outOfReach.length > 0 && (
-        <div className="mt-4 rounded-xl bg-surface-raised p-3 text-xs leading-relaxed text-ink-secondary">
-          <span className="font-semibold text-ink">{plan.hasFirst ? "Out of reach with your picks:" : "Out of reach without a 1st:"}</span>{" "}
-          {joinList(plan.outOfReach.map((p) => p.name))} {plan.outOfReach.length > 1 ? "go" : "goes"} before {firstLabel} in nearly every simulated draft.
-        </div>
-      )}
-
       {plan.waivers.length > 0 && (
         <>
           <p className={cn(EYEBROW, "mt-5")}>Waiver targets</p>
@@ -502,7 +450,6 @@ function DraftTargets({ result, href }: { result: NeedsResult; href: (id: string
         </>
       )}
 
-      <SeeAll result={result} href={href} label={`See all ${pos} targets`} />
       {footnote}
     </section>
   );

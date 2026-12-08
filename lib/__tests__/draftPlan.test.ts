@@ -119,12 +119,12 @@ describe("buildDraftPlan", () => {
     expect(p.hasFirst).toBe(false);
     expect(p.slotSource).toBe("current");
     expect(p.picks.map((x) => x.label)).toEqual(["2.10", "3.10", "4.10"]);
-    // The top WR is out of reach at 2.10.
-    expect(p.outOfReach[0]?.name).toBe("Player 2027 2");
     expect(p.picks[0]!.bestBet).not.toBeNull();
     expect(p.picks[0]!.bestBet!.availablePct).toBeGreaterThanOrEqual(30);
     expect(p.picks[0]!.bestBet!.position).toBe("WR");
-    expect(p.outOfReach.map((x) => x.id)).not.toContain(p.picks[0]!.bestBet!.id);
+    // The top WR is gone by 2.10, so he's never offered there.
+    expect(p.picks[0]!.bestBet!.name).not.toBe("Player 2027 2");
+    expect(p.picks[0]!.others.map((o) => o.name)).not.toContain("Player 2027 2");
     // A best bet is never repeated at a later pick.
     const bets = p.picks.map((x) => x.bestBet?.id).filter(Boolean);
     expect(new Set(bets).size).toBe(bets.length);

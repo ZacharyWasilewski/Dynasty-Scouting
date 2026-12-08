@@ -70,9 +70,6 @@ export interface DraftPlan {
   sims: number;
   picks: PlanPick[];
   hasFirst: boolean;
-  /** Top players at the position gone before the user's first pick in
-   *  nearly every sim. */
-  outOfReach: PlanPlayer[];
   waivers: PlanWaiver[];
   /** Only when the user has no picks in the tracked seasons. */
   tradeTargets: PlanTradeTarget[];
@@ -261,11 +258,6 @@ export function buildDraftPlan(args: {
     };
   });
 
-  const firstPick = result.perPick[0];
-  const outOfReach = firstPick
-    ? atPosition.slice(0, 5).filter((p) => pct(firstPick.available.get(p.id)) < 5).slice(0, 3).map((p) => toPlayer(p, qbFormat, teFormat))
-    : [];
-
   const simWaivers: PlanWaiver[] = atPosition
     .map((p) => ({ p, undraftedPct: pct(result.undrafted.get(p.id)) }))
     .filter((x) => x.undraftedPct >= 40)
@@ -292,7 +284,6 @@ export function buildDraftPlan(args: {
     sims,
     picks,
     hasFirst: owned.some((p) => p.round === 1),
-    outOfReach,
     waivers: realFreeAgents.length > 0 ? realFreeAgents : simWaivers,
     tradeTargets,
     noPicksIn,
