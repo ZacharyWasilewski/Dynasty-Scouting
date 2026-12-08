@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, Search, ArrowLeft, AlertTriangle, LogIn, Trash2 } from "@/components/ui/SiteIcons";
+import { Loader2, Search, ArrowLeft, AlertTriangle, LogIn, Trash2, ChevronRight } from "@/components/ui/SiteIcons";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/track";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -26,6 +26,20 @@ interface SavedTeam {
   rosterId: number;
   leagueName: string;
   teamName: string;
+  updatedAt?: string;
+}
+
+const EYEBROW = "mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-tertiary";
+
+function initials(name: string): string {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+}
+
+function syncedLabel(iso?: string): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return `Synced ${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
 }
 
 type Step =
@@ -175,39 +189,44 @@ export function TeamSyncContent() {
       <div className="max-w-md">
         {savedTeams && savedTeams.length > 0 && (
           <div className="mb-6">
-            <p className="mb-3 font-headline text-sm uppercase text-ink-tertiary">
-              Your synced teams
-            </p>
+            <p className={EYEBROW}>Your synced teams</p>
             <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_16px_50px_rgba(15,23,42,0.06)]">
               {savedTeams.map((t) => (
                 <div
                   key={t.id}
-                  className="flex items-center gap-2 border-b border-border px-4 py-3 last:border-0"
+                  className="flex items-center gap-1 border-b border-border last:border-0"
                 >
                   <button
                     type="button"
                     disabled={loading}
                     onClick={() => loadNeeds(t.leagueId, t.rosterId)}
-                    className="min-w-0 flex-1 text-left disabled:opacity-50"
+                    className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-4 text-left transition-colors duration-150 hover:bg-surface-raised/60 disabled:opacity-50"
                   >
-                    <p className="truncate text-sm font-medium text-ink">{t.teamName}</p>
-                    <p className="truncate font-mono text-[11px] text-ink-tertiary">{t.leagueName}</p>
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 font-headline text-[15px] text-accent">
+                      {initials(t.teamName)}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-semibold text-ink">{t.teamName}</span>
+                      <span className="mt-0.5 block truncate text-xs text-ink-tertiary">
+                        {t.leagueName}
+                        {syncedLabel(t.updatedAt) && ` · ${syncedLabel(t.updatedAt)}`}
+                      </span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-ink-tertiary" />
                   </button>
                   <button
                     type="button"
                     disabled={removingId === t.id}
                     onClick={() => removeSavedTeam(t.id)}
                     aria-label={`Remove ${t.teamName}`}
-                    className="shrink-0 p-1.5 text-ink-tertiary transition-colors duration-150 hover:text-faller disabled:opacity-50"
+                    className="mr-2 shrink-0 rounded-lg p-2.5 text-ink-tertiary transition-colors duration-150 hover:bg-faller/10 hover:text-faller disabled:opacity-50"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
               ))}
             </div>
-            <p className="mt-3 font-headline text-sm uppercase text-ink-tertiary">
-              Sync another league
-            </p>
+            <p className={cn(EYEBROW, "mb-0 mt-7")}>Sync another league</p>
           </div>
         )}
 
@@ -307,7 +326,7 @@ export function TeamSyncContent() {
         <button type="button" onClick={reset} className="mb-4 flex items-center gap-1.5 text-xs text-ink-tertiary hover:text-ink">
           <ArrowLeft className="h-3.5 w-3.5" /> Back
         </button>
-        <p className="mb-3 font-headline text-sm uppercase text-ink-tertiary">Pick a league</p>
+        <p className={EYEBROW}>Pick a league</p>
         <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_16px_50px_rgba(15,23,42,0.06)]">
           {step.leagues.map((l) => (
             <button
@@ -315,10 +334,11 @@ export function TeamSyncContent() {
               type="button"
               disabled={loading}
               onClick={() => loadTeams(l.leagueId)}
-              className="flex w-full items-center justify-between gap-3 border-b border-border px-4 py-3 text-left text-sm text-ink last:border-0 transition-colors duration-150 hover:bg-surface-raised/70 active:bg-surface-raised/70 disabled:opacity-50 disabled:active:bg-transparent"
+              className="flex w-full items-center gap-3 border-b border-border px-4 py-3.5 text-left last:border-0 transition-colors duration-150 hover:bg-surface-raised/70 active:bg-surface-raised/70 disabled:opacity-50 disabled:active:bg-transparent"
             >
-              <span className="font-medium">{l.name}</span>
-              <span className="font-data text-[11px] text-ink-tertiary">{l.season}</span>
+              <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-ink">{l.name}</span>
+              <span className="shrink-0 rounded-full border border-border-strong px-2 py-0.5 text-[11px] font-semibold text-ink-secondary">{l.season}</span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-ink-tertiary" />
             </button>
           ))}
         </div>
@@ -343,9 +363,7 @@ export function TeamSyncContent() {
         <button type="button" onClick={reset} className="mb-4 flex items-center gap-1.5 text-xs text-ink-tertiary hover:text-ink">
           <ArrowLeft className="h-3.5 w-3.5" /> Back
         </button>
-        <p className="mb-3 font-headline text-sm uppercase text-ink-tertiary">
-          Which team is yours in {step.leagueName}?
-        </p>
+        <p className={EYEBROW}>Which team is yours in {step.leagueName}?</p>
         <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_16px_50px_rgba(15,23,42,0.06)]">
           {step.teams.map((t) => (
             <button
@@ -353,9 +371,11 @@ export function TeamSyncContent() {
               type="button"
               disabled={loading}
               onClick={() => loadNeeds(step.leagueId, t.rosterId)}
-              className="flex w-full items-center border-b border-border px-4 py-3 text-left text-sm font-medium text-ink last:border-0 transition-colors duration-150 hover:bg-surface-raised/70 active:bg-surface-raised/70 disabled:opacity-50 disabled:active:bg-transparent"
+              className="flex w-full items-center gap-3 border-b border-border px-4 py-3 text-left last:border-0 transition-colors duration-150 hover:bg-surface-raised/70 active:bg-surface-raised/70 disabled:opacity-50 disabled:active:bg-transparent"
             >
-              {t.teamName}
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-raised font-headline text-sm text-ink-secondary">{initials(t.teamName)}</span>
+              <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-ink">{t.teamName}</span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-ink-tertiary" />
             </button>
           ))}
         </div>

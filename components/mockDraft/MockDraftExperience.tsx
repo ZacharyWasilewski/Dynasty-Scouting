@@ -1624,9 +1624,11 @@ export function MockDraftExperience({
                           // (min-w-0 flex-1) — text wraps or truncates
                           // within its own space, never behind the photo,
                           // regardless of how long the name is.
-                          <div className="relative flex animate-fade-in items-start gap-1 pt-7 lg:block lg:pt-8">
+                          <div className="relative flex animate-fade-in items-start gap-1 pt-6 lg:block lg:pt-7">
+                            {/* Position badge sits in the cell's top-left corner, level
+                                with the pick number, so it never pushes the name down. */}
+                            <span className={cn("absolute left-0 top-0 inline-flex rounded-[4px] border px-1 py-px font-mono text-[10px] font-semibold leading-tight", POSITION_CLASS[player.position])}>{player.position}</span>
                             <div className="min-w-0 flex-1 lg:pr-16">
-                              <span className={cn("absolute left-1.5 top-1.5 inline-flex border px-1.5 py-0.5 font-mono text-[11px] font-semibold", POSITION_CLASS[player.position])}>{player.position}</span>
                               <p className="line-clamp-2 break-words text-[11px] font-semibold leading-[1.15] text-ink">{player.name}</p>
                               <p className="mt-1 font-data text-[11px] font-semibold" style={{ color: pickTier ? getTierTextColor(pickTier) : undefined }}>{tierHistoryLabel(player, "mock")} {getScoreForFormat(player, qbFormat, teFormat)?.toFixed(1) ?? "TBD"}</p>
                             </div>
