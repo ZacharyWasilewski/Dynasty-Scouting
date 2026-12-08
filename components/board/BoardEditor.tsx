@@ -328,7 +328,7 @@ export function BoardEditor({ prospects, classYear, readOnly = false }: { prospe
               <button
                 onClick={handleShare}
                 disabled={shareState === "sharing" || order.length === 0}
-                className="flex items-center gap-1.5 border border-border-strong px-3 py-2 text-xs text-ink-secondary transition-colors duration-150 hover:text-ink disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-[10px] border border-border-strong px-3 py-2 text-xs font-semibold text-ink-secondary transition-colors duration-150 hover:text-ink disabled:opacity-50"
               >
                 {shareState === "copied" ? (
                   <Check className="h-3.5 w-3.5 text-riser" />
@@ -340,7 +340,7 @@ export function BoardEditor({ prospects, classYear, readOnly = false }: { prospe
               {!readOnly && (
                 <button
                   onClick={resetToDefault}
-                  className="flex items-center gap-1.5 border border-border-strong px-3 py-2 text-xs text-ink-secondary transition-colors duration-150 hover:text-ink"
+                  className="flex items-center gap-1.5 rounded-[10px] border border-border-strong px-3 py-2 text-xs font-semibold text-ink-secondary transition-colors duration-150 hover:text-ink"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   Reset to DD order
@@ -351,7 +351,7 @@ export function BoardEditor({ prospects, classYear, readOnly = false }: { prospe
         </div>
 
         {shareUrl && (
-          <div className="mt-3 flex items-center gap-2 border border-accent/30 bg-accent/5 px-3 py-2 text-xs">
+          <div className="mt-3 flex items-center gap-2 rounded-xl border border-accent/30 bg-accent/5 px-3 py-2 text-xs">
             <span className="min-w-0 flex-1 truncate text-ink-secondary">{shareUrl}</span>
             <button
               onClick={() => {
@@ -385,11 +385,11 @@ export function BoardEditor({ prospects, classYear, readOnly = false }: { prospe
               {saveState === "error" && <span role="alert">Could not load or save your board. <button onClick={() => window.location.reload()} className="underline">Reload to retry</button></span>}
             </p>
             {readOnly && (
-              <p className="mt-3 border border-border bg-surface-raised px-3 py-2.5 text-sm text-ink-secondary">
+              <p className="mt-3 rounded-xl border border-border bg-surface-raised px-3 py-2.5 text-sm text-ink-secondary">
                 The {classYear} class is no longer open for boards, so this saved board is read-only.
               </p>
             )}
-            <fieldset disabled={readOnly || (!!user && !boardReady)} className="mt-2 min-w-0 border border-border bg-surface">
+            <fieldset disabled={readOnly || (!!user && !boardReady)} className="mt-2 min-w-0 overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_16px_50px_rgba(15,23,42,0.06)]">
               <div className="flex flex-wrap items-center gap-3 border-b border-border p-3">
                 <div className="relative w-full sm:max-w-xs">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-tertiary" />
@@ -422,8 +422,8 @@ export function BoardEditor({ prospects, classYear, readOnly = false }: { prospe
                       recentlyMovedId === p.id && "bg-accent/10"
                     )}
                   >
-                    <div className="flex items-center gap-3 px-3 py-2.5">
-                      <input key={`${p.id}:${i}`} type="number" min={1} max={order.length} defaultValue={i + 1} aria-label={`Move ${p.name} to rank`} onBlur={e => { const rank = Number(e.target.value); if (!Number.isInteger(rank) || rank < 1 || rank > order.length) { e.target.value = String(i + 1); return; } if (rank === i + 1) return; setPreviousOrder(order); setOrder(prev => { const next = [...prev]; const [player] = next.splice(i, 1); if (player) next.splice(rank - 1, 0, player); return next; }); }} onKeyDown={e => { if (e.key === "Enter") e.currentTarget.blur(); }} className="w-12 shrink-0 border border-border bg-surface p-1 text-center font-data text-sm text-ink-tertiary" />
+                    <div className="flex items-center gap-2.5 px-3 py-2.5">
+                      <input key={`${p.id}:${i}`} type="number" min={1} max={order.length} defaultValue={i + 1} aria-label={`Move ${p.name} to rank`} onBlur={e => { const rank = Number(e.target.value); if (!Number.isInteger(rank) || rank < 1 || rank > order.length) { e.target.value = String(i + 1); return; } if (rank === i + 1) return; setPreviousOrder(order); setOrder(prev => { const next = [...prev]; const [player] = next.splice(i, 1); if (player) next.splice(rank - 1, 0, player); return next; }); }} onKeyDown={e => { if (e.key === "Enter") e.currentTarget.blur(); }} className="w-9 shrink-0 rounded-lg border border-transparent bg-transparent p-1 text-center font-headline text-xl leading-none text-ink-tertiary transition-colors duration-150 hover:border-border focus:border-accent/60 focus:bg-surface focus:text-ink focus:outline-none" />
                       <div className="min-w-0 flex-1">
                         <Link
                           href={playerHref(p.id, format)}
@@ -432,7 +432,7 @@ export function BoardEditor({ prospects, classYear, readOnly = false }: { prospe
                         >
                           {p.name}
                         </Link>
-                        <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-ink-tertiary">
+                        <p className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[11px] leading-snug text-ink-tertiary">
                           {p.position} · <SchoolLogo url={p.schoolLogoUrl} size={10} /> {p.school ?? "—"}
                           {tier && (
                             <>
@@ -444,9 +444,10 @@ export function BoardEditor({ prospects, classYear, readOnly = false }: { prospe
                       </div>
                       <span
                         className={cn(
-                          "shrink-0 font-mono text-sm font-semibold",
-                          isOverridden ? "text-accent" : "text-ink-secondary"
+                          "shrink-0 text-right font-headline text-xl leading-none",
+                          isOverridden && "text-accent"
                         )}
+                        style={isOverridden ? undefined : { color: tier ? getTierTextColor(tier) : "var(--color-ink-secondary)" }}
                         title={isOverridden && officialScore !== undefined
                           ? `Your opportunity call. Official: ${officialScore.toFixed(1)}`
                           : undefined}
@@ -454,7 +455,7 @@ export function BoardEditor({ prospects, classYear, readOnly = false }: { prospe
                         {score !== undefined ? score.toFixed(1) : "TBD"}
                         {isOverridden ? "*" : ""}
                         {isOverridden && officialScore !== undefined && (
-                          <span className="block text-right text-[11px] font-normal text-ink-tertiary">Official {officialScore.toFixed(1)}</span>
+                          <span className="mt-1 block text-right font-body text-[11px] font-normal text-ink-tertiary">Official {officialScore.toFixed(1)}</span>
                         )}
                       </span>
                       <button
@@ -462,16 +463,16 @@ export function BoardEditor({ prospects, classYear, readOnly = false }: { prospe
                         onClick={() => setExpandedId(isExpanded ? null : p.id)}
                         aria-expanded={isExpanded}
                         aria-label={`${isExpanded ? "Hide" : "Show"} sub-scores for ${p.name}`}
-                        className="shrink-0 p-1.5 text-ink-tertiary transition-colors duration-150 hover:text-accent active:scale-90"
+                        className="shrink-0 rounded-lg p-1.5 text-ink-tertiary transition-colors duration-150 hover:bg-surface-raised hover:text-accent active:scale-90"
                       >
                         <ChevronRight className={cn("h-4 w-4 transition-transform duration-150", isExpanded && "rotate-90 text-accent")} />
                       </button>
-                      <div className="flex shrink-0 flex-col">
+                      <div className="flex shrink-0 flex-col overflow-hidden rounded-[10px] border border-border-strong">
                         <button
                           onClick={() => move(i, -1)}
                           disabled={i === 0}
                           aria-label={`Move ${p.name} up`}
-                          className="p-1.5 text-ink-tertiary transition-colors duration-150 hover:text-accent active:scale-90 disabled:opacity-20 disabled:active:scale-100"
+                          className="px-2 py-1 text-ink-secondary transition-colors duration-150 hover:bg-surface-raised hover:text-accent active:scale-90 disabled:opacity-25 disabled:active:scale-100"
                         >
                           <ChevronUp className="h-4 w-4" />
                         </button>
@@ -479,7 +480,7 @@ export function BoardEditor({ prospects, classYear, readOnly = false }: { prospe
                           onClick={() => move(i, 1)}
                           disabled={i === order.length - 1}
                           aria-label={`Move ${p.name} down`}
-                          className="p-1.5 text-ink-tertiary transition-colors duration-150 hover:text-accent active:scale-90 disabled:opacity-20 disabled:active:scale-100"
+                          className="border-t border-border px-2 py-1 text-ink-secondary transition-colors duration-150 hover:bg-surface-raised hover:text-accent active:scale-90 disabled:opacity-25 disabled:active:scale-100"
                         >
                           <ChevronDown className="h-4 w-4" />
                         </button>

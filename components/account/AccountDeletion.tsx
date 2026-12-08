@@ -71,11 +71,11 @@ export function AccountDeletion() {
   }
 
   return (
-    <div className="mt-10 border border-faller/30 bg-faller/[0.04] p-5">
+    <div className="mt-8 rounded-2xl border border-faller/30 bg-faller/[0.04] p-5">
       <div className="flex items-start gap-3">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-faller" strokeWidth={1.75} />
         <div>
-          <p className="text-[11px] text-faller">Danger zone</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-faller">Danger zone</p>
           <p className="mt-2 text-sm font-medium text-ink">Delete account</p>
           <p className="mt-1.5 max-w-md text-xs leading-relaxed text-ink-tertiary">
             Permanently deletes your account, watchlist, saved boards, saved mock drafts, synced
@@ -84,7 +84,7 @@ export function AccountDeletion() {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="mt-4 border border-faller/40 px-3 py-2 text-xs font-semibold uppercase tracking-widest2 text-faller transition-colors duration-150 hover:bg-faller/10"
+            className="mt-4 rounded-[10px] border border-faller/40 px-3.5 py-2 text-[13px] font-semibold text-faller transition-colors duration-150 hover:bg-faller/10"
           >
             Delete account
           </button>

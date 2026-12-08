@@ -1713,12 +1713,12 @@ export function MockDraftExperience({
             }}
           >
             <button type="button" aria-label={mobilePlayersExpanded ? "Collapse players" : "Expand players"} onClick={() => setMobilePlayersExpanded((v) => !v)} className="mx-auto mb-1.5 block h-1.5 w-10 rounded-full bg-border-strong lg:hidden" />
-            <nav aria-label="Mock draft player views" className="grid grid-cols-3 items-stretch">
-              <button type="button" onClick={() => { closePlayerSearch(); setMobilePlayerTab("available"); setMobilePlayersExpanded(false); }} className={cn("min-h-9 border-r border-border px-2 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-widest2", mobilePlayerTab === "available" ? "text-accent" : "text-ink-tertiary")}>Players</button>
-              <button type="button" onClick={() => { closePlayerSearch(); setMobilePlayerTab("queue"); setMobilePlayersExpanded(false); }} className={cn("min-h-9 border-r border-border px-2 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-widest2", mobilePlayerTab === "queue" ? "text-accent" : "text-ink-tertiary")}>
+            <nav aria-label="Mock draft player views" className="grid grid-cols-3 items-stretch rounded-xl bg-surface-raised p-[3px]">
+              <button type="button" onClick={() => { closePlayerSearch(); setMobilePlayerTab("available"); setMobilePlayersExpanded(false); }} className={cn("min-h-9 rounded-[9px] px-2 py-1.5 text-[13px] font-semibold transition-colors duration-150", mobilePlayerTab === "available" ? "bg-surface text-accent shadow-[0_1px_3px_rgba(15,23,42,0.08)]" : "text-ink-secondary")}>Players</button>
+              <button type="button" onClick={() => { closePlayerSearch(); setMobilePlayerTab("queue"); setMobilePlayersExpanded(false); }} className={cn("min-h-9 rounded-[9px] px-2 py-1.5 text-[13px] font-semibold transition-colors duration-150", mobilePlayerTab === "queue" ? "bg-surface text-accent shadow-[0_1px_3px_rgba(15,23,42,0.08)]" : "text-ink-secondary")}>
                 <span className="inline-flex items-center gap-1">Queue{queue.length > 0 && <span className="rounded-full bg-accent/15 px-1.5 py-0.5 text-[11px] text-accent">{queue.length}</span>}</span>
               </button>
-              <button type="button" onClick={() => { closePlayerSearch(); setMobilePlayerTab("team"); setMobilePlayersExpanded(false); }} className={cn("min-h-9 px-2 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-widest2", mobilePlayerTab === "team" ? "text-accent" : "text-ink-tertiary")}>My Team</button>
+              <button type="button" onClick={() => { closePlayerSearch(); setMobilePlayerTab("team"); setMobilePlayersExpanded(false); }} className={cn("min-h-9 rounded-[9px] px-2 py-1.5 text-[13px] font-semibold transition-colors duration-150", mobilePlayerTab === "team" ? "bg-surface text-accent shadow-[0_1px_3px_rgba(15,23,42,0.08)]" : "text-ink-secondary")}>My Team</button>
             </nav>
           </div>
 
@@ -1732,7 +1732,7 @@ export function MockDraftExperience({
 
           <div className={cn("mock-player-controls border-b border-border px-3 py-2", mobilePlayerTab !== "available" && "hidden lg:block")}>
             {searchOpen ? (
-              <div className="flex min-h-10 items-center gap-2 border border-border-strong bg-surface-raised px-3 py-1.5">
+              <div className="flex min-h-10 items-center gap-2 rounded-xl border border-border-strong bg-surface-raised px-3 py-1.5">
                 <Search className="h-4 w-4 shrink-0 text-ink-tertiary" />
                 <input
                   ref={searchInputRef}
@@ -1754,16 +1754,16 @@ export function MockDraftExperience({
               </div>
             ) : (
               <div className="flex items-center gap-2 overflow-x-auto">
-                <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search players" className="flex h-10 w-10 shrink-0 items-center justify-center border border-border-strong bg-surface text-ink-tertiary hover:text-ink">
+                <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search players" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border-strong bg-surface text-ink-tertiary hover:text-ink">
                   <Search className="h-4 w-4" />
                 </button>
                 {activeSyncedNeeds && (
-                  <button type="button" onClick={() => setPositionFilter("SUGGESTED")} className={cn("shrink-0 border px-3 py-2 font-mono text-[11px] uppercase tracking-widest2 transition-colors", positionFilter === "SUGGESTED" ? "border-accent bg-accent text-white" : "border-accent/50 bg-accent/10 text-accent hover:bg-accent/20")}>
+                  <button type="button" onClick={() => setPositionFilter("SUGGESTED")} className={cn("flex h-10 shrink-0 items-center rounded-full border px-3.5 text-[13px] font-semibold transition-colors", positionFilter === "SUGGESTED" ? "border-accent bg-accent text-white" : "border-accent/50 bg-accent/10 text-accent hover:bg-accent/20")}>
                     {activeSyncedNeeds.bpaMode ? "Best Available" : "Suggested"}
                   </button>
                 )}
                 {(["ALL", "QB", "RB", "WR", "TE"] as const).map((pos) => (
-                  <button key={pos} type="button" onClick={() => setPositionFilter(pos)} className={cn("flex h-10 shrink-0 items-center justify-center border px-4 font-mono text-[11px] uppercase tracking-widest2 transition-colors", positionFilter === pos ? "border-accent bg-accent text-white" : "border-border-strong bg-surface text-ink-secondary hover:text-ink")}>{pos === "ALL" ? "All" : pos}</button>
+                  <button key={pos} type="button" onClick={() => setPositionFilter(pos)} className={cn("flex h-10 min-w-10 shrink-0 items-center justify-center rounded-full border px-3.5 text-[13px] font-semibold transition-colors", positionFilter === pos ? "border-accent bg-accent text-white" : "border-border-strong bg-surface text-ink-secondary hover:text-ink")}>{pos === "ALL" ? "All" : pos}</button>
                 ))}
                 <Filter className="ml-auto h-4 w-4 shrink-0 text-ink-tertiary" />
               </div>
@@ -1901,10 +1901,9 @@ export function MockDraftExperience({
                 <Fragment key={p.id}>
                   {showTierBreak && (
                     <div
-                      className="mock-player-tier-break border-y-2 border-border-strong bg-surface px-3 py-1 sm:px-4"
-                      style={{ borderTopColor: tier ? getTierColor(tier) : undefined, borderBottomColor: tier ? getTierColor(tier) : undefined }}
+                      className="mock-player-tier-break border-b border-border bg-surface-raised px-3 py-1.5 sm:px-4"
                     >
-                      <span className="text-[11px] font-semibold" style={{ color: tier ? getTierTextColor(tier) : undefined }}>
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: tier ? getTierTextColor(tier) : undefined }}>
                         {tier}
                       </span>
                     </div>

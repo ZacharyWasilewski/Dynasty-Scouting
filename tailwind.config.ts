@@ -73,7 +73,7 @@ const config: Config = {
       },
       letterSpacing: {
         tightest: "-0.045em",
-        widest2: "0.28em",
+        widest2: "0.12em",
       },
     },
   },

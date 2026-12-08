@@ -2,8 +2,7 @@ import { playerScoreStage, tierHistoryLabel } from "@/lib/scoreStage";
 import { Bookmark } from "@/components/ui/SiteIcons";
 import type { Prospect, Tier } from "@/types/prospect";
 import { cn } from "@/lib/utils";
-import { getTierColor } from "@/lib/tiers";
-import { POSITION_DOT } from "@/lib/mockDraftFormat";
+import { getTierTextColor } from "@/lib/tiers";
 
 /** Available-player row. The identity block is always sticky so the
  *  horizontal list can scroll natively without a JS threshold/snap
@@ -46,12 +45,10 @@ export function AvailablePlayerRow({
 }) {
   return (
     <div
-      className={cn("mock-player-row flex w-max min-w-full items-center gap-0 border-b border-border-strong border-l-[3px] bg-surface px-0", canPick && "sm:hover:bg-surface-raised/70")}
-      style={{ borderLeftColor: tier ? getTierColor(tier) : "transparent" }}
+      className={cn("mock-player-row flex w-max min-w-full items-center gap-0 border-b border-border bg-surface px-0", canPick && "sm:hover:bg-surface-raised/70")}
     >
       <div className="mock-player-identity order-2 flex h-full w-[190px] md:order-none min-w-[190px] items-center gap-2 bg-surface px-3 py-2 sm:w-[220px] sm:min-w-[220px] sm:px-4">
         <span className="w-7 shrink-0 text-right font-mono tabular-nums text-[11px] text-ink-tertiary">{rank}</span>
-        <span className={cn("h-2 w-2 shrink-0 rounded-full", POSITION_DOT[p.position])} />
         <button
           type="button"
           onClick={() => {
@@ -67,6 +64,16 @@ export function AvailablePlayerRow({
               <span className="hidden md:inline">{p.name}</span>
             </span>
           </span>
+          <span className="mock-player-meta mt-0.5 block truncate font-mono text-[11px] text-ink-tertiary">
+            {p.position}
+            {p.school ? ` · ${p.school}` : ""}
+            {tier && (
+              <>
+                {" · "}
+                <span style={{ color: getTierTextColor(tier) }}>{tier}</span>
+              </>
+            )}
+          </span>
           {isSuggested && (
             <span className="mt-1 inline-flex rounded-full bg-accent/15 px-1.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-widest2 text-accent">
               Need
@@ -79,7 +86,7 @@ export function AvailablePlayerRow({
           <button
             type="button"
             onClick={() => { closePlayerSearch(); makePick(p, true); }}
-            className="mock-player-pick order-1 mr-2 flex h-[42px] w-[84px] min-w-[84px] max-w-[84px] shrink-0 flex-none items-center justify-center whitespace-nowrap bg-accent px-3 py-2 text-xs font-semibold text-white hover:bg-accent-dim md:order-2 md:mr-0 md:ml-2 md:w-auto md:min-w-[96px] md:max-w-none md:flex-none md:px-5"
+            className="mock-player-pick order-1 mr-2 flex h-[38px] w-[84px] rounded-[10px] min-w-[84px] max-w-[84px] shrink-0 flex-none items-center justify-center whitespace-nowrap bg-accent px-3 py-2 text-xs font-semibold text-white hover:bg-accent-dim md:order-2 md:mr-0 md:ml-2 md:w-auto md:min-w-[96px] md:max-w-none md:flex-none md:px-5"
             aria-label={`Pick ${p.name}`}
           >
             Pick
@@ -94,7 +101,7 @@ export function AvailablePlayerRow({
           <Bookmark className="h-5 w-5" fill={queue.includes(p.id) ? "currentColor" : "none"} />
         </button>
       </div>
-      <div className="mock-player-stat order-4 shrink-0 md:order-none border-l border-border px-3"><p className="whitespace-nowrap text-[11px] text-ink-tertiary">{p.hasDraftData === true ? "DD Score" : "Pre-Draft"}</p><p className="mt-0.5 whitespace-nowrap tabular-nums text-xs font-semibold text-ink">{score?.toFixed(1) ?? "TBD"}</p></div>
+      <div className="mock-player-stat order-4 shrink-0 md:order-none border-l border-border px-3"><p className="whitespace-nowrap text-[11px] text-ink-tertiary">{p.hasDraftData === true ? "DD Score" : "Pre-Draft"}</p><p className="mt-0.5 whitespace-nowrap font-headline text-lg leading-none" style={{ color: tier ? getTierTextColor(tier) : "var(--color-ink)" }}>{score?.toFixed(1) ?? "TBD"}</p></div>
       <div className="mock-player-stat mock-player-stat-history order-5 shrink-0 md:order-none border-l border-border px-3"><p className="whitespace-nowrap text-[11px] text-ink-tertiary">{tierHistoryLabel(p, "mock")} hit %</p><p className="mt-0.5 whitespace-nowrap tabular-nums text-xs font-semibold text-ink">{tier && positionTierHitRates.get(`${playerScoreStage(p, "mock")}:${p.position}:${tier}`) !== undefined ? `${positionTierHitRates.get(`${playerScoreStage(p, "mock")}:${p.position}:${tier}`)!.toFixed(0)}%` : "—"}</p></div>
       <div className="mock-player-stat order-6 shrink-0 md:order-none border-l border-border px-3"><p className="whitespace-nowrap text-[11px] text-ink-tertiary">Market</p><p className={cn("mt-0.5 whitespace-nowrap tabular-nums text-xs font-semibold", diff === null ? "text-ink-tertiary" : diff > 0 ? "text-riser" : diff < 0 ? "text-faller" : "text-ink-secondary")}>{cr ?? "—"}</p></div>
       {/* Draft Proj and School removed — reported directly as

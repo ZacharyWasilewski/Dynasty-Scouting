@@ -10,7 +10,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { AccountDeletion } from "@/components/account/AccountDeletion";
 import { NotificationPreferences } from "@/components/account/NotificationPreferences";
 import { useWatchlist } from "@/components/watchlist/WatchlistProvider";
-import { relativeTimeAgo } from "@/lib/utils";
+import { relativeTimeAgo, gradeTextColorClass, cn } from "@/lib/utils";
 
 interface CardStatus {
   loading: boolean;
@@ -22,8 +22,8 @@ export default function MyStuffPage() {
   const { user, loading: authLoading } = useAuth();
   const { ids: watchlistIds, count: watchlistCount, loadError: watchlistError, hydrated: watchlistHydrated } = useWatchlist();
 
-  const [boards, setBoards] = useState<CardStatus & { count: number }>({ loading: true, detail: "", count: 0 });
-  const [drafts, setDrafts] = useState<CardStatus & { count: number }>({ loading: true, detail: "", count: 0 });
+  const [boards, setBoards] = useState<CardStatus & { count: number; list: { classYear: string; updatedAt: string; editable: boolean }[] }>({ loading: true, detail: "", count: 0, list: [] });
+  const [drafts, setDrafts] = useState<CardStatus & { count: number; latest: { grade: string | null; title: string; createdAt: string } | null }>({ loading: true, detail: "", count: 0, latest: null });
   const [teams, setTeams] = useState<CardStatus & { count: number; grade: string | null; moversCount: number }>({
     loading: true,
     detail: "",
@@ -62,19 +62,27 @@ export default function MyStuffPage() {
     if (!user) return;
     fetch("/api/board")
       .then((r) => { if (!r.ok) throw new Error("Could not load"); return r.json(); })
-      .then((d: { classYears: string[] }) => {
-        const n = d.classYears?.length ?? 0;
-        setBoards({ loading: false, count: n, detail: n > 0 ? d.classYears.join(", ") : "" });
+      .then((d: { classYears: string[]; boards?: { classYear: string; updatedAt: string }[] }) => {
+        const list = (d.boards ?? []).map((b) => ({ ...b, editable: (d.classYears ?? []).includes(b.classYear) }));
+        setBoards({ loading: false, count: list.length, detail: list.map((b) => b.classYear).join(", "), list });
       })
-      .catch(() => setBoards({ loading: false, error: true, count: 0, detail: "" }));
+      .catch(() => setBoards({ loading: false, error: true, count: 0, detail: "", list: [] }));
 
     fetch("/api/mock-drafts")
       .then((r) => { if (!r.ok) throw new Error("Could not load"); return r.json(); })
-      .then((d: { drafts: unknown[] }) => {
+      .then((d: { drafts: { overallGrade: string | null; createdAt: string; classYear: string; settings?: { slot?: number }; firstPicks?: string[] }[] }) => {
         const n = d.drafts?.length ?? 0;
-        setDrafts({ loading: false, count: n, detail: "" });
+        const first = d.drafts?.[0];
+        const latest = first
+          ? {
+              grade: first.overallGrade,
+              title: [first.settings?.slot ? `Pick 1.${String(first.settings.slot).padStart(2, "0")}` : `${first.classYear} mock`, (first.firstPicks ?? []).filter(Boolean).join(", ")].filter(Boolean).join(" · "),
+              createdAt: first.createdAt,
+            }
+          : null;
+        setDrafts({ loading: false, count: n, detail: "", latest });
       })
-      .catch(() => setDrafts({ loading: false, error: true, count: 0, detail: "" }));
+      .catch(() => setDrafts({ loading: false, error: true, count: 0, detail: "", latest: null }));
 
     fetch("/api/sleeper?action=saved")
       .then((r) => { if (!r.ok) throw new Error("Could not load"); return r.json(); })
@@ -119,61 +127,120 @@ export default function MyStuffPage() {
       .catch(() => setWatchlistMoversCount(0));
   }, [user, watchlistHydrated, watchlistIds]);
 
-  const watchlistStatus = watchlistError ? "Could not load — refresh to retry" : watchlistCount === 0
-    ? "Nothing saved yet"
-    : watchlistMoversCount
-      ? `${watchlistCount} player${watchlistCount === 1 ? "" : "s"} saved · ${watchlistMoversCount} moved recently`
-      : `${watchlistCount} player${watchlistCount === 1 ? "" : "s"} saved`;
+  const loadErr = "Couldn’t load. Refresh to try again.";
 
-  const teamSyncStatus = teams.error ? "Could not load — refresh to retry" : teams.count === 0
-    ? "Not synced yet"
-    : [
-        teams.grade ? `Grade: ${teams.grade}` : null,
-        teams.moversCount > 0 ? `${teams.moversCount} mover${teams.moversCount === 1 ? "" : "s"} at your needs` : null,
-        teams.detail,
-      ].filter(Boolean).join(" · ");
+  function shortDate(iso: string): string {
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  }
+  function editedLabel(iso: string): string {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    const days = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 86_400_000);
+    if (days <= 0) return "edited today";
+    if (days === 1) return "edited yesterday";
+    return `edited ${shortDate(iso)}`;
+  }
 
-  const cards = [
+  const cards: { icon: typeof Bookmark; title: string; href: string; loading: boolean; body: React.ReactNode }[] = [
     {
       icon: Bookmark,
       title: "Watchlist",
-      what: "A simple list of players you want to keep an eye on. No ranking or ordering, just a quick way to save them.",
       href: "/watchlist",
       loading: !watchlistHydrated || watchlistMoversCount === null,
-      status: watchlistStatus,
+      body: watchlistError ? (
+        <p className="text-[13px] text-ink-secondary">{loadErr}</p>
+      ) : watchlistCount === 0 ? (
+        <p className="text-[13px] text-ink-secondary">Save players with the bookmark icon to keep an eye on them.</p>
+      ) : (
+        <p className="flex items-baseline gap-2 text-[13px] text-ink-secondary">
+          <span className="font-headline text-[28px] leading-none text-ink">{watchlistCount}</span>
+          <span>
+            player{watchlistCount === 1 ? "" : "s"} saved
+            {watchlistMoversCount ? <span className="text-accent"> · {watchlistMoversCount} moved recently</span> : null}
+          </span>
+        </p>
+      ),
     },
     {
       icon: ListOrdered,
       title: "My Big Board",
-      what: "Your personal ranking for a draft class. Start with the DD Score order, then move players wherever you want.",
       href: "/board",
       loading: boards.loading,
-      status: boards.error ? "Could not load — refresh to retry" : boards.count > 0 ? `${boards.count} board${boards.count === 1 ? "" : "s"}, ${boards.detail}` : "No boards started yet",
+      body: boards.error ? (
+        <p className="text-[13px] text-ink-secondary">{loadErr}</p>
+      ) : boards.list.length === 0 ? (
+        <p className="text-[13px] text-ink-secondary">Rank a draft class your own way, starting from DD Score order.</p>
+      ) : (
+        <div className="flex flex-wrap gap-1.5">
+          {boards.list.map((b) => (
+            <span
+              key={b.classYear}
+              className={cn(
+                "rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
+                b.editable ? "border-accent text-accent" : "border-border-strong text-ink-secondary"
+              )}
+            >
+              {b.classYear} · {b.editable ? editedLabel(b.updatedAt) : "read-only"}
+            </span>
+          ))}
+        </div>
+      ),
     },
     {
       icon: ClipboardList,
       title: "Mock Drafts",
-      what: "Full mock drafts you've run against computer opponents. Every completed draft saves here automatically.",
       href: "/mock-drafts",
       loading: drafts.loading,
-      status: drafts.error ? "Could not load — refresh to retry" : drafts.count > 0 ? `${drafts.count} draft${drafts.count === 1 ? "" : "s"} completed` : "None completed yet",
+      body: drafts.error ? (
+        <p className="text-[13px] text-ink-secondary">{loadErr}</p>
+      ) : !drafts.latest ? (
+        <p className="text-[13px] text-ink-secondary">Finished mock drafts save here automatically.</p>
+      ) : (
+        <div className="flex items-center gap-3">
+          <span className={cn("w-8 shrink-0 font-headline text-[30px] leading-none", gradeTextColorClass(drafts.latest.grade))}>{drafts.latest.grade ?? "—"}</span>
+          <div className="min-w-0">
+            <p className="truncate text-[13px] font-semibold text-ink">{drafts.latest.title}</p>
+            <p className="mt-0.5 text-[11px] text-ink-tertiary">
+              Latest of {drafts.count} draft{drafts.count === 1 ? "" : "s"} · {shortDate(drafts.latest.createdAt)}
+            </p>
+          </div>
+        </div>
+      ),
     },
     {
       icon: Link2,
       title: "Team Sync",
-      what: "Link a real Sleeper league so recommendations elsewhere on the site can target your actual roster needs.",
       href: "/team-sync",
       loading: teams.loading,
-      status: teamSyncStatus,
+      body: teams.error ? (
+        <p className="text-[13px] text-ink-secondary">{loadErr}</p>
+      ) : teams.count === 0 ? (
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-[13px] text-ink-secondary">No league synced yet</span>
+          <span className="shrink-0 rounded-[10px] bg-accent px-3 py-1.5 text-[13px] font-semibold text-white">Sync a league</span>
+        </div>
+      ) : (
+        <div className="flex items-center gap-3">
+          {teams.grade && <span className="w-9 shrink-0 font-headline text-[30px] leading-none text-ink">{teams.grade}</span>}
+          <div className="min-w-0">
+            <p className="truncate text-[13px] font-semibold text-ink">{teams.detail}</p>
+            {teams.moversCount > 0 && (
+              <p className="mt-0.5 text-[11px] text-ink-tertiary">
+                {teams.moversCount} mover{teams.moversCount === 1 ? "" : "s"} at your needs
+              </p>
+            )}
+          </div>
+        </div>
+      ),
     },
     ...(user?.isAdmin
       ? [{
           icon: ShieldCheck,
           title: "Admin Status",
-          what: "Private system-health and data-refresh controls for the Dynasty Database administrator.",
           href: "/admin/status",
           loading: false,
-          status: "Administrator tools",
+          body: <p className="text-[13px] text-ink-secondary">Data health and refresh controls</p>,
         }]
       : []),
   ];
@@ -192,8 +259,8 @@ export default function MyStuffPage() {
         <Container>
           <div className="max-w-[1100px]">
           {previousVisit && (
-            <p className="mb-4 font-headline text-sm uppercase text-ink-tertiary">
-              Since your last visit, {relativeTimeAgo(previousVisit)}
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-tertiary">
+              Since your last visit · {relativeTimeAgo(previousVisit)}
             </p>
           )}
           {authLoading ? (
@@ -212,22 +279,17 @@ export default function MyStuffPage() {
                 <Link
                   key={card.title}
                   href={card.href}
-                  className="group flex min-w-0 flex-col justify-between border border-border bg-surface p-5 transition-all duration-150 hover:border-accent/40 hover:bg-surface-raised active:scale-[0.98]"
+                  className="group flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-surface p-5 shadow-[0_16px_50px_rgba(15,23,42,0.06)] transition-all duration-150 hover:border-accent/40 active:scale-[0.98]"
                 >
-                  <div>
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-accent/40 bg-accent/10 text-accent">
-                        <card.icon className="h-4 w-4" strokeWidth={1.75} />
-                      </span>
-                      <span className="font-display text-base font-semibold text-ink">{card.title}</span>
-                    </div>
-                    <p className="mt-3 text-xs leading-relaxed text-ink-tertiary">{card.what}</p>
-                  </div>
-                  <div className="mt-4 flex min-w-0 items-center justify-between gap-2">
-                    <span className="min-w-0 truncate font-headline text-sm uppercase text-ink-secondary">
-                      {card.loading ? "…" : card.status}
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-accent/10 text-accent">
+                      <card.icon className="h-4 w-4" strokeWidth={1.75} />
                     </span>
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-ink-tertiary transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-accent" />
+                    <span className="font-display text-base font-semibold text-ink">{card.title}</span>
+                    <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-ink-tertiary transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-accent" />
+                  </div>
+                  <div className="min-w-0">
+                    {card.loading ? <div className="h-7 w-32 animate-pulse rounded-md bg-surface-raised" /> : card.body}
                   </div>
                 </Link>
               ))}

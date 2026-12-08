@@ -167,8 +167,8 @@ export function TeamSyncContent() {
   if (step.kind === "start") {
     return (
       <div className="max-w-2xl">
-        <div className="mb-6 border border-border bg-surface p-5 sm:p-6">
-          <p className="font-headline text-sm uppercase text-accent">Connect Your League</p>
+        <div className="mb-6 rounded-2xl border border-border bg-surface p-5 shadow-[0_16px_50px_rgba(15,23,42,0.06)] sm:p-6">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">Connect Your League</p>
           <h2 className="mt-2 font-display text-xl font-semibold text-ink">Turn your roster into draft context.</h2>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-secondary">Sync a Sleeper league to see positional strengths and weaknesses, draft-pick capital, and prospect targets built from Dynasty Database&apos;s existing grades. The goal is prospect intelligence for your roster, not a generic league manager.</p>
         </div>
@@ -178,7 +178,7 @@ export function TeamSyncContent() {
             <p className="mb-3 font-headline text-sm uppercase text-ink-tertiary">
               Your synced teams
             </p>
-            <div className="border border-border bg-surface">
+            <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_16px_50px_rgba(15,23,42,0.06)]">
               {savedTeams.map((t) => (
                 <div
                   key={t.id}
@@ -211,7 +211,7 @@ export function TeamSyncContent() {
           </div>
         )}
 
-        <div className="mb-4 inline-flex h-9 border border-border-strong bg-surface p-0.5">
+        <div className="mb-4 inline-flex h-10 rounded-full border border-border-strong bg-surface p-[3px]">
           {(["leagueId", "username"] as const).map((m) => (
             <button
               key={m}
@@ -221,7 +221,7 @@ export function TeamSyncContent() {
                 setError(null);
               }}
               className={cn(
-                "h-full px-3 text-[13px] font-semibold transition-colors duration-150",
+                "h-full rounded-full px-3.5 text-[13px] font-semibold transition-colors duration-150",
                 mode === m ? "bg-accent text-white" : "text-ink-secondary hover:text-ink"
               )}
             >
@@ -237,12 +237,12 @@ export function TeamSyncContent() {
                 value={leagueIdInput}
                 onChange={(e) => setLeagueIdInput(e.target.value)}
                 placeholder="Sleeper league ID"
-                className="min-w-0 flex-1 border border-border-strong bg-surface px-3 py-2.5 text-base text-ink placeholder:text-ink-tertiary focus:border-accent focus:outline-none"
+                className="min-w-0 flex-1 rounded-xl border border-border-strong bg-surface px-3 py-2.5 text-base text-ink placeholder:text-ink-tertiary focus:border-accent focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={loading}
-                className="flex shrink-0 items-center gap-2 bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-accent-dim disabled:opacity-50"
+                className="flex shrink-0 items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-accent-dim disabled:opacity-50"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
                 Go
@@ -267,12 +267,12 @@ export function TeamSyncContent() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Your Sleeper username"
-                className="min-w-0 flex-1 border border-border-strong bg-surface px-3 py-2.5 text-base text-ink placeholder:text-ink-tertiary focus:border-accent focus:outline-none"
+                className="min-w-0 flex-1 rounded-xl border border-border-strong bg-surface px-3 py-2.5 text-base text-ink placeholder:text-ink-tertiary focus:border-accent focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={loading}
-                className="flex shrink-0 items-center gap-2 bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-accent-dim disabled:opacity-50"
+                className="flex shrink-0 items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-accent-dim disabled:opacity-50"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
                 Find leagues
@@ -291,7 +291,7 @@ export function TeamSyncContent() {
         )}
 
         {error && (
-          <div className="mt-4 flex items-start gap-2 border border-faller/30 bg-faller/10 px-3 py-2.5 text-xs text-faller">
+          <div className="mt-4 flex items-start gap-2 rounded-xl border border-faller/30 bg-faller/10 px-3 py-2.5 text-xs text-faller">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             {error}
           </div>
@@ -308,7 +308,7 @@ export function TeamSyncContent() {
           <ArrowLeft className="h-3.5 w-3.5" /> Back
         </button>
         <p className="mb-3 font-headline text-sm uppercase text-ink-tertiary">Pick a league</p>
-        <div className="border border-border bg-surface">
+        <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_16px_50px_rgba(15,23,42,0.06)]">
           {step.leagues.map((l) => (
             <button
               key={l.leagueId}
@@ -328,7 +328,7 @@ export function TeamSyncContent() {
           </div>
         )}
         {error && (
-          <div className="mt-4 flex items-start gap-2 border border-faller/30 bg-faller/10 px-3 py-2.5 text-xs text-faller">
+          <div className="mt-4 flex items-start gap-2 rounded-xl border border-faller/30 bg-faller/10 px-3 py-2.5 text-xs text-faller">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             {error}
           </div>
@@ -346,7 +346,7 @@ export function TeamSyncContent() {
         <p className="mb-3 font-headline text-sm uppercase text-ink-tertiary">
           Which team is yours in {step.leagueName}?
         </p>
-        <div className="border border-border bg-surface">
+        <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_16px_50px_rgba(15,23,42,0.06)]">
           {step.teams.map((t) => (
             <button
               key={t.rosterId}
@@ -365,7 +365,7 @@ export function TeamSyncContent() {
           </div>
         )}
         {error && (
-          <div className="mt-4 flex items-start gap-2 border border-faller/30 bg-faller/10 px-3 py-2.5 text-xs text-faller">
+          <div className="mt-4 flex items-start gap-2 rounded-xl border border-faller/30 bg-faller/10 px-3 py-2.5 text-xs text-faller">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             {error}
           </div>
