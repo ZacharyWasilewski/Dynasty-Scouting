@@ -3,6 +3,8 @@ import type { Prospect } from "@/types/prospect";
 import type { SleeperLeague, SleeperRoster, SleeperDraft, SleeperTradedPick } from "@/lib/sleeper";
 import type { PositionNeed } from "@/lib/teamNeeds";
 import { getScoreForFormat } from "@/lib/mockDraft";
+import { buildRanksWithinCollection } from "@/lib/ddScore";
+import { reachLimit } from "@/lib/draftSim";
 import { buildDraftPlan, ownedPicksForSeason, slotsForSeason, draftRounds, planPosition } from "@/lib/draftPlan";
 
 function seeded(seed: number) {
@@ -205,4 +207,39 @@ describe("buildDraftPlan", () => {
     expect(getScoreForFormat(anyTe, "1QB", "TEP")).not.toBe(getScoreForFormat(anyTe, "1QB", "STANDARD"));
     expect(tep.position).toBe("TE");
   });
+
+  it("never reaches far down the board for need: falls back to the best available", () => {
+    // Every QB is a low-ranked prospect; QB is the lightest spot.
+    const pool = makeClass("2027", 120).map((p) =>
+      p.position === "QB" ? ({ ...p, preDraftScore: (p.preDraftScore ?? 0) - 40 }) as Prospect : p
+    );
+    const qbNeeds: PositionNeed[] = [{ position: "QB", rosteredCount: 1, totalValue: 1, leagueAvgValue: 2, percentile: 5, needScore: 61 }];
+    const traded: SleeperTradedPick[] = [{ season: "2027", round: 1, roster_id: 2, owner_id: 10 }];
+    const rs = rosters(12);
+    const p = buildDraftPlan({
+      league: league(), rosters: rs, tradedPicks: traded, drafts: [], myRosterId: 10,
+      teamNames: new Map(), prospects: pool, needs: qbNeeds, qbFormat: "1QB", teFormat: "STANDARD",
+      sleeperIndex: new Map(), now: NOW, random: seeded(4),
+    })!;
+    const first = p.picks[0]!;
+    expect(first.label).toBe("1.02");
+    expect(first.bestAvailable).toBe(true);
+    expect(first.bestBet!.position).not.toBe("QB");
+    for (const o of first.others) expect(o.position).not.toBe("QB");
+  });
+
+  it("recommends need-position players only within reach of the pick", () => {
+    const p = plan()!; // owns 1.10 .. 4.10, WR need
+    const pool = makeClass("2027", 120);
+    const ranks = buildRanksWithinCollection(pool, "1QB");
+    let checked = 0;
+    for (const pick of p.picks) {
+      for (const t of [pick.bestBet, ...pick.others].filter(Boolean)) {
+        expect(ranks.get(t!.id)!).toBeLessThanOrEqual(reachLimit(pick.overall!, 12));
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(3);
+  });
 });
+

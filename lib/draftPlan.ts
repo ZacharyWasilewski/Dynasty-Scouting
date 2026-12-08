@@ -3,7 +3,7 @@ import type { RosterPlayerInfo } from "@/lib/playerPhotos";
 import type { SleeperDraft, SleeperLeague, SleeperRoster, SleeperTradedPick } from "@/lib/sleeper";
 import { computeDraftSlots, type PositionNeed } from "@/lib/teamNeeds";
 import { getActiveMockClass, getScoreForFormat, getTierForFormat, type MockQBFormat, type MockTEFormat } from "@/lib/mockDraft";
-import { simulateRookieDrafts, pickLabel, type SimUserPick } from "@/lib/draftSim";
+import { simulateRookieDrafts, pickLabel, reachLimit, type SimUserPick } from "@/lib/draftSim";
 import { normalizeNameLoose } from "@/lib/schoolLookup";
 
 /**
@@ -43,6 +43,9 @@ export interface PlanPick {
   via: string | null;
   bestBet: PlanTarget | null;
   others: PlanTarget[];
+  /** True when no player at the target position is ranked close
+   *  enough to this pick, so it shows the best available instead. */
+  bestAvailable: boolean;
 }
 
 export interface PlanWaiver extends PlanPlayer {
@@ -228,26 +231,34 @@ export function buildDraftPlan(args: {
     .sort((a, b) => (getScoreForFormat(b, qbFormat, teFormat) ?? 0) - (getScoreForFormat(a, qbFormat, teFormat) ?? 0));
   const pct = (n: number | undefined) => Math.round(((n ?? 0) / sims) * 100);
 
-  // Best bet per pick first (never the same player twice), then the
-  // other options, leaving out anyone who is a best bet elsewhere.
-  const odds = result.perPick.map((u) =>
-    atPosition
-      .map((p) => ({ p, availablePct: pct(u.available.get(p.id)) }))
-      .filter((x) => x.availablePct >= 5)
-  );
+  // Value first: at each pick only players ranked within reach of it
+  // count (reachLimit). Need decides between them; when nobody at the
+  // target position is in range, the pick shows the best available.
+  const rankOf = (p: Prospect) => result.ranks.get(p.id) ?? 999999;
+  const byRank = [...pool].sort((a, b) => rankOf(a) - rankOf(b));
   const usedBestBets = new Set<string>();
-  const bestBets = odds.map((withOdds) => {
-    const best = withOdds.find((x) => x.availablePct >= 50 && !usedBestBets.has(x.p.id))
-      ?? withOdds.find((x) => x.availablePct >= 30 && !usedBestBets.has(x.p.id));
-    if (best) usedBestBets.add(best.p.id);
-    return best;
-  });
-  const shownOthers = new Set<string>();
-  const picks: PlanPick[] = result.perPick.map((u, i) => {
+  const shown = new Set<string>();
+  const picks: PlanPick[] = result.perPick.map((u) => {
     const overall = u.slot !== null ? (u.round - 1) * teams + u.slot : null;
-    const best = bestBets[i];
-    const others = odds[i]!.filter((x) => !usedBestBets.has(x.p.id) && !shownOthers.has(x.p.id)).slice(0, 2);
-    others.forEach((x) => shownOthers.add(x.p.id));
+    // Unknown slot: judge reach from the middle of the round.
+    const pickForReach = overall ?? (u.round - 1) * teams + Math.ceil(teams / 2);
+    const limit = reachLimit(pickForReach, teams);
+    const inRange = (p: Prospect) => rankOf(p) <= limit;
+    const withOdds = (list: Prospect[]) =>
+      list.map((p) => ({ p, availablePct: pct(u.available.get(p.id)) })).filter((x) => x.availablePct >= 5 && inRange(x.p));
+
+    let candidates = withOdds(atPosition);
+    let bestAvailable = false;
+    if (!candidates.some((x) => x.availablePct >= 30)) {
+      candidates = withOdds(byRank);
+      bestAvailable = true;
+    }
+    const fresh = candidates.filter((x) => !usedBestBets.has(x.p.id) && !shown.has(x.p.id));
+    const best = fresh.find((x) => x.availablePct >= 50) ?? fresh.find((x) => x.availablePct >= 30);
+    if (best) usedBestBets.add(best.p.id);
+    const others = fresh.filter((x) => x !== best).slice(0, 2);
+    others.forEach((x) => shown.add(x.p.id));
+    if (best) shown.add(best.p.id);
     return {
       round: u.round,
       label: overall !== null ? pickLabel(overall, teams) : null,
@@ -255,6 +266,7 @@ export function buildDraftPlan(args: {
       via: u.originalRosterId !== myRosterId ? teamNames.get(u.originalRosterId) ?? null : null,
       bestBet: best ? { ...toPlayer(best.p, qbFormat, teFormat), availablePct: best.availablePct } : null,
       others: others.map((x) => ({ ...toPlayer(x.p, qbFormat, teFormat), availablePct: x.availablePct })),
+      bestAvailable,
     };
   });
 

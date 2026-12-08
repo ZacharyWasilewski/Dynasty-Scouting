@@ -151,7 +151,8 @@ export interface DraftSimInput {
    *  over every slot the pick could land in. */
   slots?: Map<number, number>;
   /** At their own pick, the user takes the best available player
-   *  here (falling back to the engine if none is left). */
+   *  at this position if one is ranked close enough to the pick
+   *  (see reachLimit), otherwise makes a normal engine pick. */
   needPosition?: Position;
   sims: number;
   random?: () => number;
@@ -168,6 +169,18 @@ export interface DraftSimResult {
   draftedAt: Map<string, number[]>;
   /** Sims in which each prospect was never taken. */
   undrafted: Map<string, number>;
+  /** Class rank in this format (1 = top of the board). */
+  ranks: Map<string, number>;
+}
+
+/**
+ * The lowest class rank still worth taking at an overall pick: a
+ * few spots past the pick, never a player the rest of the league
+ * would leave for rounds. Keeps "fills a need" from turning into a
+ * huge reach (a Flex QB at 1.02).
+ */
+export function reachLimit(overallPick: number, teams: number): number {
+  return overallPick + Math.max(3, Math.round(teams / 2));
 }
 
 export function simulateRookieDrafts(input: DraftSimInput): DraftSimResult {
@@ -222,7 +235,7 @@ export function simulateRookieDrafts(input: DraftSimInput): DraftSimResult {
         for (const i of available) {
           const e = picker.entries[i]!;
           counts.set(e.p.id, (counts.get(e.p.id) ?? 0) + 1);
-          if (needPosition && e.p.position === needPosition && e.score !== undefined && e.score > bestScore) {
+          if (needPosition && e.p.position === needPosition && e.score !== undefined && e.score > bestScore && e.rank <= reachLimit(overall, teams)) {
             bestScore = e.score;
             bestAtNeed = i;
           }
@@ -243,7 +256,7 @@ export function simulateRookieDrafts(input: DraftSimInput): DraftSimResult {
     }
   }
 
-  return { sims, teams, totalPicks, perPick, draftedAt, undrafted };
+  return { sims, teams, totalPicks, perPick, draftedAt, undrafted, ranks: ddRankMap };
 }
 
 /** "2.10" style label for an overall pick number. */

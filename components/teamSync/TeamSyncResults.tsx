@@ -367,7 +367,7 @@ function DraftTargets({ result, href }: { result: NeedsResult; href: (id: string
       <PickPills plan={plan} />
 
       <div className="mt-5 flex items-baseline justify-between">
-        <span className={EYEBROW}>{hero ? `Best bet at ${firstLabel}` : `At ${firstLabel}`}</span>
+        <span className={EYEBROW}>{hero ? `${first?.bestAvailable ? "Best available" : "Best bet"} at ${firstLabel}` : `At ${firstLabel}`}</span>
         {first?.overall && <span className="text-[11px] text-ink-tertiary">pick {first.overall}</span>}
       </div>
       {hero ? (
@@ -401,10 +401,13 @@ function DraftTargets({ result, href }: { result: NeedsResult; href: (id: string
             {availabilityChip(hero.availablePct)}
           </div>
           <p className="mt-1 text-[11px] text-ink-tertiary">{hero.scoreKind === "PD" ? "Pre-Draft Score" : "DD Score"}</p>
-          <p className="mt-2.5 text-[13px] leading-relaxed text-ink-secondary">{heroLine(firstLabel, hero.availablePct)}</p>
+          <p className="mt-2.5 text-[13px] leading-relaxed text-ink-secondary">
+            {first?.bestAvailable && `No ${pos} is ranked near this pick, so this is the best player likely there. `}
+            {heroLine(firstLabel, hero.availablePct)}
+          </p>
         </Link>
       ) : (
-        <p className="mt-2 text-[13px] text-ink-secondary">No {pos} prospects are likely to be there at {firstLabel}.</p>
+        <p className="mt-2 text-[13px] text-ink-secondary">No one ranked near {firstLabel} is likely to be there.</p>
       )}
 
       {first && first.others.length > 0 && (
@@ -424,7 +427,7 @@ function DraftTargets({ result, href }: { result: NeedsResult; href: (id: string
         return (
           <div key={i}>
             <div className="mt-5 flex items-baseline justify-between">
-              <span className={EYEBROW}>At {label}</span>
+              <span className={EYEBROW}>At {label}{pick.bestAvailable ? " · best available" : ""}</span>
               {pick.overall && <span className="text-[11px] text-ink-tertiary">pick {pick.overall}</span>}
             </div>
             {rows.length > 0 ? (
@@ -434,7 +437,7 @@ function DraftTargets({ result, href }: { result: NeedsResult; href: (id: string
                 ))}
               </div>
             ) : (
-              <p className="mt-2 text-[13px] text-ink-secondary">No {pos} prospects are likely to be there.</p>
+              <p className="mt-2 text-[13px] text-ink-secondary">No one ranked near this pick is likely to be there.</p>
             )}
           </div>
         );
