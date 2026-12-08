@@ -114,11 +114,50 @@ const ABBREVIATION_ALIASES: Record<string, string> = {
  * an abbreviation alias, since it can't be broken by ESPN using yet
  * another abbreviation than expected.
  */
+/**
+ * ESPN team id for every Division 1 (FBS and FCS) school abbreviation the
+ * sheet uses. Logos come straight from these ids, so they show on the first
+ * page load after every deploy and never depend on ESPN's team list (403 from
+ * the server) or its search (which can't tell "Alabama" from "Alabama State").
+ * FCS ids were checked against ESPN team pages. Also fixes abbreviation
+ * collisions: this app's BSU is Boise State, CC is Coastal Carolina, MARY is
+ * Maryland (ESPN uses those for other schools).
+ */
 const TEAM_ID_OVERRIDES: Record<string, string> = {
-  BSU: "68", // Boise State (ESPN's own "BSU" is a different school)
-  CC: "324", // Coastal Carolina (ESPN's own "CC" is Curry College)
-  MARY: "120", // Maryland (ESPN's own "MARY" is a different school)
+  "ARI": "12", "ASU": "9", "ARK": "8", "AUB": "2", "BAMA": "333", "BAY": "239",
+  "BC": "103", "BSU": "68", "BYU": "252", "CAL": "25", "CIN": "2132", "CLEM": "228",
+  "COL": "38", "CUSE": "183", "DUKE": "150", "ECU": "151", "FLA": "57", "FRES ST.": "278",
+  "FSU": "52", "GA ST.": "2247", "GA TECH": "59", "HOU": "248", "ILL": "356", "IOWA": "2294",
+  "ISU": "66", "IU": "84", "KAN": "2305", "KSU": "2306", "LA TECH": "2348", "LIB": "2335",
+  "LOU": "97", "LSU": "99", "MARY": "120", "MEM": "235", "MIA": "2390", "MICH": "130",
+  "MINN": "135", "MISS": "145", "MISS ST.": "344", "MIZZ": "142", "NAVY": "2426", "NC ST.": "152",
+  "ND": "87", "NEB": "158", "NW": "77", "OK ST.": "197", "OKST": "197", "ORE": "2483",
+  "OSU": "194", "OU": "201", "PITT": "221", "PSU": "213", "PUR": "2509", "RUT": "164",
+  "SC": "2579", "SMU": "2567", "STAN": "24", "TAMU": "245", "TCU": "2628", "TEM": "218",
+  "TENN": "2633", "TEX": "251", "TOL": "2649", "TTU": "2641", "UAB": "5", "UCF": "2116",
+  "UCLA": "26", "UCONN": "41", "UGA": "61", "UK": "96", "UNC": "153", "UNLV": "2439",
+  "UNT": "249", "N TEX": "249", "USC": "30", "UTAH": "254", "UTSA": "2636", "VA TECH": "259",
+  "VAN": "238", "WAKE": "154", "WF": "154", "WASH": "264", "WIS": "275", "WISC": "275",
+  "WVU": "277", "UVA": "258", "WSU": "265", "MSU": "127", "ORE ST.": "204", "SDSU": "21",
+  "SJSU": "23", "USF": "58", "HAW": "62", "TULSA": "202", "RICE": "242", "NEV": "2440",
+  "MTSU": "2393", "WKU": "98", "WMU": "2711", "EMU": "2199", "CMU": "2117", "NIU": "2459",
+  "BALL ST.": "2050", "BGSU": "189", "BUF": "2084", "KENT ST.": "2309", "OHIO": "195", "UMASS": "113",
+  "ODU": "295", "FAU": "2226", "FIU": "2229", "APP ST.": "2026", "CHAR": "2429", "GA SO.": "290",
+  "JMU": "256", "JAX ST.": "55", "ULL": "309", "UL": "309", "ULM": "2433", "SO MISS": "2572",
+  "MIAMI OH": "193", "UTEP": "2638", "SAM": "2534", "WYO": "2751", "NM ST.": "166", "USU": "328",
+  "CSU": "36", "TROY": "2653", "MARSH": "276", "CC": "324", "TUL": "2655", "S BAMA": "6",
+  "MIZZ ST.": "2623", "DEL": "48", "ACU": "2000", "C ARK": "2110", "CITADEL": "2643", "DAYT": "2168",
+  "DRAKE": "2181", "E. ILL": "2197", "ELON": "2210", "EWU": "331", "FORD": "2230", "GRAM ST.": "2755",
+  "HARV": "108", "IDAHO": "70", "ILL ST.": "2287", "MON ST.": "147", "MONM": "2405", "MONT": "149",
+  "MURR ST.": "93", "N IOWA": "2460", "NDSU": "2449", "PENN": "219", "PORT ST.": "2502", "PRIN": "163",
+  "RICH": "257", "S ILL": "79", "SIU": "79", "SC ST.": "2569", "SEMO": "2546", "SOU": "2582",
+  "SUU": "253", "TOWSON": "119", "UTC": "236", "UTM": "2630", "W&M": "2729", "WEBER ST.": "2692",
+  "YALE": "43", "YSU": "2754",
+  "LTU": "2348", "MON": "149", // alternate abbreviations for Louisiana Tech and Montana
 };
+
+/** Abbreviations with a fixed ESPN team id (for tests). */
+export const KNOWN_TEAM_IDS: Readonly<Record<string, string>> = TEAM_ID_OVERRIDES;
 
 function espnAbbreviationFor(schoolAbbreviation: string): string {
   const upper = schoolAbbreviation.toUpperCase();

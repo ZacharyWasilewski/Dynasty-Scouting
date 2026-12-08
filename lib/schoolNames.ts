@@ -37,6 +37,8 @@ const EXTRA_NAMES = [
   "michigan state", "miami oh", "miami ohio", "ohio", "oregon state", "utah state", "washington state",
   "southern miss", "usf", "south florida", "georgia southern", "north carolina a&t", "north carolina central",
   "texas state", "texas san antonio", "kansas city", "iowa western", "arizona western", "boston university",
+  // So "Alabama"/"Tennessee"/"South Carolina" searches aren't mistaken for these.
+  "alabama state", "alabama a and m", "tennessee state", "tennessee tech", "south carolina state",
 ];
 
 const norm = (s: string): string =>
