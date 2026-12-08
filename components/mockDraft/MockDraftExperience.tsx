@@ -2,7 +2,6 @@
 
 import { playerScoreStage, tierHistoryLabel } from "@/lib/scoreStage";
 import { validDraftCheckpoint } from "@/lib/draftCheckpoint";
-import { AvailabilityOutlook } from "@/components/mockDraft/AvailabilityOutlook";
 import { DialogSurface } from "@/components/ui/DialogSurface";
 import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -1676,18 +1675,9 @@ export function MockDraftExperience({
               <div className="text-xs text-ink-secondary">Waiting for the computer to select {formatPick(currentOverall, teams)}.</div>
             )}
           </div>
-          {step === "draft" && !draftComplete && (
-            <AvailabilityOutlook
-              available={available}
-              settings={settings}
-              community={community}
-              ddRankMap={ddRankMap}
-              currentOverall={currentOverall}
-              userPickNumbers={userPickNumbers}
-              isUserTurn={isUserTurn}
-              maxOverall={Math.min(initialProspects.length, teams * MAX_ROUNDS)}
-            />
-          )}
+          {/* "Who could last to my next pick?" (AvailabilityOutlook) is
+              turned off for now at the owner's request; the component and
+              simulateAvailability are kept so it can come back. */}
         </div>
 
         <div className={cn("mock-player-panel relative z-20 flex min-h-0 min-w-0 flex-col border-t border-border bg-surface lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-hidden lg:border", mobilePlayersExpanded ? "mobile-expanded" : "h-[52%]", "lg:static lg:h-auto lg:shadow-none")}>

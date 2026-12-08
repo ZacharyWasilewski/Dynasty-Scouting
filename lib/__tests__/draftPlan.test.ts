@@ -130,10 +130,11 @@ describe("buildDraftPlan", () => {
     // A best bet is never repeated at a later pick.
     const bets = p.picks.map((x) => x.bestBet?.id).filter(Boolean);
     expect(new Set(bets).size).toBe(bets.length);
-    // ...and nobody listed as a best bet shows up again as an "other".
-    for (const pick of p.picks) for (const o of pick.others) expect(bets).not.toContain(o.id);
-    const shown = p.picks.flatMap((x) => [x.bestBet?.id, ...x.others.map((o) => o.id)]).filter(Boolean);
-    expect(new Set(shown).size).toBe(shown.length);
+    // ...and an earlier pick's best bet is never offered at a later pick.
+    p.picks.forEach((pick, i) => {
+      const earlier = p.picks.slice(0, i).map((x) => x.bestBet?.id).filter(Boolean);
+      for (const o of pick.others) expect(earlier).not.toContain(o.id);
+    });
     expect(p.tradeTargets).toEqual([]);
   });
 
@@ -240,6 +241,17 @@ describe("buildDraftPlan", () => {
       }
     }
     expect(checked).toBeGreaterThan(3);
+  });
+
+  it("lets a player show at two picks when he's a real option at both", () => {
+    // Back-to-back picks: 1.09 and 1.10. Whoever is "worth a look" at 1.09
+    // but not the best bet is usually still there one pick later.
+    const traded: SleeperTradedPick[] = [{ season: "2027", round: 1, roster_id: 9, owner_id: 10 }];
+    const p = plan({ traded })!;
+    expect(p.picks.map((x) => x.label).slice(0, 2)).toEqual(["1.09", "1.10"]);
+    const firstOthers = p.picks[0]!.others.map((o) => o.id);
+    const second = [p.picks[1]!.bestBet?.id, ...p.picks[1]!.others.map((o) => o.id)];
+    expect(firstOthers.some((id) => second.includes(id))).toBe(true);
   });
 });
 

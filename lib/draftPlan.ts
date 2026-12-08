@@ -236,8 +236,10 @@ export function buildDraftPlan(args: {
   // target position is in range, the pick shows the best available.
   const rankOf = (p: Prospect) => result.ranks.get(p.id) ?? 999999;
   const byRank = [...pool].sort((a, b) => rankOf(a) - rankOf(b));
+  // A best bet is someone you'd draft at that pick, so he isn't offered
+  // again at a later pick. Anyone else can show at more than one pick when
+  // he's a real option at each (e.g. likely there at 1.02 and at 1.04).
   const usedBestBets = new Set<string>();
-  const shown = new Set<string>();
   const picks: PlanPick[] = result.perPick.map((u) => {
     const overall = u.slot !== null ? (u.round - 1) * teams + u.slot : null;
     // Unknown slot: judge reach from the middle of the round.
@@ -253,12 +255,10 @@ export function buildDraftPlan(args: {
       candidates = withOdds(byRank);
       bestAvailable = true;
     }
-    const fresh = candidates.filter((x) => !usedBestBets.has(x.p.id) && !shown.has(x.p.id));
+    const fresh = candidates.filter((x) => !usedBestBets.has(x.p.id));
     const best = fresh.find((x) => x.availablePct >= 50) ?? fresh.find((x) => x.availablePct >= 30);
     if (best) usedBestBets.add(best.p.id);
     const others = fresh.filter((x) => x !== best).slice(0, 2);
-    others.forEach((x) => shown.add(x.p.id));
-    if (best) shown.add(best.p.id);
     return {
       round: u.round,
       label: overall !== null ? pickLabel(overall, teams) : null,
