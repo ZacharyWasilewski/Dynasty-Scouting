@@ -2,7 +2,7 @@ import type { Prospect, Position } from "@/types/prospect";
 import type { RosterPlayerInfo } from "@/lib/playerPhotos";
 import type { SleeperRoster, SleeperTradedPick } from "@/lib/sleeper";
 import { getSleeperTradedPicks } from "@/lib/sleeper";
-import { getScoreForFormat, getTierForFormat, type MockQBFormat } from "@/lib/mockDraft";
+import { getScoreForFormat, getTierForFormat, type MockQBFormat, type MockTEFormat } from "@/lib/mockDraft";
 import { fetchFantasyCalcValues, fetchFantasyCalcPickValues, type PickValue, type PickTier } from "@/lib/fantasyCalcData";
 import { normalizeNameLoose } from "@/lib/schoolLookup";
 import { reportHealthEvent } from "@/lib/systemStatus";
@@ -68,9 +68,7 @@ function matchKey(name: string): string {
  * evidence (Sleeper's own WR equivalent is documented elsewhere as
  * bonus_rec_wr) rather than confirmed against a real API response.
  * If this misdetects in practice, the fix is a one-line field-name
- * change here — check the "[team-sync] TEP detection" log line
- * after this ships to confirm what a real league's scoring_settings
- * actually contains.
+ * change here.
  */
 export function isTepLeague(scoringSettings: Record<string, number> | undefined): boolean {
   if (!scoringSettings) return false;
@@ -447,7 +445,8 @@ export function buildRecommendations(
   prospects: Prospect[],
   needs: PositionNeed[],
   format: MockQBFormat,
-  perPosition = 6
+  perPosition = 6,
+  teFormat: MockTEFormat = "STANDARD"
 ): TeamNeedsResult["recommendations"] {
   const future = prospects.filter((p) => p.hasDraftData !== true);
 
@@ -456,7 +455,7 @@ export function buildRecommendations(
     .map((need) => {
       const atPosition = future
         .filter((p) => p.position === need.position)
-        .map((p) => ({ p, score: getScoreForFormat(p, format, "STANDARD") }))
+        .map((p) => ({ p, score: getScoreForFormat(p, format, teFormat) }))
         .filter((x) => x.score !== undefined)
         .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
         .slice(0, perPosition)

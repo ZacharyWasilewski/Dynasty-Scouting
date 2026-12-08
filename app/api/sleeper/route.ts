@@ -14,6 +14,7 @@ import {
 import { getSleeperPlayerIndexIfReady } from "@/lib/playerPhotos";
 import { computeValueBasedNeeds, buildRecommendations, computeOverallGrade, computeRealDraftOrder, isTepLeague } from "@/lib/teamNeeds";
 import { getMoversAtNeeds } from "@/lib/needsDigest";
+import { buildDraftPlan } from "@/lib/draftPlan";
 import { getProspects } from "@/lib/googleSheets";
 
 export const dynamic = "force-dynamic";
@@ -122,12 +123,16 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Missing leagueId or rosterId." }, { status: 400 });
     }
 
-    const [league, rosters, leagueUsers, sleeperIndex, prospects] = await Promise.all([
+    const [league, rosters, leagueUsers, sleeperIndex, prospects, tradedPicks, drafts] = await Promise.all([
       getSleeperLeague(leagueId),
       getSleeperRosters(leagueId),
       getSleeperLeagueUsers(leagueId),
       getSleeperPlayerIndexIfReady(),
       getProspects(),
+      // fresh: the draft plan says which picks you own and where they
+      // land, so a stale trade or draft order is wrong, not just old.
+      getSleeperTradedPicks(leagueId, { fresh: true }),
+      getSleeperLeagueDrafts(leagueId, { fresh: true }),
     ]);
 
     if (!league) {
@@ -147,11 +152,26 @@ export async function GET(request: Request) {
       sleeperIndex,
       league.roster_positions ?? []
     );
-    const recommendations = buildRecommendations(prospects, needs, format);
+    const teFormat = isTepLeague(league.scoring_settings) ? "TEP" : "STANDARD";
+    const recommendations = buildRecommendations(prospects, needs, format, 6, teFormat);
     const overallGrade = computeOverallGrade(myTotalValue, leagueTotalValues);
     const moversAtNeeds = await getMoversAtNeeds(prospects, needs);
-    const teFormat = isTepLeague(league.scoring_settings) ? "TEP" : "STANDARD";
-    console.error(`[team-sync] TEP detection for league ${leagueId}: rec=${league.scoring_settings?.rec ?? "unset"}, bonus_rec_te=${league.scoring_settings?.bonus_rec_te ?? "unset"} → ${teFormat}`);
+
+    const teamNames = new Map<number, string>();
+    for (const r of rosters) {
+      const owner = r.owner_id ? leagueUsers.find((u) => u.user_id === r.owner_id) : undefined;
+      teamNames.set(r.roster_id, owner?.metadata?.team_name || owner?.display_name || `Team ${r.roster_id}`);
+    }
+    let draftPlan = null;
+    try {
+      draftPlan = buildDraftPlan({
+        league, rosters, tradedPicks, drafts, myRosterId: myRoster.roster_id, teamNames,
+        prospects, needs, qbFormat: format, teFormat, sleeperIndex,
+      });
+    } catch (err) {
+      // The rest of the page still works without the plan.
+      console.error("[team-sync] draft plan failed:", err);
+    }
 
     return NextResponse.json({
       leagueName: league.name,
@@ -165,6 +185,7 @@ export async function GET(request: Request) {
       moversAtNeeds,
       pickValue: Math.round(myPickValue),
       pickPercentile,
+      draftPlan,
     }, { headers: { "Cache-Control": "no-store, max-age=0, must-revalidate" } });
   }
 

@@ -36,6 +36,8 @@ export interface SleeperLeague {
    *  isTepLeague in lib/teamNeeds.ts). Untyped rather than guessing
    *  at a full schema for fields this app doesn't use. */
   scoring_settings?: Record<string, number>;
+  /** Only draft_rounds is read (rookie draft length). */
+  settings?: { draft_rounds?: number };
 }
 
 export interface SleeperRoster {
@@ -79,6 +81,8 @@ export interface SleeperDraft {
   season: string;
   status?: string;
   draft_order?: Record<string, number> | null;
+  /** Only rounds is read (how many rounds this draft runs). */
+  settings?: { rounds?: number };
 }
 
 /** One entry per traded pick, reflecting its CURRENT owner directly
