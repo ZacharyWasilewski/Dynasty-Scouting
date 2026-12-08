@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import type { Prospect } from "@/types/prospect";
 import type { SleeperLeague, SleeperRoster, SleeperDraft, SleeperTradedPick } from "@/lib/sleeper";
 import type { PositionNeed } from "@/lib/teamNeeds";
-import { getScoreForFormat } from "@/lib/mockDraft";
+import { getScoreForFormat, getTierForFormat, TIER_ORDER } from "@/lib/mockDraft";
 import { buildRanksWithinCollection } from "@/lib/ddScore";
 import { reachLimit } from "@/lib/draftSim";
 import { buildDraftPlan, ownedPicksForSeason, slotsForSeason, draftRounds, planPosition } from "@/lib/draftPlan";
@@ -252,6 +252,37 @@ describe("buildDraftPlan", () => {
     const firstOthers = p.picks[0]!.others.map((o) => o.id);
     const second = [p.picks[1]!.bestBet?.id, ...p.picks[1]!.others.map((o) => o.id)];
     expect(firstOthers.some((id) => second.includes(id))).toBe(true);
+  });
+
+  it("never takes a lower-tier player for need over a better tier that's likely there", () => {
+    // 60 Blue Chip non-WRs (88 down to 80.2), and WRs that are only Starters.
+    const nonWr = ["QB", "RB", "TE"] as const;
+    const prospects = [
+      ...Array.from({ length: 60 }, (_, i) => ({ id: `b${i}`, name: `Blue ${i}`, position: nonWr[i % 3], school: "S", preDraftScore: 88 - i * 0.13, hasDraftData: false, draftClass: "2027" })),
+      ...Array.from({ length: 30 }, (_, i) => ({ id: `w${i}`, name: `Wide ${i}`, position: "WR", school: "S", preDraftScore: 76 - i * 0.2, hasDraftData: false, draftClass: "2027" })),
+    ] as unknown as Prospect[];
+    const p = plan({ prospects })!; // owns 1.10 .. 4.10, WR need
+    const first = p.picks[0]!;
+    expect(first.bestAvailable).toBe(true);
+    expect(first.bestBet!.position).not.toBe("WR");
+    expect(first.bestBet!.tier).toBe("Blue Chip");
+  });
+
+  it("still takes the need when the need player is in the same tier", () => {
+    // Everyone 88 down to 80.1: one Blue Chip tier, positions interleaved.
+    const prospects = Array.from({ length: 90 }, (_, i) => ({
+      id: `x${i}`, name: `Same ${i}`, position: POS[i % 4], school: "S",
+      preDraftScore: 88 - i * 0.09, hasDraftData: false, draftClass: "2027",
+    })) as unknown as Prospect[];
+    const p = plan({ prospects })!;
+    const first = p.picks[0]!;
+    expect(first.bestAvailable).toBe(false);
+    expect(first.bestBet!.position).toBe("WR");
+  });
+
+  it("other options all have a real chance of being there", () => {
+    const p = plan()!;
+    for (const pick of p.picks) for (const o of pick.others) expect(o.availablePct).toBeGreaterThanOrEqual(25);
   });
 });
 

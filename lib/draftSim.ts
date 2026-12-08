@@ -150,9 +150,10 @@ export interface DraftSimInput {
    *  every simulated draft draws a random order, so the odds average
    *  over every slot the pick could land in. */
   slots?: Map<number, number>;
-  /** At their own pick, the user takes the best available player
-   *  at this position if one is ranked close enough to the pick
-   *  (see reachLimit), otherwise makes a normal engine pick. */
+  /** At their own pick, the user takes the best player at this position
+   *  when he's in the same tier as the best player available and ranked
+   *  close enough to the pick (see reachLimit); otherwise the best player
+   *  available. */
   needPosition?: Position;
   sims: number;
   random?: () => number;
@@ -229,18 +230,25 @@ export function simulateRookieDrafts(input: DraftSimInput): DraftSimResult {
       let chosen: number;
       const userIdx = userAt.get(overall);
       if (userIdx !== undefined) {
+        // The user takes the best player on the board, or the best player at
+        // their need when he's in the same tier (never a tier drop for need).
         const counts = perPick[userIdx]!.available;
-        let bestAtNeed = -1;
-        let bestScore = -Infinity;
+        let bestOverall = -1;
         for (const i of available) {
           const e = picker.entries[i]!;
           counts.set(e.p.id, (counts.get(e.p.id) ?? 0) + 1);
-          if (needPosition && e.p.position === needPosition && e.score !== undefined && e.score > bestScore && e.rank <= reachLimit(overall, teams)) {
-            bestScore = e.score;
-            bestAtNeed = i;
+          if (e.score !== undefined && (bestOverall < 0 || e.rank < picker.entries[bestOverall]!.rank)) bestOverall = i;
+        }
+        let bestAtNeed = -1;
+        if (needPosition && bestOverall >= 0) {
+          const topTier = picker.entries[bestOverall]!.tierIndex;
+          for (const i of available) {
+            const e = picker.entries[i]!;
+            if (e.p.position !== needPosition || e.score === undefined || e.tierIndex > topTier || e.rank > reachLimit(overall, teams)) continue;
+            if (bestAtNeed < 0 || e.rank < picker.entries[bestAtNeed]!.rank) bestAtNeed = i;
           }
         }
-        chosen = bestAtNeed >= 0 ? bestAtNeed : picker.pick(available, overall, random);
+        chosen = bestAtNeed >= 0 ? bestAtNeed : bestOverall >= 0 ? bestOverall : picker.pick(available, overall, random);
       } else {
         chosen = picker.pick(available, overall, random);
       }

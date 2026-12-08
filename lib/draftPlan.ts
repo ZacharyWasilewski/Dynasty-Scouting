@@ -2,7 +2,7 @@ import type { Prospect, Position } from "@/types/prospect";
 import type { RosterPlayerInfo } from "@/lib/playerPhotos";
 import type { SleeperDraft, SleeperLeague, SleeperRoster, SleeperTradedPick } from "@/lib/sleeper";
 import { computeDraftSlots, type PositionNeed } from "@/lib/teamNeeds";
-import { getActiveMockClass, getScoreForFormat, getTierForFormat, type MockQBFormat, type MockTEFormat } from "@/lib/mockDraft";
+import { TIER_ORDER, getActiveMockClass, getScoreForFormat, getTierForFormat, type MockQBFormat, type MockTEFormat } from "@/lib/mockDraft";
 import { simulateRookieDrafts, pickLabel, reachLimit, type SimUserPick } from "@/lib/draftSim";
 import { normalizeNameLoose } from "@/lib/schoolLookup";
 
@@ -231,10 +231,13 @@ export function buildDraftPlan(args: {
     .sort((a, b) => (getScoreForFormat(b, qbFormat, teFormat) ?? 0) - (getScoreForFormat(a, qbFormat, teFormat) ?? 0));
   const pct = (n: number | undefined) => Math.round(((n ?? 0) / sims) * 100);
 
-  // Value first: at each pick only players ranked within reach of it
-  // count (reachLimit). Need decides between them; when nobody at the
-  // target position is in range, the pick shows the best available.
+  // Value first. At each pick, find the best-ranked player who is likely
+  // still there. Need only decides between players in that same tier: a
+  // need player a tier lower (a real drop in hit rate) never jumps ahead of
+  // him. With no same-tier player at the need, the pick shows the best
+  // available. Everyone must also be ranked near the pick (reachLimit).
   const rankOf = (p: Prospect) => result.ranks.get(p.id) ?? 999999;
+  const tierOf = (p: Prospect) => TIER_ORDER[getTierForFormat(p, qbFormat, teFormat) ?? "Roster Clogger"] ?? 99;
   const byRank = [...pool].sort((a, b) => rankOf(a) - rankOf(b));
   // A best bet is someone you'd draft at that pick, so he isn't offered
   // again at a later pick. Anyone else can show at more than one pick when
@@ -245,20 +248,27 @@ export function buildDraftPlan(args: {
     // Unknown slot: judge reach from the middle of the round.
     const pickForReach = overall ?? (u.round - 1) * teams + Math.ceil(teams / 2);
     const limit = reachLimit(pickForReach, teams);
-    const inRange = (p: Prospect) => rankOf(p) <= limit;
-    const withOdds = (list: Prospect[]) =>
-      list.map((p) => ({ p, availablePct: pct(u.available.get(p.id)) })).filter((x) => x.availablePct >= 5 && inRange(x.p));
+    const options = byRank
+      .map((p) => ({ p, availablePct: pct(u.available.get(p.id)) }))
+      .filter((x) => x.availablePct >= 5 && rankOf(x.p) <= limit && !usedBestBets.has(x.p.id));
+    const likely = (min: number) => options.filter((x) => x.availablePct >= min);
+    const valuePick = likely(50)[0] ?? likely(30)[0];
 
-    let candidates = withOdds(atPosition);
-    let bestAvailable = false;
-    if (!candidates.some((x) => x.availablePct >= 30)) {
-      candidates = withOdds(byRank);
-      bestAvailable = true;
+    let best = valuePick;
+    let bestAvailable = true;
+    if (valuePick) {
+      const topTier = tierOf(valuePick.p);
+      const sameTierNeed = (min: number) => likely(min).find((x) => x.p.position === position && tierOf(x.p) <= topTier);
+      const needPick = sameTierNeed(50) ?? sameTierNeed(30);
+      if (needPick) {
+        best = needPick;
+        bestAvailable = false;
+      }
     }
-    const fresh = candidates.filter((x) => !usedBestBets.has(x.p.id));
-    const best = fresh.find((x) => x.availablePct >= 50) ?? fresh.find((x) => x.availablePct >= 30);
     if (best) usedBestBets.add(best.p.id);
-    const others = fresh.filter((x) => x !== best).slice(0, 2);
+    // Other options: the next best-ranked players with a real (25%+) chance,
+    // whatever the position, so the value alternatives stay visible.
+    const others = options.filter((x) => x !== best && x.availablePct >= 25 && !usedBestBets.has(x.p.id)).slice(0, 2);
     return {
       round: u.round,
       label: overall !== null ? pickLabel(overall, teams) : null,
