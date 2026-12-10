@@ -480,6 +480,22 @@ export function cancelSweep(): void {
   state.cancel = true;
 }
 
+/**
+ * Can these college seasons belong to a prospect of this draft class? His last season must come
+ * before the class and no more than two years before it (the same gap pickByStats allows for
+ * injured, dismissed or redshirted players). For classes still years away, "before the class" is
+ * measured from the latest season played so far. A same-name record from another era fails
+ * (a 2018 Zach Evans for the 2023 class), so it is never stored as the prospect's stats.
+ */
+export function seasonsFitClass(seasons: number[], draftClass?: string, now: Date = new Date()): boolean {
+  const draft = Number(draftClass);
+  if (!Number.isFinite(draft) || draft < 2000 || seasons.length === 0) return true;
+  const lastAllowed = draft - 1;
+  const latestPlayed = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
+  const last = Math.max(...seasons);
+  return last <= lastAllowed && last >= Math.min(lastAllowed, latestPlayed) - 2;
+}
+
 /** College seasons a player can have: up to the year before his draft class. */
 function seasonsFor(target: SweepTarget): { seasons: number[]; last: number } {
   const draft = Number(target.draftClass);
@@ -501,10 +517,17 @@ export async function sweepPlayer(target: SweepTarget): Promise<StatsOutcome> {
     let fetched: FetchedStats | null = null;
     let used: AthleteChoice = resolved.choices[0]!;
     const notes: string[] = [];
+    let rejected = false;
+    const fits = (got: FetchedStats, choice: AthleteChoice) => {
+      if (seasonsFitClass(got.rows.map((r) => r.season), target.draftClass)) return true;
+      rejected = true;
+      notes.push(`${choice.espnId} rejected: seasons ${[...new Set(got.rows.map((r) => r.season))].join(",")} don't fit class ${target.draftClass}`);
+      return false;
+    };
     for (const choice of resolved.choices) {
       const got = await fetchCollegeStats(choice, seasons, last);
       notes.push(got.detail);
-      if (got.rows.length > 0) { fetched = got; used = choice; break; }
+      if (got.rows.length > 0 && fits(got, choice)) { fetched = got; used = choice; break; }
     }
     if (!fetched && resolved.pool && resolved.pool.length > 1) {
       // The record we picked had no stats; another same-name record may be the right player.
@@ -512,10 +535,12 @@ export async function sweepPlayer(target: SweepTarget): Promise<StatsOutcome> {
       for (const choice of alt ?? []) {
         const got = await fetchCollegeStats(choice, seasons, last);
         notes.push(`alt ${got.detail}`);
-        if (got.rows.length > 0) { fetched = got; used = choice; break; }
+        if (got.rows.length > 0 && fits(got, choice)) { fetched = got; used = choice; break; }
       }
     }
     if (!fetched) {
+      // Stats stored earlier from a record now known to be someone else's must not stay on his profile.
+      if (rejected) await query(`DELETE FROM college_stats WHERE player_id = $1`, [target.id]);
       await recordOutcome(target.id, used.espnId, "no-stats", notes.join(" | ").slice(0, 600));
       return "no-stats";
     }
@@ -541,6 +566,13 @@ export async function startSweep(targets: SweepTarget[], options: { force?: bool
   if (!options.force) {
     const res = await query<{ player_id: string }>(`SELECT player_id FROM college_stats_sweep WHERE outcome = 'found'`);
     for (const r of res) done.add(r.player_id);
+    // Players whose stored seasons can't be theirs (a same-name player from another era) are redone.
+    const stored = await query<{ player_id: string; last: number }>(`SELECT player_id, max(season)::int AS last FROM college_stats GROUP BY player_id`);
+    const lastById = new Map(stored.map((r) => [r.player_id, Number(r.last)]));
+    for (const t of targets) {
+      const lastSeason = lastById.get(t.id);
+      if (done.has(t.id) && lastSeason !== undefined && !seasonsFitClass([lastSeason], t.draftClass)) done.delete(t.id);
+    }
   }
   const queue = targets.filter((t) => !done.has(t.id));
   Object.assign(state, { running: true, total: queue.length, done: 0, found: 0, skipped: targets.length - queue.length, failed: 0, startedAt: Date.now(), finishedAt: null, current: null, cancel: false });
