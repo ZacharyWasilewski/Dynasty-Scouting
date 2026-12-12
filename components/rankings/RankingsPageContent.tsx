@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Container } from "@/components/layout/Container";
 import { RankingsTable } from "@/components/rankings/RankingsTable";
-import { getDDTier, type LeagueFormat } from "@/lib/ddScore";
+import type { LeagueFormat } from "@/lib/ddScore";
+import { tierCountsForFormat, type RankingsPreview } from "@/lib/rankingsQuery";
 import { TIER_DEFINITIONS } from "@/lib/tiers";
 import { cn } from "@/lib/utils";
 import type { Prospect } from "@/types/prospect";
@@ -23,22 +24,53 @@ import type { Prospect } from "@/types/prospect";
  * and restricted to drafted, DD-Score-only prospects — the same fix
  * already applied to the homepage hero for the identical reason.
  */
-function tierCountsForFormat(prospects: Prospect[], format: LeagueFormat): Record<string, number> {
-  const counts: Record<string, number> = {};
-  for (const p of prospects) {
-    if (p.hasDraftData !== true) continue;
-    const tier = getDDTier(p, format);
-    if (tier) counts[tier] = (counts[tier] ?? 0) + 1;
-  }
-  return counts;
-}
+const LIST_URL = "/api/prospects?view=list";
 
-export function RankingsPageContent({ prospects }: { prospects: Prospect[] }) {
+export function RankingsPageContent({
+  preview,
+  serverTierCounts,
+  version,
+}: {
+  /** The requested page, built on the server, so the full list doesn't have
+   *  to be embedded in (and decoded from) the page itself. */
+  preview: RankingsPreview;
+  serverTierCounts: Record<LeagueFormat, Record<string, number>>;
+  version: number | string;
+}) {
   const [format, setFormat] = useState<LeagueFormat>("SUPERFLEX");
   const [hierarchyExpanded, setHierarchyExpanded] = useState(false);
   const handleFormatChange = useCallback((next: LeagueFormat) => setFormat(next), []);
 
-  const tierCounts = tierCountsForFormat(prospects, format);
+  // The full list loads right after the page appears (gzipped JSON is far
+  // cheaper for a phone to parse than the same data inside the page), and
+  // from then on filtering, sorting and paging run in the browser as before.
+  const [prospects, setProspects] = useState<Prospect[] | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const loadList = useCallback(async (url: string) => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (res.ok) {
+          const json = (await res.json()) as { prospects?: Prospect[] };
+          if (Array.isArray(json.prospects) && json.prospects.length > 0) {
+            setProspects(json.prospects);
+            setLoadFailed(false);
+            return;
+          }
+        }
+      } catch {
+        // retry below
+      }
+      await new Promise((resolve) => setTimeout(resolve, 800 * (attempt + 1)));
+    }
+    setLoadFailed(true);
+  }, []);
+  useEffect(() => {
+    void loadList(`${LIST_URL}&v=${encodeURIComponent(String(version))}`);
+  }, [loadList, version]);
+  const reloadList = useCallback(() => loadList(LIST_URL), [loadList]);
+
+  const tierCounts = prospects ? tierCountsForFormat(prospects, format) : serverTierCounts[format];
   const maxCount = Math.max(...TIER_DEFINITIONS.map((t) => tierCounts[t.name] ?? 0));
   const eliteCount = tierCounts["Elite"] ?? 0;
 
@@ -114,7 +146,21 @@ export function RankingsPageContent({ prospects }: { prospects: Prospect[] }) {
 
       <section className="bg-void py-10">
         <Container>
-          <RankingsTable prospects={prospects} showClassColumn onFormatChange={handleFormatChange} />
+          {loadFailed && !prospects && (
+            <p role="alert" className="mb-3 rounded-lg border border-border bg-surface px-4 py-3 text-sm text-ink-secondary">
+              Couldn&apos;t load the full player list.{" "}
+              <button type="button" onClick={() => { setLoadFailed(false); void reloadList(); }} className="font-semibold text-accent hover:underline">
+                Try again
+              </button>
+            </p>
+          )}
+          <RankingsTable
+            prospects={prospects ?? []}
+            preview={prospects ? undefined : preview}
+            onRefresh={reloadList}
+            showClassColumn
+            onFormatChange={handleFormatChange}
+          />
         </Container>
       </section>
     </>

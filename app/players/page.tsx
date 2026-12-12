@@ -1,8 +1,9 @@
 import { Users } from "@/components/ui/SiteIcons";
 import { Container } from "@/components/layout/Container";
 import { RankingsPageContent } from "@/components/rankings/RankingsPageContent";
-import { getProspects } from "@/lib/googleSheets";
+import { getSheetSnapshot } from "@/lib/googleSheets";
 import { listProspects } from "@/lib/listProspect";
+import { buildRankingsPreview, parseRankingsUrlState, tierCountsByFormat } from "@/lib/rankingsQuery";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -11,8 +12,22 @@ export const metadata = {
   title: "Player Rankings, Dynasty Database",
 };
 
-export default async function PlayersPage() {
-  const prospects = await getProspects();
+export default async function PlayersPage({
+  searchParams,
+}: {
+  searchParams: Record<string, string | string[] | undefined>;
+}) {
+  const snapshot = await getSheetSnapshot();
+  // Only the requested page goes into the HTML; the table loads the full
+  // (slim) list from /api/prospects?view=list right after. The preview is
+  // built from the same slim rows with the table's own filter/sort code.
+  const prospects = listProspects(snapshot.data.prospects);
+  const param = (key: string): string | null => {
+    const v = searchParams[key];
+    return typeof v === "string" ? v : Array.isArray(v) ? (v[0] ?? null) : null;
+  };
+  const preview = buildRankingsPreview(prospects, parseRankingsUrlState(param));
+  const serverTierCounts = tierCountsByFormat(prospects);
 
   return (
     <main>
@@ -42,7 +57,7 @@ export default async function PlayersPage() {
           matched the live table below it, and devy prospects
           silently corrupting a chart meant to represent DD Score
           tiers specifically). */}
-      <RankingsPageContent prospects={listProspects(prospects)} />
+      <RankingsPageContent preview={preview} serverTierCounts={serverTierCounts} version={snapshot.version} />
     </main>
   );
 }

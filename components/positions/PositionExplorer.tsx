@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { markProgrammaticScroll } from "@/lib/programmaticScroll";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   Search,
   ArrowUp,
@@ -12,6 +12,7 @@ import {
   X,
   Inbox,
 } from "@/components/ui/SiteIcons";
+import { replaceUrl } from "@/lib/replaceUrl";
 import { cn } from "@/lib/utils";
 import { playerMatches } from "@/lib/search";
 import { TierBadge } from "@/components/rankings/TierBadge";
@@ -116,7 +117,6 @@ export function PositionExplorer({
   scoreDeltas: Record<string, number>;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const urlQuery = searchParams.get("q") ?? "";
@@ -204,7 +204,7 @@ export function PositionExplorer({
     const params = new URLSearchParams(searchParams.toString());
     update(params);
     const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    replaceUrl(qs ? `${pathname}?${qs}` : pathname);
   }
 
   function resetPageParam(params: URLSearchParams) {

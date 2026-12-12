@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 
 import { outcomeText } from "@/lib/outcomeLabels";
-import { evaluationStage, scopedRanks } from "@/lib/rankingScope";
+import { scopedRanks } from "@/lib/rankingScope";
 import { FORMAT_QUERY_PARAM } from "@/lib/playerLinks";
 import { Suspense, Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -17,17 +17,16 @@ import {
   X,
   Inbox,
 } from "@/components/ui/SiteIcons";
+import { replaceUrl } from "@/lib/replaceUrl";
 import { cn } from "@/lib/utils";
-import { playerMatches } from "@/lib/search";
-import { applyFormatAdjustment } from "@/lib/formatAdjustment";
 import { Badge } from "@/components/ui/Badge";
 import { TierBadge } from "@/components/rankings/TierBadge";
 import { SchoolLogo } from "@/components/ui/SchoolLogo";
 import { FilterSelect } from "@/components/rankings/FilterSelect";
 import { Pagination } from "@/components/rankings/Pagination";
-import { ALL_POSITIONS, ALL_TIERS, getDisplayedPreDraftScore } from "@/lib/prospects";
-import { getTierColor, getTierTextColor, getTierForScore, getTierForStageScore } from "@/lib/tiers";
-import { buildRanksWithinCollection, getDDScore, getDDTier, getRankForFormat, type LeagueFormat } from "@/lib/ddScore";
+import { ALL_POSITIONS, ALL_TIERS } from "@/lib/prospects";
+import { getTierColor, getTierTextColor } from "@/lib/tiers";
+import { buildRanksWithinCollection, getRankForFormat, type LeagueFormat } from "@/lib/ddScore";
 import { playerHref } from "@/lib/playerLinks";
 import { PhotoPrefetchTrigger } from "@/components/rankings/PhotoPrefetchTrigger";
 import { usePullToRefresh } from "@/lib/usePullToRefresh";
@@ -38,69 +37,11 @@ import { getGlobalFormat, reportFormatUsed, parseFormatParam } from "@/lib/globa
 import { WatchlistButton } from "@/components/watchlist/WatchlistButton";
 import { ScoreTypeSelect } from "@/components/rankings/ScoreTypeSelect";
 import { DialogSurface } from "@/components/ui/DialogSurface";
-import { STAGE_SHORT_LABELS, autoStageFor, describeScoreType, parseScoreType, scoreForType, type ScoreType } from "@/lib/scoreType";
+import { STAGE_SHORT_LABELS, autoStageFor, describeScoreType, scoreForType, type ScoreType } from "@/lib/scoreType";
 import type { Position, Tier, Prospect } from "@/types/prospect";
 import { isGenerationalScore } from "@/lib/scoreDisplay";
 import { computeMarketGaps, marketKeyForFormat, type MarketEntry } from "@/lib/marketGap";
-
-type SortKey =
-  | "rank"
-  | "name"
-  | "position"
-  | "school"
-  | "draftClass"
-  | "preDraftScore"
-  | "score"
-  | "tier"
-  | "marketGap"
-
-const DEFAULT_DIR: Record<SortKey, "asc" | "desc"> = {
-  rank: "asc",
-  name: "asc",
-  position: "asc",
-  school: "asc",
-  draftClass: "desc",
-  preDraftScore: "desc",
-  score: "desc",
-  tier: "asc",
-  marketGap: "desc",
-};
-
-const TIER_ORDER: Record<Tier, number> = {
-  Elite: 1,
-  "Blue Chip": 2,
-  Starter: 3,
-  Flex: 4,
-  "Upside Shot": 5,
-  Bench: 6,
-  "Taxi Squad": 7,
-  "Roster Clogger": 8,
-};
-
-const PAGE_SIZE = 50;
-
-// Upcoming prospects still use the same tier scale and visual language as
-// drafted players. The underlying score is Pre-Draft Score until draft data
-// exists, but the left accent, score color, filters, and tier dividers should
-// never disappear just because the prospect has not been drafted yet.
-function displayedScore(p: Prospect, format: LeagueFormat): number | undefined {
-  return p.hasDraftData ? getDDScore(p, format) : getDisplayedPreDraftScore(p, format);
-}
-
-function displayedRawScore(p: Prospect, format: LeagueFormat): number | undefined {
-  return applyFormatAdjustment(p.rawScore, p.position, format, "raw");
-}
-
-function displayedTier(p: Prospect, format: LeagueFormat, earlyWatchMode = false, scoreType: ScoreType = "auto"): Tier | undefined {
-  // A non-default score type is graded on its own value, so its colors and
-  // tier labels follow that score instead of staying on the DD Score tier.
-  if (scoreType !== "auto") return getTierForStageScore(scoreForType(p, scoreType, format), scoreType);
-  return p.hasDraftData
-    ? getDDTier(p, format)
-    : getTierForScore(earlyWatchMode
-        ? displayedRawScore(p, format)
-        : getDisplayedPreDraftScore(p, format));
-}
+import { DEFAULT_DIR, PAGE_SIZE, VALID_SORT_KEYS, displayedRawScore, displayedScore, displayedTier, filterRankings, parseRankingsUrlState, rankingsStateKey, sortRankings, type RankingsPreview, type SortKey } from "@/lib/rankingsQuery";
 
 function MarketGapTag({ gap }: { gap: number }) {
   if (gap === 0) return <span className="ml-2 text-[11px] text-ink-tertiary">Mkt even</span>;
@@ -112,34 +53,6 @@ function MarketGapTag({ gap }: { gap: number }) {
   );
 }
 
-function sortValue(p: Prospect, key: SortKey): string | number {
-  switch (key) {
-    case "rank":
-      return p.rank ?? Number.POSITIVE_INFINITY;
-    case "name":
-      return p.name.toLowerCase();
-    case "position":
-      return p.position;
-    case "school":
-      return (p.school ?? "").toLowerCase();
-    case "draftClass":
-      return p.draftClass ?? "";
-    case "preDraftScore":
-    case "score":
-    case "tier":
-    case "marketGap":
-      // Unreachable in practice — all three are intercepted by their
-      // own format-aware branches before this function is ever
-      // called for them (see the sort comparator below). Kept here
-      // only so the switch stays exhaustive against SortKey; the
-      // values that used to live here (a flat getDisplayedPreDraftScore(p)
-      // with no format, p.ddScore, p.tier) were the actual bug —
-      // static, non-format-aware values used for sorting while the
-      // table displays format-aware ones.
-      return 0;
-  }
-}
-
 export function RankingsTable({
   prospects,
   showBigBoardDividers,
@@ -148,6 +61,8 @@ export function RankingsTable({
   showClassColumn,
   earlyWatchMode,
   groupPreDraft,
+  preview,
+  onRefresh,
 }: {
   prospects: Prospect[];
   /** Adds visible divider lines between tiers and every 12 picks
@@ -168,6 +83,11 @@ export function RankingsTable({
   /** Labels where drafted (DD) players end and pre-draft classes begin,
    *  for lists that mix both (the watchlist). */
   groupPreDraft?: boolean;
+  /** Players page only: the server-built first page, shown until the full
+   *  list (`prospects`) has loaded. */
+  preview?: RankingsPreview;
+  /** Extra work for pull-to-refresh (the Players page reloads its list). */
+  onRefresh?: () => Promise<void>;
 }) {
   return (
     <Suspense fallback={null}>
@@ -179,6 +99,8 @@ export function RankingsTable({
         showClassColumn={showClassColumn}
         earlyWatchMode={earlyWatchMode}
         groupPreDraft={groupPreDraft}
+        preview={preview}
+        onRefresh={onRefresh}
       />
     </Suspense>
   );
@@ -192,6 +114,8 @@ function RankingsTableInner({
   showClassColumn,
   earlyWatchMode,
   groupPreDraft,
+  preview,
+  onRefresh,
 }: {
   prospects: Prospect[];
   showBigBoardDividers?: boolean;
@@ -200,6 +124,11 @@ function RankingsTableInner({
   showClassColumn?: boolean;
   earlyWatchMode?: boolean;
   groupPreDraft?: boolean;
+  /** Players page only: the server-built first page, shown until the full
+   *  list (`prospects`) has loaded. */
+  preview?: RankingsPreview;
+  /** Extra work for pull-to-refresh (the Players page reloads its list). */
+  onRefresh?: () => Promise<void>;
 }) {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -210,6 +139,7 @@ function RankingsTableInner({
   const { pullDistance, refreshing, threshold } = usePullToRefresh({
     onRefresh: async () => {
       router.refresh();
+      if (onRefresh) await onRefresh();
       // router.refresh() doesn't return a promise that resolves on
       // completion (a real Next.js App Router limitation, not a
       // choice here) — this floor just keeps the indicator visible
@@ -218,19 +148,9 @@ function RankingsTableInner({
       await new Promise((resolve) => setTimeout(resolve, 500));
     },
   });
-  const urlPosition = searchParams.get("position");
-  const urlTier = searchParams.get("tier");
-  const urlPage = searchParams.get("page");
   const urlFormat = searchParams.get("format");
-  const urlQuery = searchParams.get("q") ?? "";
-  const urlSort = searchParams.get("sort") as SortKey | null;
-  const urlDir = searchParams.get("dir");
-
-  const validSortKeys: SortKey[] = ["rank", "name", "position", "school", "draftClass", "preDraftScore", "score", "tier", "marketGap"];
-  const initialSortKey: SortKey = urlSort && validSortKeys.includes(urlSort)
-    ? urlSort
-    : (earlyWatchMode ? "preDraftScore" : "rank");
-  const initialSortDir: "asc" | "desc" = urlDir === "desc" ? "desc" : DEFAULT_DIR[initialSortKey];
+  // Parsed with the same function the Players page uses on the server.
+  const [initialUrlState] = useState(() => parseRankingsUrlState((key) => searchParams.get(key), earlyWatchMode));
 
   // An explicit ?format= URL param wins (a deliberate deep link); then a
   // genuine browser Back/Forward to this exact page restores what was
@@ -287,24 +207,15 @@ function RankingsTableInner({
   useEffect(() => {
     onFormatChange?.(format);
   }, [format, onFormatChange]);
-  const [query, setQuery] = useState(urlQuery);
-  const [position, setPosition] = useState<Position | "all">(
-    urlPosition && ALL_POSITIONS.includes(urlPosition as Position)
-      ? (urlPosition as Position)
-      : "all"
-  );
-  const [tier, setTier] = useState<Tier | "all">(
-    urlTier && ALL_TIERS.includes(urlTier as Tier) ? (urlTier as Tier) : "all"
-  );
-  const [scoreType, setScoreType] = useState<ScoreType>(() => parseScoreType(searchParams.get("scoreType")));
-  const [sortKey, setSortKey] = useState<SortKey>(initialSortKey);
-  const [sortDir, setSortDir] = useState<"asc" | "desc">(initialSortDir);
+  const [query, setQuery] = useState(initialUrlState.query);
+  const [position, setPosition] = useState<Position | "all">(initialUrlState.position);
+  const [tier, setTier] = useState<Tier | "all">(initialUrlState.tier);
+  const [scoreType, setScoreType] = useState<ScoreType>(initialUrlState.scoreType);
+  const [sortKey, setSortKey] = useState<SortKey>(initialUrlState.sortKey);
+  const [sortDir, setSortDir] = useState<"asc" | "desc">(initialUrlState.sortDir);
   const rankingsListTopRef = useRef<HTMLDivElement | null>(null);
 
-  const [page, setPageState] = useState(() => {
-    const n = urlPage ? Number(urlPage) : 1;
-    return Number.isFinite(n) && n > 0 ? n : 1;
-  });
+  const [page, setPageState] = useState(initialUrlState.page);
 
   // Keep this page's own format persisted per-path so a genuine browser
   // Back/Forward back to this exact page can restore it (see the
@@ -316,8 +227,8 @@ function RankingsTableInner({
   useEffect(() => {
     const params = new URLSearchParams(searchParams.toString());
     params.set("format", FORMAT_QUERY_PARAM[format]);
-    if (params.toString() !== searchParams.toString()) router.replace(`${pathname}?${params}`, { scroll: false });
-  }, [format, pathname, router, searchParams]);
+    if (params.toString() !== searchParams.toString()) replaceUrl(`${pathname}?${params}`);
+  }, [format, pathname, searchParams]);
 
   // Keeps the current page in the URL (via replace, not push, so it
   // doesn't spam browser history) — that way, clicking into a player
@@ -333,7 +244,7 @@ function RankingsTableInner({
     if (newPage <= 1) params.delete("page");
     else params.set("page", String(newPage));
     const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    replaceUrl(qs ? `${pathname}?${qs}` : pathname);
   }
 
   const schoolFilter = (searchParams.get("school") ?? "").trim();
@@ -348,11 +259,11 @@ function RankingsTableInner({
     drop("position", (v) => ALL_POSITIONS.includes(v as Position));
     drop("tier", (v) => ALL_TIERS.includes(v as Tier));
     drop("page", (v) => /^[1-9]\d*$/.test(v));
-    drop("sort", (v) => validSortKeys.includes(v as SortKey));
+    drop("sort", (v) => VALID_SORT_KEYS.includes(v as SortKey));
     drop("dir", (v) => v === "asc" || v === "desc");
     drop("stage", (v) => ["dd", "preDraft", "raw"].includes(v));
     drop("outcome", (v) => ["HIT", "RP", "MISS", "unresolved"].includes(v));
-    if (params.toString() !== searchParams.toString()) router.replace(params.toString() ? `${pathname}?${params}` : pathname, { scroll: false });
+    if (params.toString() !== searchParams.toString()) replaceUrl(params.toString() ? `${pathname}?${params}` : pathname);
     // Mount-only clean-up of the incoming URL.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -383,8 +294,11 @@ function RankingsTableInner({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const advancedCount = Number(tier !== "all") + Number(stageFilter !== "all") + Number(outcomeFilter !== "all") + Number(showOutcomes) + Number(showMarket);
   const filtersActive = query.trim() !== "" || position !== "all" || advancedCount > 0 || schoolFilter !== "";
-  const anyDrafted = useMemo(() => prospects.some((p) => p.hasDraftData === true), [prospects]);
-  const scopedRankMap = useMemo(() => scopedRanks(prospects, format), [prospects, format]);
+  const anyDrafted = useMemo(() => preview ? preview.anyDrafted : prospects.some((p) => p.hasDraftData === true), [preview, prospects]);
+  const scopedRankMap = useMemo(
+    () => preview ? new Map(Object.entries(preview.byFormat[format].ranks)) : scopedRanks(prospects, format),
+    [preview, prospects, format]
+  );
   // Same threshold ClassYearContent/[year]/page.tsx already use for
   // "early watch": a class is genuinely future/devy once it's more
   // than one year out — next year's imminent rookie class is not.
@@ -397,20 +311,11 @@ function RankingsTableInner({
   function isFutureProspect(p: Prospect) {
     return p.hasDraftData !== true && Number(p.draftClass) > currentYear + 1;
   }
-  function setResearchFilter(key: string, value: string) { const params = new URLSearchParams(searchParams.toString()); if (value === "all") params.delete(key); else params.set(key, value); params.delete("page"); setPageState(1); router.replace(`${pathname}?${params}`, { scroll: false }); }
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return prospects.filter((p) => {
-      if (schoolFilter && (p.school ?? "").trim().toLowerCase() !== schoolFilter.toLowerCase()) return false;
-      if (stageFilter !== "all" && evaluationStage(p) !== stageFilter) return false;
-      const outcome = p.hitMiss ?? (p.finish?.toUpperCase() === "RP" ? "RP" : "unresolved");
-      if (outcomeFilter !== "all" && outcome !== outcomeFilter) return false;
-      if (q && !playerMatches(p, q)) return false;
-      if (position !== "all" && p.position !== position) return false;
-      if (tier !== "all" && displayedTier(p, format, earlyWatchMode, scoreType) !== tier) return false;
-      return true;
-    });
-  }, [prospects, query, position, tier, format, earlyWatchMode, stageFilter, outcomeFilter, scoreType, schoolFilter]);
+  function setResearchFilter(key: string, value: string) { const params = new URLSearchParams(searchParams.toString()); if (value === "all") params.delete(key); else params.set(key, value); params.delete("page"); setPageState(1); replaceUrl(`${pathname}?${params}`); }
+  const filtered = useMemo(
+    () => filterRankings(prospects, { query, position, tier, format, earlyWatchMode, stageFilter, outcomeFilter, scoreType, schoolFilter }),
+    [prospects, query, position, tier, format, earlyWatchMode, stageFilter, outcomeFilter, scoreType, schoolFilter]
+  );
 
   const marketGaps = useMemo(() => {
     if (!showMarket || !marketData) return null;
@@ -420,68 +325,33 @@ function RankingsTableInner({
   }, [showMarket, marketData, prospects, format]);
   const marketAsOf = marketData?.lists[marketKeyForFormat(format)]?.fetchedAt;
 
-  const sorted = useMemo(() => {
-    const copy = [...filtered];
-    copy.sort((a, b) => {
-      if (sortKey === "marketGap") {
-        const ag = marketGaps?.get(a.id)?.gap;
-        const bg = marketGaps?.get(b.id)?.gap;
-        if (ag === undefined && bg === undefined) return 0;
-        if (ag === undefined) return 1;
-        if (bg === undefined) return -1;
-        return sortDir === "asc" ? ag - bg : bg - ag;
-      }
-      if (sortKey === "rank") {
-        const rankFor = (p: Prospect) => rawScoreRankMap?.get(p.id) ?? collectionRankMap?.get(p.id) ?? getRankForFormat(p, format) ?? Number.POSITIVE_INFINITY;
-        const cmp = rankFor(a) - rankFor(b);
-        return sortDir === "asc" ? cmp : -cmp;
-      }
-      if (sortKey === "score") {
-        const av = (scoreType === "auto" ? (earlyWatchMode ? displayedRawScore(a, format) : displayedScore(a, format)) : scoreForType(a, scoreType, format)) ?? -1;
-        const bv = (scoreType === "auto" ? (earlyWatchMode ? displayedRawScore(b, format) : displayedScore(b, format)) : scoreForType(b, scoreType, format)) ?? -1;
-        const cmp = av < bv ? -1 : av > bv ? 1 : 0;
-        return sortDir === "asc" ? cmp : -cmp;
-      }
-      if (sortKey === "tier") {
-        const av = displayedTier(a, format, earlyWatchMode, scoreType) ? TIER_ORDER[displayedTier(a, format, earlyWatchMode, scoreType)!] : 99;
-        const bv = displayedTier(b, format, earlyWatchMode, scoreType) ? TIER_ORDER[displayedTier(b, format, earlyWatchMode, scoreType)!] : 99;
-        const cmp = av < bv ? -1 : av > bv ? 1 : 0;
-        return sortDir === "asc" ? cmp : -cmp;
-      }
-      if (sortKey === "preDraftScore") {
-        const av = (earlyWatchMode ? displayedRawScore(a, format) : getDisplayedPreDraftScore(a, format)) ?? -1;
-        const bv = (earlyWatchMode ? displayedRawScore(b, format) : getDisplayedPreDraftScore(b, format)) ?? -1;
-        const cmp = av < bv ? -1 : av > bv ? 1 : 0;
-        if (cmp !== 0) return sortDir === "asc" ? cmp : -cmp;
-        // Early-watch classes are ordered by score. When raw scores tie,
-        // preserve the authoritative class rank so rows and round boundaries
-        // remain in the same order as the displayed rank column.
-        if (earlyWatchMode) {
-          const ar = rawScoreRankMap?.get(a.id) ?? collectionRankMap?.get(a.id) ?? getRankForFormat(a, format) ?? Number.POSITIVE_INFINITY;
-          const br = rawScoreRankMap?.get(b.id) ?? collectionRankMap?.get(b.id) ?? getRankForFormat(b, format) ?? Number.POSITIVE_INFINITY;
-          return ar - br;
-        }
-        return 0;
-      }
-      const av = sortValue(a, sortKey);
-      const bv = sortValue(b, sortKey);
-      const cmp = av < bv ? -1 : av > bv ? 1 : 0;
-      return sortDir === "asc" ? cmp : -cmp;
-    });
-    return copy;
-  }, [filtered, sortKey, sortDir, format, collectionRankMap, rawScoreRankMap, earlyWatchMode, scoreType, marketGaps]);
+  const sorted = useMemo(
+    () => sortRankings(filtered, { sortKey, sortDir, format, collectionRankMap, rawScoreRankMap, earlyWatchMode, scoreType, marketGaps }),
+    [filtered, sortKey, sortDir, format, collectionRankMap, rawScoreRankMap, earlyWatchMode, scoreType, marketGaps]
+  );
 
-  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages);
-  const pageItems = sorted.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  // Until the full list arrives the Players page draws the server-built page,
+  // and only while the controls still ask for that exact view; a change made
+  // before then shows a loading state instead of a stale answer.
+  const previewView = preview ? preview.byFormat[format] : null;
+  const previewMatches = !!preview && rankingsStateKey({ query, position, tier, scoreType, sortKey, sortDir, page, schoolFilter, stageFilter, outcomeFilter }) === preview.key;
+  const listLoading = !!preview && !previewMatches;
+  const previewRows = useMemo(() => new Map((preview?.rows ?? []).map((p) => [p.id, p])), [preview]);
+  const totalCount = preview ? (previewMatches && previewView ? previewView.total : 0) : sorted.length;
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const safePage = preview ? (previewView?.page ?? 1) : Math.min(page, totalPages);
+  const pageItems = preview
+    ? (previewMatches && previewView ? previewView.ids.map((id) => previewRows.get(id)).filter((p): p is Prospect => !!p) : [])
+    : sorted.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   // One score column. The label comes from the full list (not the filtered
   // one) so it stays stable when a filter returns zero rows, and it always
   // names the score actually being shown. Lists that mix stages say so and
   // tag every row.
-  const scoreDescription = describeScoreType(prospects, scoreType, earlyWatchMode);
+  const autoDescription = preview ? preview.autoDescription : describeScoreType(prospects, "auto", earlyWatchMode);
+  // Explicit score types don't depend on the list; "auto" does.
+  const scoreDescription = scoreType === "auto" ? autoDescription : describeScoreType(prospects, scoreType, earlyWatchMode);
   const scoreColumnLabel = scoreDescription.columnLabel;
-  const autoDescription = describeScoreType(prospects, "auto", earlyWatchMode);
   const autoSelectorStage = autoDescription.stagesShown.length === 1 ? autoDescription.stagesShown[0]! : null;
   const scoreSortKey: SortKey = scoreType === "auto" && earlyWatchMode ? "preDraftScore" : "score";
   const scoreValue = (p: Prospect): number | undefined =>
@@ -507,7 +377,7 @@ function RankingsTableInner({
     const params = new URLSearchParams(searchParams.toString());
     update(params);
     const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    replaceUrl(qs ? `${pathname}?${qs}` : pathname);
   }
 
   function resetPageParam(params: URLSearchParams) {
@@ -610,12 +480,12 @@ function RankingsTableInner({
     });
   }
 
-  const rangeStart = sorted.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
+  const rangeStart = totalCount === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
   // Upcoming classes use one authoritative Pre-Draft Score column instead of
   // showing a second DD Score column full of TBD values. Drafted views retain
   // both score columns.
   const columnCount = showClassColumn ? 8 : 7;
-  const rangeEnd = Math.min(safePage * PAGE_SIZE, sorted.length);
+  const rangeEnd = Math.min(safePage * PAGE_SIZE, totalCount);
 
   // Shared by both the QB and TEP toggles below — they were each
   // duplicating this exact set-state-then-sync-URL sequence, which
@@ -631,7 +501,7 @@ function RankingsTableInner({
     else params.set("format", "SUPERFLEX_TEP");
     params.delete("page");
     const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    replaceUrl(qs ? `${pathname}?${qs}` : pathname);
   }
 
   const positionSelect = (
@@ -869,13 +739,13 @@ function RankingsTableInner({
               </div>
             </div>
             <button type="button" onClick={() => setFiltersOpen(false)} className="mt-5 h-12 w-full rounded-xl bg-accent text-[15px] font-semibold text-white">
-              Show {sorted.length.toLocaleString("en-US")} {sorted.length === 1 ? "player" : "players"}
+              {listLoading ? "Show players" : <>Show {totalCount.toLocaleString("en-US")} {totalCount === 1 ? "player" : "players"}</>}
             </button>
           </div>
         </DialogSurface>
       )}
       <p className="mt-4 font-mono tabular-nums text-xs text-ink-tertiary" aria-live="polite">
-        {sorted.length === 0 ? "0 results" : `Showing ${rangeStart}–${rangeEnd} of ${sorted.length.toLocaleString("en-US")}`}
+        {listLoading ? "Loading players…" : totalCount === 0 ? "0 results" : `Showing ${rangeStart}–${rangeEnd} of ${totalCount.toLocaleString("en-US")}`}
       </p>
       <div ref={rankingsListTopRef} id="rankings-list-top" className="scroll-mt-24" />
       <div className="mt-3 hidden overflow-x-auto rounded-lg border border-border sm:block">
@@ -947,8 +817,10 @@ function RankingsTableInner({
               <tr>
                 <td colSpan={columnCount} className="px-6 py-16 text-center">
                   <div className="flex flex-col items-center gap-3">
-                    <Inbox className="h-6 w-6 text-ink-tertiary" strokeWidth={1.5} />
-                    {filtersActive ? (
+                    {listLoading ? (
+                      <p role="status" className="text-sm font-medium text-ink-secondary">Loading players…</p>
+                    ) : <Inbox className="h-6 w-6 text-ink-tertiary" strokeWidth={1.5} />}
+                    {listLoading ? null : filtersActive ? (
                       <>
                         <p className="text-sm font-medium text-ink-secondary">
                           No prospects match your filters.
@@ -1130,8 +1002,10 @@ function RankingsTableInner({
         {pageItems.length === 0 ? (
           <div className="border border-border px-6 py-16 text-center">
             <div className="flex flex-col items-center gap-3">
-              <Inbox className="h-6 w-6 text-ink-tertiary" strokeWidth={1.5} />
-              {filtersActive ? (
+              {listLoading ? (
+                <p role="status" className="text-sm font-medium text-ink-secondary">Loading players…</p>
+              ) : <Inbox className="h-6 w-6 text-ink-tertiary" strokeWidth={1.5} />}
+              {listLoading ? null : filtersActive ? (
                 <>
                   <p className="text-sm font-medium text-ink-secondary">
                     No prospects match your filters.

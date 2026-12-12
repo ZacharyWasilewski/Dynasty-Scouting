@@ -1,7 +1,8 @@
 "use client";
 
+import { replaceUrl } from "@/lib/replaceUrl";
 import { useEffect, useMemo, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Container } from "@/components/layout/Container";
 import { SectionHeading } from "@/components/layout/SectionHeading";
@@ -37,7 +38,6 @@ export function PositionRankingsWithChart({
   scoreDeltas: Record<string, number>;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
   const searchParams = useSearchParams();
   const urlFormat = parseFormatParam(searchParams.get("format"));
 
@@ -71,8 +71,8 @@ export function PositionRankingsWithChart({
   useEffect(() => {
     const params = new URLSearchParams(searchParams.toString());
     params.set("format", FORMAT_QUERY_PARAM[format]);
-    if (params.toString() !== searchParams.toString()) router.replace(`${pathname}?${params}`, { scroll: false });
-  }, [format, pathname, router, searchParams]);
+    if (params.toString() !== searchParams.toString()) replaceUrl(`${pathname}?${params}`);
+  }, [format, pathname, searchParams]);
 
   useEffect(() => {
     if (urlFormat || wasRecentBackNavigation()) return;

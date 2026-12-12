@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSheetSnapshot } from "@/lib/googleSheets";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { compressedJson } from "@/lib/compressedJson";
+import { listProspects } from "@/lib/listProspect";
 
 // This endpoint feeds client-side search/compare. It must not carry its own
 // ISR response cache on top of the canonical versioned sheet snapshot.
@@ -22,10 +23,13 @@ export async function GET(request: Request) {
 
   try {
     const snapshot = await getSheetSnapshot();
+    // ?view=list returns the same slim rows the list pages use (the Players
+    // page loads its full list from here instead of embedding it).
+    const list = new URL(request.url).searchParams.get("view") === "list";
     return compressedJson(
       request,
-      { prospects: snapshot.data.prospects, version: snapshot.version },
-      { cacheKey: `prospects:${snapshot.version}`, headers: {
+      { prospects: list ? listProspects(snapshot.data.prospects) : snapshot.data.prospects, version: snapshot.version },
+      { cacheKey: `${list ? "prospects-list" : "prospects"}:${snapshot.version}`, headers: {
         "Cache-Control": "no-store, max-age=0, must-revalidate",
         "CDN-Cache-Control": "no-store",
         "X-DD-Snapshot-Version": String(snapshot.version),

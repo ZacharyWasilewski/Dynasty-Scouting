@@ -20,6 +20,8 @@ beforeEach(()=>{
  vi.stubGlobal("React",React);vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);vi.stubGlobal("fetch",vi.fn().mockResolvedValue({ok:true,json:async()=>({id:"saved-id"})}));
  host=document.createElement("div");document.body.append(host);root=createRoot(host);localStorage.clear();sessionStorage.clear();
  mocks.params=new URLSearchParams();mocks.replace.mockReset().mockImplementation((url:string)=>{mocks.params=new URLSearchParams(url.split("?")[1]);});
+ // List pages update the URL with history.replaceState (Next keeps useSearchParams in sync); mirror that here.
+ vi.spyOn(window.history,"replaceState").mockImplementation((_s:any,_t:string,url?:string|URL|null)=>{mocks.params=new URLSearchParams(String(url??"").split("?")[1]);});
 });
 afterEach(async()=>{await act(async()=>root.unmount());host.remove();vi.restoreAllMocks();vi.unstubAllGlobals();});
 const prospects:Prospect[]=[{id:"early",name:"Early Player",position:"WR",hasDraftData:false,preDraftScore:88,hitMiss:"MISS",draftClass:"2027"},{id:"dd",name:"Drafted Player",position:"WR",hasDraftData:true,ddScoreSuperflex:98,tierSuperflex:"Elite",hitMiss:"HIT"}];
