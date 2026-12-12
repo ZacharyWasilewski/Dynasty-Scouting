@@ -146,6 +146,7 @@ export function RankingsTable({
   onFormatChange,
   showClassColumn,
   earlyWatchMode,
+  groupPreDraft,
 }: {
   prospects: Prospect[];
   /** Adds visible divider lines between tiers and every 12 picks
@@ -163,6 +164,9 @@ export function RankingsTable({
   showClassColumn?: boolean;
   /** Early watchlists intentionally omit unavailable score/tier outputs. */
   earlyWatchMode?: boolean;
+  /** Labels where drafted (DD) players end and pre-draft classes begin,
+   *  for lists that mix both (the watchlist). */
+  groupPreDraft?: boolean;
 }) {
   return (
     <Suspense fallback={null}>
@@ -173,6 +177,7 @@ export function RankingsTable({
         onFormatChange={onFormatChange}
         showClassColumn={showClassColumn}
         earlyWatchMode={earlyWatchMode}
+        groupPreDraft={groupPreDraft}
       />
     </Suspense>
   );
@@ -185,6 +190,7 @@ function RankingsTableInner({
   onFormatChange,
   showClassColumn,
   earlyWatchMode,
+  groupPreDraft,
 }: {
   prospects: Prospect[];
   showBigBoardDividers?: boolean;
@@ -192,6 +198,7 @@ function RankingsTableInner({
   onFormatChange?: (format: LeagueFormat) => void;
   showClassColumn?: boolean;
   earlyWatchMode?: boolean;
+  groupPreDraft?: boolean;
 }) {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -893,6 +900,7 @@ function RankingsTableInner({
                 const currentTier = displayedTier(p, format, earlyWatchMode, scoreType);
                 const prevTier = prevP ? displayedTier(prevP, format, earlyWatchMode, scoreType) : currentTier;
                 const isRankOrdered = sortKey === "rank" || (earlyWatchMode && sortKey === "preDraftScore");
+                const isPreDraftStart = !!groupPreDraft && sortKey === "rank" && p.hasDraftData !== true && prevP?.hasDraftData === true;
                 const isTierChange =
                   showBigBoardDividers &&
                   isRankOrdered &&
@@ -918,6 +926,14 @@ function RankingsTableInner({
                           <span className="font-tech text-[11px] font-semibold uppercase tracking-widest2 text-accent">
                             Waiver Wire
                           </span>
+                        </td>
+                      </tr>
+                    )}
+                    {isPreDraftStart && (
+                      <tr>
+                        <td colSpan={columnCount} className="border-t border-border bg-surface-raised px-4 py-2">
+                          <span className="font-tech text-[11px] font-semibold uppercase tracking-widest2 text-ink-tertiary">Pre-draft classes</span>
+                          <span className="ml-1.5 text-[11px] text-ink-tertiary">· Pre-Draft Score</span>
                         </td>
                       </tr>
                     )}
@@ -1052,6 +1068,7 @@ function RankingsTableInner({
               const currentTier = displayedTier(p, format, earlyWatchMode, scoreType);
               const prevTier = prevP ? displayedTier(prevP, format, earlyWatchMode, scoreType) : currentTier;
               const isRankOrdered = sortKey === "rank" || (earlyWatchMode && sortKey === "preDraftScore");
+                const isPreDraftStart = !!groupPreDraft && sortKey === "rank" && p.hasDraftData !== true && prevP?.hasDraftData === true;
               const isTierChange =
                 showBigBoardDividers &&
                 isRankOrdered &&
@@ -1082,6 +1099,12 @@ function RankingsTableInner({
                       style={{ borderColor: currentTier ? getTierColor(currentTier) : undefined }}
                     />
                   )}
+                  {isPreDraftStart && (
+                    <div className="border-t border-border bg-surface-raised px-3 py-2">
+                      <span className="font-tech text-[11px] font-semibold uppercase tracking-widest2 text-ink-tertiary">Pre-draft classes</span>
+                      <span className="ml-1.5 text-[11px] text-ink-tertiary">· Pre-Draft Score</span>
+                    </div>
+                  )}
                   <div
                     className="flex items-center gap-3 border-t border-l-[3px] border-border px-3 py-2.5 first:border-t-0"
                     style={{ borderLeftColor: currentTier && !isFutureProspect(p) ? getTierColor(currentTier) : "transparent" }}
@@ -1090,7 +1113,7 @@ function RankingsTableInner({
                         class · tier on one line, score on the right. A
                         generational score (the gold-outlined Elite badge on
                         desktop) is marked here with a gold rank instead. */}
-                    {showScores && isGenerationalScore(scoreValue(p)) ? (
+                    {showScores && pick !== undefined && isGenerationalScore(scoreValue(p)) ? (
                       <span className="relative w-7 shrink-0 text-center font-data text-xs font-bold text-gold-text" title="Generational score">
                         {pick}
                         <span aria-hidden="true" className="absolute -bottom-1 left-1/2 h-0.5 w-3.5 -translate-x-1/2 rounded-full bg-[#FACC15]" />

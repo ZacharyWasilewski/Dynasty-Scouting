@@ -49,7 +49,7 @@ export function ToolsShowcase() {
           </p>
         </div>
 
-        <div className="mt-12 grid border border-border md:grid-cols-2">
+        <div className="mt-12 grid overflow-hidden rounded-xl border border-border md:grid-cols-2">
           {TOOLS.map((tool, i) => (
             <a
               key={tool.label}

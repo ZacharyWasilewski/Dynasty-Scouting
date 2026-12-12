@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Bookmark, LayoutGrid, ListOrdered } from "@/components/ui/SiteIcons";
 import { Container } from "@/components/layout/Container";
-import { Button } from "@/components/ui/Button";
+import { AccountCta } from "@/components/home/AccountCta";
 
 const VALUE_ITEMS = [
   {
@@ -36,7 +36,7 @@ export function AccountValue() {
   return (
     <section className="border-b border-border bg-void py-12 sm:py-24">
       <Container>
-        <div className="border border-border bg-surface">
+        <div className="overflow-hidden rounded-xl border border-border bg-surface">
           <div className="grid lg:grid-cols-[0.9fr_1.1fr]">
             <div className="border-b border-border p-6 sm:p-8 lg:border-b-0 lg:border-r lg:p-10">
               <span className="font-headline text-sm uppercase text-accent">Your workspace</span>
@@ -49,14 +49,7 @@ export function AccountValue() {
                 Save the players, shape your board, and come back without losing the research you already did.
               </p>
 
-              <div className="mt-8 border-t border-border pt-6">
-                <p className="font-display text-lg font-semibold text-ink">Ready when you are.</p>
-                <p className="mt-2 text-sm leading-relaxed text-ink-tertiary">Free to create. No credit card or waiting period.</p>
-                <Button href="/signup" className="mt-5 w-full sm:w-auto">Create your account</Button>
-                <Link href="/login" className="relative after:absolute after:-inset-y-2.5 after:inset-x-0 after:content-[''] mt-3 block text-xs text-ink-tertiary hover:text-ink hover:underline">
-                  Already have one? Log in
-                </Link>
-              </div>
+              <AccountCta />
             </div>
 
             <div className="divide-y divide-border">

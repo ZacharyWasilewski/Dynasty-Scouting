@@ -66,7 +66,12 @@ export function EmptyState({ icon: Icon, title, description, action, children, c
   const rows = preview.rows ?? 5;
   return (
     <div className="relative mx-auto w-full max-w-3xl">
-      <div aria-hidden="true" className="overflow-hidden rounded-xl border border-border bg-surface">
+      {/* The example fades out (border included) so its outline doesn't
+          poke out around the card that sits on top of it. */}
+      <div
+        aria-hidden="true"
+        className="overflow-hidden rounded-xl border border-border bg-surface [mask-image:linear-gradient(to_bottom,#000_35%,transparent_92%)]"
+      >
         <div className="flex items-center justify-between border-b border-border px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-widest2 text-ink-tertiary">
           <span>{preview.heading}</span>
           <span>Example</span>

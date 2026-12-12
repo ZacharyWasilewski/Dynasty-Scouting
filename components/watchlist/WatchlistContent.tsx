@@ -101,7 +101,7 @@ export function WatchlistContent({ prospects }: { prospects: Prospect[] }) {
                   site-wide rank) rather than "collection", a watchlist
                   should show where a saved player actually ranks
                   overall, not a 1-N renumbering just among your list. */}
-              <RankingsTable prospects={saved} showClassColumn />
+              <RankingsTable prospects={saved} showClassColumn groupPreDraft />
             </>
           )}
         </Container>

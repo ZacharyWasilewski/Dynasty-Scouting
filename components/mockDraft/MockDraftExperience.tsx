@@ -665,6 +665,33 @@ export function MockDraftExperience({
     requestAnimationFrame(snapToUserColumn);
   }, [step, isUserTurn, currentRound, slot, teams]);
 
+  // Which team columns are on screen, for the desktop board header
+  // ("Teams 1–5 of 12"). Phones keep the "swipe" hint.
+  const [visibleTeams, setVisibleTeams] = useState<[number, number]>([1, teams]);
+  useEffect(() => {
+    if (step !== "draft") return;
+    const board = draftBoardScrollRef.current;
+    if (!board) return;
+    const update = () => {
+      const columnWidth = board.scrollWidth / teams;
+      if (!columnWidth) return;
+      const first = Math.min(teams, Math.floor(board.scrollLeft / columnWidth + 0.5) + 1);
+      const last = Math.max(first, Math.min(teams, Math.floor((board.scrollLeft + board.clientWidth) / columnWidth + 0.5)));
+      setVisibleTeams((prev) => (prev[0] === first && prev[1] === last ? prev : [first, last]));
+    };
+    update();
+    board.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      board.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [step, teams]);
+  const scrollBoardBy = (direction: 1 | -1) => {
+    const board = draftBoardScrollRef.current;
+    if (board) board.scrollBy({ left: direction * board.clientWidth * 0.8, behavior: "smooth" });
+  };
+
   useEffect(() => {
     if (step === "draft") {
       document.documentElement.classList.add("mock-draft-active");
@@ -1166,12 +1193,12 @@ export function MockDraftExperience({
 
   if (step === "setup") {
     return (
-      <section className="mock-draft-setup mx-auto w-full max-w-[1600px] px-0 pb-10 pt-6 sm:px-6 lg:px-8 lg:pb-10 lg:pt-10">
+      <section className="mock-draft-setup mx-auto w-full max-w-[1600px] px-4 pb-10 pt-6 sm:px-6 lg:px-8 lg:pb-10 lg:pt-10">
         {/* Mobile clearance is supplied by the section itself; the outer page
             wrapper's generic tab-bar padding is removed for this setup page
             so the document ends a controlled distance below the CTA instead
             of creating a large, scrollable blank tail. */}
-        <div className="relative mb-5 overflow-hidden border-b border-border px-4 pb-5 sm:mb-7 sm:px-0 sm:pb-6">
+        <div className="relative mb-5 overflow-hidden border-b border-border pb-5 sm:mb-7 sm:pb-6">
           <div className="relative flex items-end justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 font-headline text-sm uppercase text-accent"><span className="h-px w-7 bg-accent" /> Mock Draft Engine</div>
@@ -1190,7 +1217,7 @@ export function MockDraftExperience({
         </div>
 
         {!user ? (
-          <div className="mb-5 flex flex-wrap items-center gap-2 border border-accent/30 bg-accent/5 px-4 py-3 text-xs text-ink-secondary sm:mb-6">
+          <div className="mb-5 flex flex-wrap items-center gap-2 rounded-xl border border-accent/30 bg-accent/5 px-4 py-3 text-xs text-ink-secondary sm:mb-6">
             <Link2 className="h-4 w-4 shrink-0 text-accent" />
             <span>
               <Link href="/login?redirect=/mock-draft" className="font-semibold text-accent hover:underline">Log in</Link>
@@ -1200,7 +1227,7 @@ export function MockDraftExperience({
             </span>
           </div>
         ) : !syncedNeeds ? (
-          <div className="mb-5 flex flex-wrap items-center gap-2 border border-border-strong bg-surface px-4 py-3 text-xs text-ink-secondary sm:mb-6">
+          <div className="mb-5 flex flex-wrap items-center gap-2 rounded-xl border border-border-strong bg-surface px-4 py-3 text-xs text-ink-secondary sm:mb-6">
             <Link2 className="h-4 w-4 shrink-0 text-ink-tertiary" />
             <span>
               <Link href="/team-sync" className="font-semibold text-accent hover:underline">Sync your Sleeper team</Link>
@@ -1523,8 +1550,23 @@ export function MockDraftExperience({
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-1 font-headline text-sm uppercase text-ink-tertiary">
+            <div className="flex items-center gap-1 font-headline text-sm uppercase text-ink-tertiary md:hidden">
               <ChevronLeft className="h-4 w-4" /> swipe <ChevronRight className="h-4 w-4" />
+            </div>
+            <div className="hidden items-center gap-1 font-headline text-sm uppercase text-ink-tertiary md:flex">
+              {visibleTeams[0] === 1 && visibleTeams[1] === teams ? (
+                <span>{teams} teams</span>
+              ) : (
+                <>
+                  <button type="button" onClick={() => scrollBoardBy(-1)} disabled={visibleTeams[0] === 1} aria-label="Show earlier teams" className="rounded p-0.5 hover:text-ink disabled:opacity-30">
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <span>Teams {visibleTeams[0]}–{visibleTeams[1]} of {teams}</span>
+                  <button type="button" onClick={() => scrollBoardBy(1)} disabled={visibleTeams[1] === teams} aria-label="Show later teams" className="rounded p-0.5 hover:text-ink disabled:opacity-30">
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </>
+              )}
             </div>
           </div>
 
@@ -1866,7 +1908,8 @@ export function MockDraftExperience({
               // players never gets a break drawn between them.
               const prevPlayer = idx > 0 ? filteredAvailable[idx - 1] : null;
               const prevTier = prevPlayer ? getTierForFormat(prevPlayer, qbFormat, teFormat) : null;
-              const showTierBreak = idx > 0 && !!tier && !!prevTier && tier !== prevTier;
+              // The first group gets its label too, so the top tier isn't left unnamed.
+              const showTierBreak = !!tier && (idx === 0 || (!!prevTier && tier !== prevTier));
               const communityPlayer =
                 community.get(normalizePlayerName(p.name)) ??
                 community.get(p.name.trim().toLowerCase()) ??

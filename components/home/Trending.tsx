@@ -72,7 +72,7 @@ export function Trending({ risers, fallers }: { risers: ScoreMover[]; fallers: S
         ) : (
           <div className="mt-14 grid max-w-3xl gap-4 sm:grid-cols-2">
             {risers.length > 0 && (
-              <div className="border border-border bg-void">
+              <div className="overflow-hidden rounded-xl border border-border bg-void">
                 <div className="flex items-center gap-2 border-b border-border px-4 py-3">
                   <TrendingUp className="h-4 w-4 text-riser" strokeWidth={1.75} />
                   <span className="font-headline text-sm uppercase text-ink-tertiary">Risers</span>
@@ -83,7 +83,7 @@ export function Trending({ risers, fallers }: { risers: ScoreMover[]; fallers: S
               </div>
             )}
             {fallers.length > 0 && (
-              <div className="border border-border bg-void">
+              <div className="overflow-hidden rounded-xl border border-border bg-void">
                 <div className="flex items-center gap-2 border-b border-border px-4 py-3">
                   <TrendingDown className="h-4 w-4 text-faller" strokeWidth={1.75} />
                   <span className="font-headline text-sm uppercase text-ink-tertiary">Fallers</span>

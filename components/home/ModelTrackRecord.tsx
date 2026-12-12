@@ -87,7 +87,7 @@ export function ModelTrackRecord({ data }: { data: TrackRecordData }) {
               reads as "this is a completion rate," reinforcing what
               the number means before anyone reads the label. */}
           {topTier && (
-            <div className="relative flex flex-col justify-center overflow-hidden border border-border-strong bg-surface p-8 lg:col-span-2">
+            <div className="relative flex flex-col justify-center overflow-hidden rounded-xl border border-border-strong bg-surface p-8 lg:col-span-2">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full border-[18px] opacity-[0.14]"

@@ -151,7 +151,7 @@ export function TryComparison({ defaultA, defaultB }: { defaultA?: Prospect; def
           </Link>
         </div>
 
-        <div className="mt-10 border border-border-strong bg-surface p-5 sm:p-8">
+        <div className="mt-10 rounded-xl border border-border-strong bg-surface p-5 sm:p-8">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <PlayerPicker label="Player A" prospects={prospects} selected={playerA} onSelect={handleSelectA} />
             <PlayerPicker

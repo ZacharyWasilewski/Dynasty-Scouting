@@ -98,7 +98,7 @@ export function NextClassSpotlight({ prospects, classYear }: { prospects: Prospe
           <Link
             href={playerHref(featured.prospect.id, format)}
             prefetch={false}
-            className="group relative flex flex-col items-center gap-4 overflow-hidden border border-border bg-void p-5 text-center transition-all duration-200 hover:border-accent/40 active:scale-[0.99] sm:flex-row sm:items-center sm:gap-6 sm:p-8 sm:text-left lg:col-span-3"
+            className="group relative flex flex-col items-center gap-4 overflow-hidden rounded-xl border border-border bg-void p-5 text-center transition-all duration-200 hover:border-accent/40 active:scale-[0.99] sm:flex-row sm:items-center sm:gap-6 sm:p-8 sm:text-left lg:col-span-3"
           >
             <span
               aria-hidden="true"
@@ -166,7 +166,7 @@ export function NextClassSpotlight({ prospects, classYear }: { prospects: Prospe
                   key={p.id}
                   href={playerHref(p.id, format)}
                   prefetch={false}
-                  className="group flex flex-1 items-center gap-4 border border-border bg-void p-4 transition-all duration-200 hover:border-accent/40 hover:bg-surface-raised active:scale-[0.98]"
+                  className="group flex flex-1 items-center gap-4 rounded-xl border border-border bg-void p-4 transition-all duration-200 hover:border-accent/40 hover:bg-surface-raised active:scale-[0.98]"
                 >
                   <span className="w-6 shrink-0 text-center font-mono text-lg font-bold text-border-strong transition-colors duration-200 group-hover:text-accent/50">
                     {i + 2}
