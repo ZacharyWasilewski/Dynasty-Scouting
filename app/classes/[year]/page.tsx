@@ -3,6 +3,8 @@ import { Container } from "@/components/layout/Container";
 import { ClassYearContent } from "@/components/classes/ClassYearContent";
 import { getSheetData } from "@/lib/googleSheets";
 import { countScored } from "@/lib/profileScore";
+import { classStrengthByFormat } from "@/lib/classStrength";
+import { listProspects } from "@/lib/listProspect";
 import { DEFAULT_FORMAT } from "@/lib/globalFormat";
 
 // Class pages render dynamically from the canonical sheet snapshot; no build-time
@@ -60,7 +62,7 @@ export default async function ClassYearPage({ params }: { params: { year: string
           changes), which means it has to be a client component in
           sync with that table, not something the server can compute
           once and hand down as fixed numbers. */}
-      <ClassYearContent prospects={prospects} allProspects={allProspects} earlyWatchMode={isEarlyWatch} />
+      <ClassYearContent prospects={listProspects(prospects)} strengthByFormat={classStrengthByFormat(prospects, allProspects)} earlyWatchMode={isEarlyWatch} />
     </main>
   );
 }

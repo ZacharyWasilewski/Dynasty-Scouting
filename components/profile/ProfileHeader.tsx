@@ -33,6 +33,7 @@ import type { Prospect } from "@/types/prospect";
 import type { TierHitRateDatum } from "@/lib/analytics";
 import { isGenerationalScore } from "@/lib/scoreDisplay";
 import { ToggleGroup, ToggleButton } from "@/components/ui/ToggleGroup";
+import { routePrefetch } from "@/lib/prefetchPolicy";
 
 const FORMAT_OPTIONS = [
   { value: "1QB", label: "1 QB" },
@@ -264,7 +265,7 @@ export function ProfileHeader({
       <div className="mx-auto w-full max-w-[1840px] px-3 sm:px-5 lg:px-8 xl:px-10">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <Link
-            href={backFrom ?? "/players"}
+            href={backFrom ?? "/players"} prefetch={routePrefetch(backFrom ?? "/players")}
             onClick={(event) => {
               // Reached from another page on this site: step back to it exactly
               // as it was (filters, sort, page, format and scroll position).
@@ -382,8 +383,8 @@ export function ProfileHeader({
                   </h1>
                   <WatchlistButton prospectId={prospect.id} className="row-span-2 shrink-0 !m-0 border border-border bg-surface p-1.5 md:row-span-1 md:relative md:ml-auto" iconClassName="h-3.5 w-3.5" />
                   <div className="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-secondary sm:text-sm">
-                    <span className="font-mono font-semibold text-accent">{prospect.position}</span><span>·</span>{prospect.school ? <Link href={`/players?school=${encodeURIComponent(prospect.school)}`} className="underline-offset-2 hover:text-accent hover:underline">{prospect.school}</Link> : <span>—</span>}
-                    {prospect.draftClass && <><span>·</span><Link href={`/classes/${prospect.draftClass}?format=${selectedFormat === "1QB" ? "1qb" : selectedFormat === "1QB_TEP" ? "1qb-tep" : selectedFormat === "SUPERFLEX_TEP" ? "sf-tep" : "sf"}`} className="font-data hover:text-accent">{prospect.draftClass}</Link></>}
+                    <span className="font-mono font-semibold text-accent">{prospect.position}</span><span>·</span>{prospect.school ? <Link href={`/players?school=${encodeURIComponent(prospect.school)}`} prefetch={false} className="underline-offset-2 hover:text-accent hover:underline">{prospect.school}</Link> : <span>—</span>}
+                    {prospect.draftClass && <><span>·</span><Link href={`/classes/${prospect.draftClass}?format=${selectedFormat === "1QB" ? "1qb" : selectedFormat === "1QB_TEP" ? "1qb-tep" : selectedFormat === "SUPERFLEX_TEP" ? "sf-tep" : "sf"}`} prefetch={false} className="font-data hover:text-accent">{prospect.draftClass}</Link></>}
                   </div>
                   {/* Its own line, styled smaller and more muted than
                       the identity row above — crammed onto that same

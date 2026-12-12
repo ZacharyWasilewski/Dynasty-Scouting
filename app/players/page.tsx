@@ -2,6 +2,7 @@ import { Users } from "@/components/ui/SiteIcons";
 import { Container } from "@/components/layout/Container";
 import { RankingsPageContent } from "@/components/rankings/RankingsPageContent";
 import { getProspects } from "@/lib/googleSheets";
+import { listProspects } from "@/lib/listProspect";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -41,7 +42,7 @@ export default async function PlayersPage() {
           matched the live table below it, and devy prospects
           silently corrupting a chart meant to represent DD Score
           tiers specifically). */}
-      <RankingsPageContent prospects={prospects} />
+      <RankingsPageContent prospects={listProspects(prospects)} />
     </main>
   );
 }

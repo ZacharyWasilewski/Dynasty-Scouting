@@ -2,6 +2,7 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { Loader2 } from "@/components/ui/SiteIcons";
 import type { ReactNode } from "react";
+import { routePrefetch } from "@/lib/prefetchPolicy";
 
 type ButtonVariant = "primary" | "secondary" | "ghost";
 
@@ -68,7 +69,7 @@ export function Button(props: ButtonProps) {
       );
     }
     return (
-      <Link href={props.href} className={classes}>
+      <Link href={props.href} prefetch={routePrefetch(props.href)} className={classes}>
         {content}
       </Link>
     );

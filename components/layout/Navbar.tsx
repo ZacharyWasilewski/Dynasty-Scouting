@@ -15,6 +15,7 @@ import { ProfileMenu } from "@/components/layout/ProfileMenu";
 import { cn } from "@/lib/utils";
 import { useFormatQuery, withFormatParam } from "@/lib/useFormatQuery";
 import { isProgrammaticScroll, refreshProgrammaticScroll, registerHeaderHiddenSetter } from "@/lib/programmaticScroll";
+import { routePrefetch } from "@/lib/prefetchPolicy";
 
 /**
  * Nav groups.
@@ -256,7 +257,7 @@ export function Navbar({ featuredClassYear }: { featuredClassYear?: string }) {
                           return (
                             <Link
                               key={link.label}
-                              href={withFormatParam(link.href, formatQuery)}
+                              href={withFormatParam(link.href, formatQuery)} prefetch={routePrefetch(withFormatParam(link.href, formatQuery))}
                               role="menuitem"
                               onClick={() => setOpenGroup(null)}
                               className={cn(
@@ -301,7 +302,7 @@ export function Navbar({ featuredClassYear }: { featuredClassYear?: string }) {
                 no visible reason. */}
             {featuredHref && (
               <Link
-                href={featuredHref}
+                href={featuredHref} prefetch={routePrefetch(featuredHref)}
                 aria-label={`Open ${featuredClassYear} class`}
                 className={cn(
                   "group/featured hidden items-center gap-2.5 rounded-lg border py-1 pl-1 pr-3 transition-colors duration-200 lg:flex",

@@ -9,6 +9,7 @@ import { useFormatQuery, withFormatParam } from "@/lib/useFormatQuery";
 import { useSearch } from "@/components/search/SearchProvider";
 import { MobileMoreSheet } from "@/components/layout/MobileMoreSheet";
 import { getMockDraftStep, MOCK_DRAFT_STEP_EVENT, type MockDraftStep } from "@/lib/mockDraftStep";
+import { routePrefetch } from "@/lib/prefetchPolicy";
 
 /**
  * Mobile's real primary navigation. A hamburger menu asks someone to
@@ -104,7 +105,7 @@ export function BottomTabBar() {
             return (
               <Link
                 key={tab.label}
-                href={withFormatParam(tab.href, formatQuery)}
+                href={withFormatParam(tab.href, formatQuery)} prefetch={routePrefetch(withFormatParam(tab.href, formatQuery))}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "m-1 flex flex-col items-center gap-1 whitespace-nowrap rounded-lg py-1.5 text-[11px] font-medium transition-transform duration-100 active:scale-90 max-[359px]:m-0.5 max-[359px]:tracking-tight",

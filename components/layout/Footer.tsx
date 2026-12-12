@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Container } from "@/components/layout/Container";
 import { ContactPopover } from "@/components/layout/ContactPopover";
+import { routePrefetch } from "@/lib/prefetchPolicy";
 
 const FOOTER_COLUMNS = [
   { title: "Database", links: [{ label: "Players", href: "/players" }, { label: "Classes", href: "/classes" }] },
@@ -71,7 +72,7 @@ export function Footer({ lastDataRefresh }: { lastDataRefresh: string | null }) 
                 <h3 className="font-headline text-sm uppercase text-ink-tertiary">{col.title}</h3>
                 <ul className="mt-4 flex flex-col gap-3">
                   {col.links.map((link) => (
-                    <li key={link.label}><Link href={link.href} className="text-sm text-ink-secondary transition-colors hover:text-ink">{link.label}</Link></li>
+                    <li key={link.label}><Link href={link.href} prefetch={routePrefetch(link.href)} className="text-sm text-ink-secondary transition-colors hover:text-ink">{link.label}</Link></li>
                   ))}
                   {col.title === "Company" && <li><ContactPopover /></li>}
                 </ul>

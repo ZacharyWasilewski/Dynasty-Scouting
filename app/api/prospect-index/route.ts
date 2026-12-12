@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSheetSnapshot } from "@/lib/googleSheets";
 import { checkRateLimit } from "@/lib/rateLimit";
+import { compressedJson } from "@/lib/compressedJson";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -31,9 +32,10 @@ export async function GET(request: Request) {
       ddRankSuperflex: p.ddRankSuperflex,
       ddRankSuperflexTEP: p.ddRankSuperflexTEP,
     }));
-    return NextResponse.json(
+    return compressedJson(
+      request,
       { prospects, version: snapshot.version },
-      { headers: {
+      { cacheKey: `prospect-index:${snapshot.version}`, headers: {
         "Cache-Control": "no-store, max-age=0, must-revalidate",
         "CDN-Cache-Control": "no-store",
         "X-DD-Snapshot-Version": String(snapshot.version),

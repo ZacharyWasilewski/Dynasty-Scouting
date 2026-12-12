@@ -180,7 +180,7 @@ export function TierHitRates({
                     return (
                       <Link
                         key={p.position}
-                        href={`/players?position=${p.position}&tier=${encodeURIComponent(displayName)}&format=${formatQueryValue(selection)}`}
+                        href={`/players?position=${p.position}&tier=${encodeURIComponent(displayName)}&format=${formatQueryValue(selection)}`} prefetch={false}
                         className="group flex items-center gap-3 -mx-1 px-1 py-0.5 transition-colors duration-150 hover:bg-surface-raised"
                       >
                         {rowContent}

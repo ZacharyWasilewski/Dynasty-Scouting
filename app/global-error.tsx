@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { isTransientHookOrderError } from "@/lib/hookOrderError";
 
 /**
  * Next.js's special catch for errors thrown by the *root layout*
@@ -34,7 +35,24 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     console.error("[app-global-error]", error);
-  }, [error]);
+    // One automatic retry for React's hook-order errors (#300 / #310).
+    // Seen once in ~470 automated loads of an unknown-player URL and not
+    // reproducible: nothing in the app's components calls hooks
+    // conditionally, so it is most likely a transient race inside Next's
+    // router. A single re-render recovers; the per-URL session flag makes
+    // sure a real, repeatable crash still shows this page instead of looping.
+    if (isTransientHookOrderError(error)) {
+      const key = `dd-global-error-retried:${window.location.pathname}${window.location.search}`;
+      try {
+        if (!sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, String(Date.now()));
+          reset();
+        }
+      } catch {
+        // Storage unavailable (private mode): fall through to the error page.
+      }
+    }
+  }, [error, reset]);
 
   return (
     <html lang="en">

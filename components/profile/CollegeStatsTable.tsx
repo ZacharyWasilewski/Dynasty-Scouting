@@ -92,7 +92,7 @@ export function CollegeStatsTable({ rows: allRows, position, school }: { rows: C
               <td className="sticky left-0 z-10 bg-surface px-2.5 py-2.5 text-left font-medium text-ink">{r.season}</td>
               <td className="whitespace-nowrap px-2.5 py-2.5 text-left text-ink-secondary">{(() => {
                 const label = multiTeam ? schoolLabel(r.team, school) : school || schoolLabel(r.team, school);
-                return label ? <Link href={`/players?school=${encodeURIComponent(label)}`} className="underline-offset-2 hover:text-accent hover:underline">{label}</Link> : null;
+                return label ? <Link href={`/players?school=${encodeURIComponent(label)}`} prefetch={false} className="underline-offset-2 hover:text-accent hover:underline">{label}</Link> : null;
               })()}</td>
               {columns.map((c) => {
                 const v = c.value(r);

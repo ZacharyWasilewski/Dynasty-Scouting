@@ -3,6 +3,7 @@ import { PositionHeader } from "@/components/positions/PositionHeader";
 import { PositionRankingsWithChart } from "@/components/positions/PositionRankingsWithChart";
 import { getPositionTheme, POSITION_THEMES } from "@/lib/positionThemes";
 import { getProspects } from "@/lib/googleSheets";
+import { listProspects } from "@/lib/listProspect";
 import { getScoreDeltas } from "@/lib/trending";
 
 export const dynamic = "force-dynamic";
@@ -32,7 +33,7 @@ export default async function PositionPage({ params }: { params: { position: str
   return (
     <main>
       <PositionHeader theme={theme} />
-      <PositionRankingsWithChart prospects={prospects} theme={theme} scoreDeltas={scoreDeltas} />
+      <PositionRankingsWithChart prospects={listProspects(prospects)} theme={theme} scoreDeltas={scoreDeltas} />
     </main>
   );
 }

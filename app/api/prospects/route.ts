@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSheetSnapshot } from "@/lib/googleSheets";
 import { checkRateLimit } from "@/lib/rateLimit";
+import { compressedJson } from "@/lib/compressedJson";
 
 // This endpoint feeds client-side search/compare. It must not carry its own
 // ISR response cache on top of the canonical versioned sheet snapshot.
@@ -21,9 +22,10 @@ export async function GET(request: Request) {
 
   try {
     const snapshot = await getSheetSnapshot();
-    return NextResponse.json(
+    return compressedJson(
+      request,
       { prospects: snapshot.data.prospects, version: snapshot.version },
-      { headers: {
+      { cacheKey: `prospects:${snapshot.version}`, headers: {
         "Cache-Control": "no-store, max-age=0, must-revalidate",
         "CDN-Cache-Control": "no-store",
         "X-DD-Snapshot-Version": String(snapshot.version),

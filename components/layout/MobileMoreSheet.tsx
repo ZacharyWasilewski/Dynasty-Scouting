@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/SiteIcons";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useWatchlist } from "@/components/watchlist/WatchlistProvider";
+import { routePrefetch } from "@/lib/prefetchPolicy";
 
 const TOOL_LINKS = [
   { label: "Player Comparison", href: "/compare", icon: GitCompareArrows },
@@ -123,7 +124,7 @@ export function MobileMoreSheet({ open, onClose }: { open: boolean; onClose: () 
           {DATABASE_LINKS.map((link) => (
             <Link
               key={link.label}
-              href={withFormatParam(link.href, formatQuery)}
+              href={withFormatParam(link.href, formatQuery)} prefetch={routePrefetch(withFormatParam(link.href, formatQuery))}
               onClick={handleLinkClick}
               className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-surface-raised hover:text-ink"
             >
@@ -138,7 +139,7 @@ export function MobileMoreSheet({ open, onClose }: { open: boolean; onClose: () 
           {TOOL_LINKS.map((link) => (
             <Link
               key={link.label}
-              href={withFormatParam(link.href, formatQuery)}
+              href={withFormatParam(link.href, formatQuery)} prefetch={routePrefetch(withFormatParam(link.href, formatQuery))}
               onClick={handleLinkClick}
               className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-surface-raised hover:text-ink"
             >
@@ -153,7 +154,7 @@ export function MobileMoreSheet({ open, onClose }: { open: boolean; onClose: () 
           {MODEL_LINKS.map((link) => (
             <Link
               key={link.label}
-              href={withFormatParam(link.href, formatQuery)}
+              href={withFormatParam(link.href, formatQuery)} prefetch={routePrefetch(withFormatParam(link.href, formatQuery))}
               onClick={handleLinkClick}
               className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-surface-raised hover:text-ink"
             >

@@ -52,7 +52,7 @@ export function RankingsPageContent({ prospects }: { prospects: Prospect[] }) {
               {eliteCount > 0 && (
                 <>
                   {" "}Only{" "}
-                  <Link href="/players?tier=Elite" className="font-semibold text-accent hover:underline">
+                  <Link href="/players?tier=Elite" prefetch={false} className="font-semibold text-accent hover:underline">
                     {eliteCount} {eliteCount === 1 ? "has" : "have"} ever cleared an Elite grade
                   </Link>
                   {". It is the rarest tier in the model."}
@@ -91,7 +91,7 @@ export function RankingsPageContent({ prospects }: { prospects: Prospect[] }) {
                   return (
                     <Link
                       key={tier.name}
-                      href={`/players?tier=${encodeURIComponent(tier.name)}`}
+                      href={`/players?tier=${encodeURIComponent(tier.name)}`} prefetch={false}
                       className="group contents"
                     >
                       <span className="whitespace-nowrap text-right font-mono text-[11px] uppercase tracking-wide text-ink-secondary group-hover:text-ink">
