@@ -81,7 +81,7 @@ export function SubScoreRadar({
     // that coordinate system renders — none of the point/ring math
     // changes.
     <svg
-      className="h-auto w-full"
+      className="h-auto w-full overflow-visible"
       style={{ maxWidth: size }}
       viewBox={`0 0 ${size} ${size}`}
     >
@@ -135,8 +135,11 @@ export function SubScoreRadar({
             y={labelPos.y}
             textAnchor={anchor}
             dominantBaseline="middle"
-            className="fill-ink-tertiary font-mono uppercase"
-            style={{ fontSize: 9, letterSpacing: "0.04em" }}
+            className="fill-ink-secondary font-mono font-semibold uppercase"
+            // 11.5 (was 9): axis labels were below the site's 11px minimum
+            // for UI text. overflow-visible above keeps the wider labels
+            // from being clipped at the chart edge.
+            style={{ fontSize: 11.5, letterSpacing: "0.04em" }}
           >
             {abbreviate(p.label)}
           </text>

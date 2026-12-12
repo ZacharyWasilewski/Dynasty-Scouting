@@ -13,8 +13,8 @@ import { computeDraftProjection, type DraftProjectionResult } from "@/lib/draftP
 import { findSimilarProspects } from "@/lib/similarProspects";
 import { computeHitRateByPositionAndTier } from "@/lib/analytics";
 import { TIER_DEFINITIONS } from "@/lib/tiers";
-import { getDDScore, type LeagueFormat } from "@/lib/ddScore";
-import { applyFormatAdjustment } from "@/lib/formatAdjustment";
+import type { LeagueFormat } from "@/lib/ddScore";
+import { scoreForFormat } from "@/lib/profileScore";
 import { getWatchlistPopularity } from "@/lib/watchlistPopularity";
 import { ProfileTabsProvider } from "@/components/profile/ProfileTabsContext";
 import { CollegeStatsSection } from "@/components/profile/CollegeStatsSection";
@@ -50,15 +50,6 @@ export async function generateMetadata({ params, searchParams }: {
 // on the page did. Now accepts a format and sorts by that format's
 // actual DD Score, computed for all 4 formats below so the page can
 // show whichever one matches what's currently on screen.
-function scoreForFormat(prospect: Prospect, format: LeagueFormat): number {
-  if (prospect.hasDraftData === true) return getDDScore(prospect, format) ?? -Infinity;
-
-  // Future/developmental classes do not have a Pre-Draft Score yet. The
-  // profile intentionally uses Raw Score for those classes (currently 2028),
-  // so class/position ranks must use that exact same format-adjusted score.
-  const baseScore = prospect.draftClass === "2028" ? prospect.rawScore : prospect.preDraftScore;
-  return applyFormatAdjustment(baseScore, prospect.position, format, prospect.draftClass === "2028" ? "raw" : "preDraft") ?? -Infinity;
-}
 
 function rankWithinPool(target: Prospect, pool: Prospect[], format: LeagueFormat): number | undefined {
   const ranked = pool.filter(p => Number.isFinite(scoreForFormat(p, format))).sort((a, b) => {

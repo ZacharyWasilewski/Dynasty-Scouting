@@ -20,6 +20,7 @@ import { ScoreBar } from "@/components/ui/ScoreBar";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FilterSelect } from "@/components/rankings/FilterSelect";
 import { ScoreTypeSelect } from "@/components/rankings/ScoreTypeSelect";
+import { DialogSurface } from "@/components/ui/DialogSurface";
 import { STAGE_SHORT_LABELS, autoStageFor, describeScoreType, parseScoreType, scoreForType, type ScoreType } from "@/lib/scoreType";
 import { Pagination } from "@/components/rankings/Pagination";
 import { ALL_TIERS, getDisplayedPreDraftScore } from "@/lib/prospects";
@@ -133,6 +134,8 @@ export function PositionExplorer({
     : qbFormat;
 
   const [query, setQuery] = useState(urlQuery);
+  // Phones: score, class and tier live in one bottom sheet (UX-01).
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [draftClass, setDraftClass] = useState<string>(urlDraftClass);
 
   const [tier, setTier] = useState<Tier | "all">(urlTier && ALL_TIERS.includes(urlTier as Tier) ? (urlTier as Tier) : "all");
@@ -303,6 +306,8 @@ export function PositionExplorer({
     });
   }
 
+  const mobileActiveCount = Number(draftClass !== "all") + Number(tier !== "all") + Number(scoreType !== "auto");
+
   return (
     <div>
       {/* TOOLBAR */}
@@ -362,6 +367,7 @@ export function PositionExplorer({
           </div>
 
 
+          <div className="hidden sm:contents">
           <ScoreTypeSelect value={scoreType} onChange={handleScoreTypeChange} autoStage={autoSelectorStage} />
           <FilterSelect
             label="Filter by draft class"
@@ -398,9 +404,71 @@ export function PositionExplorer({
               Clear
             </button>
           )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setFiltersOpen(true)}
+            aria-haspopup="dialog"
+            className="ml-auto inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg border border-border-strong bg-surface px-3 text-sm font-medium text-ink transition-colors sm:hidden"
+          >
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+            Filters
+            {mobileActiveCount > 0 && <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-semibold text-white">{mobileActiveCount}</span>}
+          </button>
 
         </div>
       </div>
+
+      <button type="button" onClick={() => setFiltersOpen(true)} className="mt-3 flex flex-wrap gap-1.5 text-left sm:hidden" aria-label="Edit filters">
+        {[draftClass === "all" ? "All classes" : draftClass, tier === "all" ? "All tiers" : tier, ...(scoreType !== "auto" ? [STAGE_SHORT_LABELS[scoreType as keyof typeof STAGE_SHORT_LABELS] ?? "Custom score"] : [])].map((label) => (
+          <span key={label} className="rounded-full bg-surface-raised px-2.5 py-1 text-xs font-medium text-ink-secondary">{label}</span>
+        ))}
+      </button>
+
+      {filtersOpen && (
+        <DialogSurface onClose={() => setFiltersOpen(false)} aria-label="Filters" className="fixed inset-0 z-[100] flex items-end bg-ink/45 sm:hidden" onClick={(e) => { if (e.target === e.currentTarget) setFiltersOpen(false); }}>
+          <div className="max-h-[90svh] w-full overflow-y-auto rounded-t-2xl bg-surface px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_30px_rgba(0,0,0,.12)]">
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-border-strong" aria-hidden="true" />
+            <div className="flex items-center justify-between">
+              <h2 className="font-headline text-2xl uppercase text-ink">Filters</h2>
+              {filtersActive && <button type="button" onClick={clearFilters} className="min-h-11 px-1 text-sm font-medium text-accent">Reset</button>}
+            </div>
+            <div className="mt-2 grid gap-4 text-sm [&_label.relative]:w-full [&_select]:w-full">
+              <div><p className="mb-1.5 text-[11px] font-semibold text-ink-tertiary">Score</p><ScoreTypeSelect value={scoreType} onChange={handleScoreTypeChange} autoStage={autoSelectorStage} /></div>
+              <div><p className="mb-1.5 text-[11px] font-semibold text-ink-tertiary">Draft class</p><FilterSelect
+            label="Filter by draft class"
+            value={draftClass}
+            onChange={(e) => setDraftClass(e.target.value)}
+          >
+            <option value="all">All Classes</option>
+            {draftClassOptions.map((yr) => (
+              <option key={yr} value={yr}>
+                {yr}
+              </option>
+            ))}
+          </FilterSelect></div>
+
+              <div><p className="mb-1.5 text-[11px] font-semibold text-ink-tertiary">Tier</p><FilterSelect
+            label="Filter by tier"
+            value={tier}
+            onChange={(e) => setTier(e.target.value as Tier | "all")}
+          >
+            <option value="all">All Tiers</option>
+            {ALL_TIERS.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </FilterSelect></div>
+
+            </div>
+            <button type="button" onClick={() => setFiltersOpen(false)} className="mt-5 h-12 w-full rounded-xl bg-accent text-[15px] font-semibold text-white">
+              Show {sorted.length.toLocaleString("en-US")} {sorted.length === 1 ? "prospect" : "prospects"}
+            </button>
+          </div>
+        </DialogSurface>
+      )}
 
       <p className="mt-4 font-mono tabular-nums text-xs text-ink-tertiary">
         {sorted.length === 0 ? "0 results" : `${sorted.length} prospects`}

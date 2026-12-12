@@ -14,6 +14,7 @@ import { ShareLinkButton } from "@/components/ui/ShareLinkButton";
 import { getGlobalFormat, reportFormatUsed, parseFormatParam } from "@/lib/globalFormat";
 import type { LeagueFormat } from "@/lib/ddScore";
 import type { Prospect } from "@/types/prospect";
+import { getActiveClassYear } from "@/lib/classCycle";
 
 export function CompareClient() {
   const searchParams = useSearchParams();
@@ -153,6 +154,20 @@ export function CompareClient() {
     }
   }
 
+  // Empty-state suggestions: the top two prospects at each position in the
+  // site's active class (the one the home page spotlights). Derived from the data, so they
+  // never go stale.
+  const starterClass = getActiveClassYear(prospects);
+  const starterMatchups: [Prospect, Prospect][] = starterClass
+    ? (["QB", "RB", "WR", "TE"] as const).flatMap((pos) => {
+        const top = prospects
+          .filter((p) => p.draftClass === starterClass && p.position === pos && typeof p.preDraftScore === "number")
+          .sort((a, b) => (b.preDraftScore as number) - (a.preDraftScore as number))
+          .slice(0, 2);
+        return top.length === 2 ? [[top[0], top[1]] as [Prospect, Prospect]] : [];
+      })
+    : [];
+
   return (
     <main>
       <SectionIntro
@@ -181,7 +196,7 @@ export function CompareClient() {
             </p>
           ) : (
             <>
-              {clearedNotice && <p role="status" className="mb-3 border border-border bg-surface-raised px-3 py-2 text-xs text-ink-secondary">{clearedNotice}</p>}
+              {clearedNotice && <p role="status" className="mb-3 rounded-lg border border-border bg-surface-raised px-3 py-2 text-xs text-ink-secondary">{clearedNotice}</p>}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
                 <PlayerPicker
                   label="Player A"
@@ -196,12 +211,33 @@ export function CompareClient() {
                   selected={playerB}
                   onSelect={setPlayerB}
                   disabled={!playerA}
-                  disabledHint="Select Player A first. Player B must play the same position."
+                  disabledHint="Pick Player A first"
                 />
               </div>
 
+              {!playerA && !playerB && starterMatchups.length > 0 && (
+                <div className="mt-7">
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-widest2 text-ink-tertiary">Start with a matchup</p>
+                  <p className="mt-1 text-xs text-ink-tertiary">The top two {starterClass} prospects at each position.</p>
+                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                    {starterMatchups.map(([a, b]) => (
+                      <button
+                        key={a.id + b.id}
+                        type="button"
+                        onClick={() => { setClearedNotice(""); setPlayerA(a); setPlayerB(b); }}
+                        className="flex min-h-12 items-center gap-2.5 rounded-xl border border-border bg-surface px-3.5 py-3 text-left transition-colors hover:border-accent/50"
+                      >
+                        <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-surface-raised px-2 font-mono text-[11px] font-semibold text-ink-secondary">{a.position}</span>
+                        <span className="min-w-0 flex-1 text-sm font-semibold text-ink">{a.name} <span className="font-normal text-ink-tertiary">vs</span> {b.name}</span>
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-ink-tertiary" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {playerA && playerB && (
-                <div className="mx-auto mt-6 w-full max-w-lg border border-border-strong bg-surface p-6 sm:p-8">
+                <div className="mx-auto mt-6 w-full max-w-lg rounded-xl border border-border-strong bg-surface p-6 sm:p-8">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2 text-accent">
                       <Users className="h-4 w-4" strokeWidth={1.75} />
@@ -211,7 +247,7 @@ export function CompareClient() {
                         both players are compared on. Same visual
                         pattern as the player profile's own toggle. */}
                     <div className="flex items-center gap-2">
-                      <div className="inline-flex h-8 border border-border-strong bg-void p-0.5" role="group" aria-label="League format">
+                      <div className="inline-flex h-8 rounded-lg border border-border-strong bg-void p-0.5" role="group" aria-label="League format">
                         {(["1QB", "SUPERFLEX"] as const).map((value) => {
                           const active = isSuperflex === (value === "SUPERFLEX");
                           return (
@@ -227,7 +263,7 @@ export function CompareClient() {
                               }
                               aria-pressed={active}
                               className={cn(
-                                "h-full whitespace-nowrap px-2.5 text-[13px] font-semibold transition-colors duration-150",
+                                "h-full whitespace-nowrap rounded-md px-2.5 text-[13px] font-semibold transition-colors duration-150",
                                 active ? "bg-accent text-white" : "text-ink-secondary hover:text-ink"
                               )}
                             >
@@ -236,7 +272,7 @@ export function CompareClient() {
                           );
                         })}
                       </div>
-                      <div className="inline-flex h-8 border border-border-strong bg-void p-0.5">
+                      <div className="inline-flex h-8 rounded-lg border border-border-strong bg-void p-0.5">
                         <button
                           type="button"
                           onClick={() =>
@@ -244,7 +280,7 @@ export function CompareClient() {
                           }
                           aria-pressed={isTEP}
                           className={cn(
-                            "h-full whitespace-nowrap px-2.5 text-[13px] font-semibold transition-colors duration-150",
+                            "h-full whitespace-nowrap rounded-md px-2.5 text-[13px] font-semibold transition-colors duration-150",
                             isTEP ? "bg-accent text-white" : "text-ink-secondary hover:text-ink"
                           )}
                         >

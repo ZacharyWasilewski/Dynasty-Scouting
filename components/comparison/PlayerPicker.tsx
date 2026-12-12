@@ -47,7 +47,7 @@ export function PlayerPicker({
       <span className="font-headline text-sm uppercase text-ink-tertiary">{label}</span>
 
       {selected ? (
-        <div className="mt-2 flex items-center justify-between gap-3 border border-border-strong bg-surface p-4">
+        <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-border-strong bg-surface p-4">
           <div className="min-w-0">
             <p className="truncate font-headline text-lg uppercase leading-tight text-ink">{selected.name}</p>
             <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-ink-tertiary">
@@ -82,11 +82,11 @@ export function PlayerPicker({
             onFocus={() => setFocused(true)}
             onBlur={(e) => { if (!e.currentTarget.parentElement?.contains(e.relatedTarget)) setFocused(false); }}
             placeholder={disabled ? disabledHint ?? "Select the other player first" : positionFilter ? `Search ${positionFilter}s` : "Search prospects"}
-            className="w-full border border-border-strong bg-surface py-3 pl-10 pr-4 text-base text-ink placeholder:text-ink-tertiary focus:border-accent/50 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-xl border border-border-strong bg-surface py-3 pl-10 pr-4 text-base text-ink placeholder:text-ink-tertiary focus:border-accent/50 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           />
 
           {showDropdown && (
-            <div id={resultsId} role="listbox" aria-label={`${label} results`} className="absolute left-0 right-0 top-full z-50 mt-1 max-h-72 overflow-y-auto border border-border-strong bg-surface shadow-xl">
+            <div id={resultsId} role="listbox" aria-label={`${label} results`} className="absolute left-0 right-0 top-full z-50 mt-1 max-h-72 overflow-y-auto rounded-xl border border-border-strong bg-surface shadow-xl">
               {results.length === 0 ? (
                 <p className="p-4 text-xs text-ink-tertiary">No matches.</p>
               ) : (

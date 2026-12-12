@@ -23,20 +23,24 @@ beforeEach(()=>{
 });
 afterEach(async()=>{await act(async()=>root.unmount());host.remove();vi.restoreAllMocks();vi.unstubAllGlobals();});
 const prospects:Prospect[]=[{id:"early",name:"Early Player",position:"WR",hasDraftData:false,preDraftScore:88,hitMiss:"MISS",draftClass:"2027"},{id:"dd",name:"Drafted Player",position:"WR",hasDraftData:true,ddScoreSuperflex:98,tierSuperflex:"Elite",hitMiss:"HIT"}];
-it("starts mobile advanced filters collapsed, preserves their state on reopening and clears every filter",async()=>{
+it("keeps every mobile filter in the sort & filter sheet, preserves state on reopening and resets every filter",async()=>{
  mocks.params=new URLSearchParams("tier=Blue Chip&stage=preDraft&outcome=MISS&details=outcomes&format=1QB");
  const render=()=>root.render(React.createElement(RankingsTable,{prospects}));await act(async()=>render());
- const toggle=Array.from(host.querySelectorAll("button")).find(b=>b.textContent?.startsWith("Advanced filters"))!;
- expect(toggle.getAttribute("aria-expanded")).toBe("false");expect(toggle.textContent).toContain("4 active");
+ const filtersButton=()=>Array.from(host.querySelectorAll("button")).find(b=>b.textContent?.trim().startsWith("Filters"))!;
+ expect(filtersButton().getAttribute("aria-haspopup")).toBe("dialog");expect(filtersButton().textContent).toContain("4");
  const panel=host.querySelector("#rankings-advanced-filters")!;expect(panel.classList.contains("hidden")).toBe(true);expect(panel.classList.contains("sm:flex")).toBe(true);
- await act(async()=>toggle.click());expect(toggle.getAttribute("aria-expanded")).toBe("true");
- const stage=Array.from(host.querySelectorAll("label")).find(l => l.querySelector(".sr-only")?.textContent === "Which players")!.querySelector("select")!;expect(stage.value).toBe("preDraft");
+ const sheet=()=>document.querySelector('[role="dialog"][aria-label="Sort and filter"]');
+ expect(sheet()).toBeNull();
+ await act(async()=>filtersButton().click());expect(sheet()).not.toBeNull();
+ const select=(name:string)=>Array.from(sheet()!.querySelectorAll("label")).find(l => l.querySelector(".sr-only")?.textContent === name)!.querySelector("select")!;
+ const stage=select("Which players");expect(stage.value).toBe("preDraft");
  await act(async()=>{stage.value="all";stage.dispatchEvent(new Event("change",{bubbles:true}));});await act(async()=>render());
- expect(toggle.textContent).toContain("3 active");expect(mocks.params.get("outcome")).toBe("MISS");expect(mocks.params.get("format")?.toLowerCase()).toBe("1qb");
- await act(async()=>toggle.click());await act(async()=>toggle.click());expect(Array.from(host.querySelectorAll("label")).find(l => l.querySelector(".sr-only")?.textContent === "Career outcome")!.querySelector("select")!.value).toBe("MISS");
- const clear=Array.from(host.querySelectorAll("button")).find(b=>b.textContent?.trim()==="Clear")!;await act(async()=>clear.click());await act(async()=>render());
+ expect(filtersButton().textContent).toContain("3");expect(mocks.params.get("outcome")).toBe("MISS");expect(mocks.params.get("format")?.toLowerCase()).toBe("1qb");
+ const done=Array.from(sheet()!.querySelectorAll("button")).find(b=>b.textContent?.startsWith("Show "))!;await act(async()=>done.click());expect(sheet()).toBeNull();
+ await act(async()=>filtersButton().click());expect(select("Career outcome").value).toBe("MISS");
+ const reset=Array.from(sheet()!.querySelectorAll("button")).find(b=>b.textContent?.trim()==="Reset")!;await act(async()=>reset.click());await act(async()=>render());
  for(const key of ["tier","stage","outcome","details","q","position","page"])expect(mocks.params.has(key)).toBe(false);
- expect(mocks.params.get("format")?.toLowerCase()).toBe("1qb");expect(toggle.textContent).not.toContain("active");
+ expect(mocks.params.get("format")?.toLowerCase()).toBe("1qb");expect(filtersButton().querySelector("span.rounded-full")).toBeNull();
 });
 it.each([8,12,16])("places all saved picks in the right team/round cells for a %i-team board",async teams=>{
  const picks=Array.from({length:teams*4},(_,i)=>({overall:i+1,playerId:`p${i+1}`,playerName:`Player ${i+1}`,position:"WR",userPick:i===1||i===teams+3,score:78.2})).reverse();

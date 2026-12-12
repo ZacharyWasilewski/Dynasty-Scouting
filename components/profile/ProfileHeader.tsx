@@ -431,7 +431,7 @@ export function ProfileHeader({
                   <p className="mt-1 text-xs sm:text-[11px] text-ink-tertiary">{positionRank?.total ?? "—"} in class</p>
                 </div>
                 <div className="row-span-3 grid grid-rows-subgrid border-l border-border p-3 sm:p-4">
-                  <div className="flex items-center gap-1"><p className="text-xs sm:text-[11px] text-ink-tertiary">{tierHistoryLabel(prospect)} Tier Hit Rate</p><TierHitRateInfo stage={tierHistoryLabel(prospect)} position={prospect.position} tier={tier} format={selectedFormat.replace("SUPERFLEX", "Superflex").replace("_TEP", " · TEP")} count={tierHitRate?.count ?? 0} hits={tierHitRate && tierHitRate.hitRate !== null ? Math.round(((tierHitRate.hitRate as number) / 100) * tierHitRate.count) : undefined} /></div>
+                  <div className="flex items-center gap-1"><p className="text-xs sm:text-[11px] text-ink-tertiary"><span className="sm:hidden">Tier hit rate</span><span className="hidden sm:inline">{tierHistoryLabel(prospect)} Tier Hit Rate</span></p><TierHitRateInfo stage={tierHistoryLabel(prospect)} position={prospect.position} tier={tier} format={selectedFormat.replace("SUPERFLEX", "Superflex").replace("_TEP", " · TEP")} count={tierHitRate?.count ?? 0} hits={tierHitRate && tierHitRate.hitRate !== null ? Math.round(((tierHitRate.hitRate as number) / 100) * tierHitRate.count) : undefined} /></div>
                   <p className="mt-1 font-headline text-2xl leading-none tabular-nums sm:text-3xl" title={`Historical players at this position in the same ${tierHistoryLabel(prospect)} score tier and league format. HIT / (HIT + MISS); pushes and unresolved outcomes are excluded. This is a cohort rate, not an individual prediction.`} style={{ color: tier && hasTierHitRate ? getTierTextColor(tier) : undefined }}>{tier && hasTierHitRate && tierHitRate ? `${Math.round(tierHitRate.hitRate as number)}%` : "—"}</p>
                   <p className="mt-1 text-xs sm:text-[11px] text-ink-tertiary">{tier && hasTierHitRate && tierHitRate ? `${Math.round(((tierHitRate.hitRate as number) / 100) * tierHitRate.count)} of ${tierHitRate.count} hit${tierHitRate.count < 10 ? " · Small sample" : ""}` : "No resolved sample"}</p>
                 </div>
@@ -476,7 +476,10 @@ export function ProfileHeader({
               Paired with scroll-mt on each panel's target element
               below so clicking a tab scrolls its content to sit just
               below this bar rather than partly hidden behind it. */}
-          <div id="profile-tab-bar" className="sticky top-[var(--nav-offset)] z-40 flex gap-5 border-b border-border bg-surface px-4 text-left transition-[top] sm:px-6 duration-300">
+          <div id="profile-tab-bar" className="sticky top-[var(--nav-offset)] z-40 flex gap-5 overflow-x-auto border-b border-border bg-surface px-4 pr-10 text-left transition-[top] [mask-image:linear-gradient(90deg,#000_calc(100%-2.5rem),transparent)] [scrollbar-width:none] sm:px-6 sm:[mask-image:none] duration-300 [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 [&>*]:whitespace-nowrap">
+            {/* Scrolls sideways on small phones instead of widening the
+                page (at 320px the five labels overflowed by ~11px). The
+                right padding lets the last label scroll clear of the fade. */}
             {/* transition-[top] duration-300, matching the header's
                 own max-height transition — top: var(--nav-offset)
                 previously snapped to its new position the instant the

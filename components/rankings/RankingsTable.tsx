@@ -37,6 +37,7 @@ import { wasRecentBackNavigation, getSavedFormatForPath, saveFormatForPath } fro
 import { getGlobalFormat, reportFormatUsed, parseFormatParam } from "@/lib/globalFormat";
 import { WatchlistButton } from "@/components/watchlist/WatchlistButton";
 import { ScoreTypeSelect } from "@/components/rankings/ScoreTypeSelect";
+import { DialogSurface } from "@/components/ui/DialogSurface";
 import { STAGE_SHORT_LABELS, autoStageFor, describeScoreType, parseScoreType, scoreForType, type ScoreType } from "@/lib/scoreType";
 import type { Position, Tier, Prospect } from "@/types/prospect";
 import { isGenerationalScore } from "@/lib/scoreDisplay";
@@ -377,7 +378,9 @@ function RankingsTableInner({
     return () => { cancelled = true; };
   }, [showMarket, marketState]);
   const outcomeFilter = searchParams.get("outcome") ?? "all";
-  const [advancedOpen, setAdvancedOpen] = useState(false);
+  // Phones get every sort/filter control in one bottom sheet (UX-01)
+  // instead of a stack of selects above the list.
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const advancedCount = Number(tier !== "all") + Number(stageFilter !== "all") + Number(outcomeFilter !== "all") + Number(showOutcomes) + Number(showMarket);
   const filtersActive = query.trim() !== "" || position !== "all" || advancedCount > 0 || schoolFilter !== "";
   const anyDrafted = useMemo(() => prospects.some((p) => p.hasDraftData === true), [prospects]);
@@ -544,6 +547,21 @@ function RankingsTableInner({
     });
   }
 
+  // Sheet "Sort by": picks a column with its default direction (no toggle).
+  function handleSortSelect(key: SortKey) {
+    const nextDir = DEFAULT_DIR[key];
+    setSortKey(key);
+    setSortDir(nextDir);
+    setPageState(1);
+    replaceListingParams((params) => {
+      if (key === "rank" && nextDir === "asc") params.delete("sort");
+      else params.set("sort", key);
+      if (nextDir === "asc") params.delete("dir");
+      else params.set("dir", nextDir);
+      resetPageParam(params);
+    });
+  }
+
   function handleQueryChange(value: string) {
     setQuery(value);
     setPageState(1);
@@ -616,6 +634,97 @@ function RankingsTableInner({
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }
 
+  const positionSelect = (
+    <FilterSelect
+      label="Filter by position"
+      value={position}
+      onChange={(e) => handlePositionChange(e.target.value as Position | "all")}
+    >
+      <option value="all">All Positions</option>
+      {ALL_POSITIONS.map((pos) => (
+        <option key={pos} value={pos}>
+          {pos}
+        </option>
+      ))}
+    </FilterSelect>
+  );
+
+  // Rendered inline on tablet/desktop and inside the phone sheet.
+  const advancedControls = (
+    <>
+          <FilterSelect
+            label="Filter by tier"
+            value={tier}
+            onChange={(e) => handleTierChange(e.target.value as Tier | "all")}
+          >
+            <option value="all">All Tiers</option>
+            {ALL_TIERS.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </FilterSelect>
+
+        <FilterSelect
+          label="Which players"
+          value={stageFilter}
+          onChange={e => setResearchFilter("stage", e.target.value)}
+        >
+          {/* Filters which players are listed. The Score menu above picks
+              which score is shown; the labels avoid the word "stage" here
+              so the two don't read as the same control. */}
+          <option value="all">All players</option>
+          {anyDrafted && <option value="dd">Drafted players</option>}
+          <option value="preDraft">Pre-draft prospects</option>
+          <option value="raw">Raw-only prospects</option>
+        </FilterSelect>
+        {/* Outcome filters only mean something once someone in scope has been drafted. */}
+        {anyDrafted && <FilterSelect
+          label="Career outcome"
+          value={outcomeFilter}
+          onChange={e => setResearchFilter("outcome", e.target.value)}
+        >
+          <option value="all">All outcomes</option>
+          <option value="HIT">Hit</option>
+          <option value="RP">Push (Role Player)</option>
+          <option value="MISS">Miss</option>
+          <option value="unresolved">Unresolved</option>
+        </FilterSelect>}
+        {anyDrafted && <label className="flex items-center gap-2"><input type="checkbox" checked={showOutcomes} onChange={e => setResearchFilter("details", e.target.checked ? "outcomes" : "all")} />Show outcomes</label>}
+        <label className="flex items-center gap-2"><input type="checkbox" checked={showMarket} onChange={e => setResearchFilter("market", e.target.checked ? "1" : "all")} />Compare to market</label>
+        {showMarket && (
+          <div className="flex flex-wrap items-center gap-2 text-ink-secondary">
+            <button type="button" onClick={() => { setSortKey("marketGap"); setSortDir("desc"); setPageState(1); replaceListingParams((params) => { params.set("sort", "marketGap"); params.set("dir", "desc"); resetPageParam(params); }); }} className="border border-border px-2 py-1 hover:text-accent">DD higher than market</button>
+            <button type="button" onClick={() => { setSortKey("marketGap"); setSortDir("asc"); setPageState(1); replaceListingParams((params) => { params.set("sort", "marketGap"); params.delete("dir"); resetPageParam(params); }); }} className="border border-border px-2 py-1 hover:text-accent">Market higher than DD</button>
+            <span className="text-ink-tertiary">
+              {marketState === "loading" ? "Loading market values…" : marketState === "unavailable" ? "Market values are unavailable right now." : marketGaps && marketGaps.size === 0 ? "Not enough FantasyCalc-valued prospects in this list to compare." : "Gap = FantasyCalc class rank minus DD class rank, among players both rank. FantasyCalc values come from completed fantasy trades; this is not rookie ADP or an expert ranking."}{marketAsOf ? ` Market as of ${new Date(marketAsOf).toLocaleDateString()}.` : ""}
+            </span>
+          </div>
+        )}
+        <p className="text-ink-tertiary">{rankScope === "collection" ? "Ranks within this class." : "DD ranks cover drafted prospects; incoming ranks are within their class and stage."} Historical grades use the current model, not archived draft-day ratings.</p>
+    </>
+  );
+
+  const mobileSortOptions: [SortKey, string][] = [
+    ["rank", "Rank"],
+    ...(earlyWatchMode ? [["preDraftScore", "Score"] as [SortKey, string]] : [["score", "Score"] as [SortKey, string]]),
+    ["tier", "Tier"],
+    ["name", "Name"],
+    ...(showClassColumn ? [["draftClass", "Class"] as [SortKey, string]] : []),
+  ];
+  const sortLabel = mobileSortOptions.find(([key]) => key === sortKey)?.[1] ?? (sortKey === "marketGap" ? "Market gap" : sortKey === "position" ? "Position" : sortKey === "school" ? "School" : "Rank");
+  const mobileActiveCount = Number(position !== "all") + advancedCount + Number(scoreType !== "auto");
+  const mobileSummary = [
+    `Sorted by ${sortLabel} ${sortDir === "asc" ? "↑" : "↓"}`,
+    position === "all" ? "All positions" : position,
+    ...(tier !== "all" ? [tier] : []),
+    ...(scoreType !== "auto" ? [STAGE_SHORT_LABELS[scoreType as keyof typeof STAGE_SHORT_LABELS] ?? "Custom score"] : []),
+    ...(stageFilter !== "all" ? [stageFilter === "dd" ? "Drafted" : stageFilter === "preDraft" ? "Pre-draft" : "Raw-only"] : []),
+    ...(outcomeFilter !== "all" ? [outcomeFilter === "HIT" ? "Hits" : outcomeFilter === "RP" ? "Pushes" : outcomeFilter === "MISS" ? "Misses" : "Unresolved"] : []),
+    ...(showOutcomes ? ["Outcomes shown"] : []),
+    ...(showMarket ? ["Market compare"] : []),
+  ];
+
   return (
     <div>
       <PullToRefreshIndicator pullDistance={pullDistance} threshold={threshold} refreshing={refreshing} />
@@ -681,20 +790,10 @@ function RankingsTableInner({
           </div>
 
 
+          <div className="hidden sm:contents">
           <ScoreTypeSelect value={scoreType} onChange={handleScoreTypeChange} autoStage={autoSelectorStage} />
 
-          <FilterSelect
-            label="Filter by position"
-            value={position}
-            onChange={(e) => handlePositionChange(e.target.value as Position | "all")}
-          >
-            <option value="all">All Positions</option>
-            {ALL_POSITIONS.map((pos) => (
-              <option key={pos} value={pos}>
-                {pos}
-              </option>
-            ))}
-          </FilterSelect>
+          {positionSelect}
 
           {filtersActive && (
             <button
@@ -705,8 +804,27 @@ function RankingsTableInner({
               Clear
             </button>
           )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setFiltersOpen(true)}
+            aria-haspopup="dialog"
+            className="ml-auto inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg border border-border-strong bg-surface px-3 text-sm font-medium text-ink transition-colors hover:border-accent/50 sm:hidden"
+          >
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+            Filters
+            {mobileActiveCount > 0 && <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-semibold text-white">{mobileActiveCount}</span>}
+          </button>
         </div>
       </div>
+
+      {/* Phones: what's applied, at a glance; tapping opens the sheet. */}
+      <button type="button" onClick={() => setFiltersOpen(true)} className="mt-3 flex flex-wrap gap-1.5 text-left sm:hidden" aria-label="Edit sort and filters">
+        {mobileSummary.map((label) => (
+          <span key={label} className="rounded-full bg-surface-raised px-2.5 py-1 text-xs font-medium text-ink-secondary">{label}</span>
+        ))}
+      </button>
 
       {schoolFilter && (
         <div className="mt-3">
@@ -722,64 +840,40 @@ function RankingsTableInner({
         </div>
       )}
 
-      <div className="mt-3">
-        <button type="button" aria-expanded={advancedOpen} aria-controls="rankings-advanced-filters" onClick={() => setAdvancedOpen(open => !open)} className="flex min-h-11 w-full items-center justify-between border border-border px-3 text-sm text-ink-secondary sm:hidden">
-          <span>Advanced filters{advancedCount > 0 ? ` (${advancedCount} active)` : ""}</span>
-          <span aria-hidden="true">{advancedOpen ? "−" : "+"}</span>
-        </button>
-        <div id="rankings-advanced-filters" className={cn("mt-3 flex-wrap items-center gap-3 text-xs sm:flex", advancedOpen ? "flex" : "hidden")}>
-          <FilterSelect
-            label="Filter by tier"
-            value={tier}
-            onChange={(e) => handleTierChange(e.target.value as Tier | "all")}
-          >
-            <option value="all">All Tiers</option>
-            {ALL_TIERS.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </FilterSelect>
-
-        <FilterSelect
-          label="Which players"
-          value={stageFilter}
-          onChange={e => setResearchFilter("stage", e.target.value)}
-        >
-          {/* Filters which players are listed. The Score menu above picks
-              which score is shown; the labels avoid the word "stage" here
-              so the two don't read as the same control. */}
-          <option value="all">All players</option>
-          {anyDrafted && <option value="dd">Drafted players</option>}
-          <option value="preDraft">Pre-draft prospects</option>
-          <option value="raw">Raw-only prospects</option>
-        </FilterSelect>
-        {/* Outcome filters only mean something once someone in scope has been drafted. */}
-        {anyDrafted && <FilterSelect
-          label="Career outcome"
-          value={outcomeFilter}
-          onChange={e => setResearchFilter("outcome", e.target.value)}
-        >
-          <option value="all">All outcomes</option>
-          <option value="HIT">Hit</option>
-          <option value="RP">Push (Role Player)</option>
-          <option value="MISS">Miss</option>
-          <option value="unresolved">Unresolved</option>
-        </FilterSelect>}
-        {anyDrafted && <label className="flex items-center gap-2"><input type="checkbox" checked={showOutcomes} onChange={e => setResearchFilter("details", e.target.checked ? "outcomes" : "all")} />Show outcomes</label>}
-        <label className="flex items-center gap-2"><input type="checkbox" checked={showMarket} onChange={e => setResearchFilter("market", e.target.checked ? "1" : "all")} />Compare to market</label>
-        {showMarket && (
-          <div className="flex flex-wrap items-center gap-2 text-ink-secondary">
-            <button type="button" onClick={() => { setSortKey("marketGap"); setSortDir("desc"); setPageState(1); replaceListingParams((params) => { params.set("sort", "marketGap"); params.set("dir", "desc"); resetPageParam(params); }); }} className="border border-border px-2 py-1 hover:text-accent">DD higher than market</button>
-            <button type="button" onClick={() => { setSortKey("marketGap"); setSortDir("asc"); setPageState(1); replaceListingParams((params) => { params.set("sort", "marketGap"); params.delete("dir"); resetPageParam(params); }); }} className="border border-border px-2 py-1 hover:text-accent">Market higher than DD</button>
-            <span className="text-ink-tertiary">
-              {marketState === "loading" ? "Loading market values…" : marketState === "unavailable" ? "Market values are unavailable right now." : marketGaps && marketGaps.size === 0 ? "Not enough FantasyCalc-valued prospects in this list to compare." : "Gap = FantasyCalc class rank minus DD class rank, among players both rank. FantasyCalc values come from completed fantasy trades; this is not rookie ADP or an expert ranking."}{marketAsOf ? ` Market as of ${new Date(marketAsOf).toLocaleDateString()}.` : ""}
-            </span>
-          </div>
-        )}
-        <p className="text-ink-tertiary">{rankScope === "collection" ? "Ranks within this class." : "DD ranks cover drafted prospects; incoming ranks are within their class and stage."} Historical grades use the current model, not archived draft-day ratings.</p>
-        </div>
+      <div id="rankings-advanced-filters" className="mt-3 hidden flex-wrap items-center gap-3 text-xs sm:flex">
+        {advancedControls}
       </div>
+
+      {filtersOpen && (
+        <DialogSurface onClose={() => setFiltersOpen(false)} aria-label="Sort and filter" className="fixed inset-0 z-[100] flex items-end bg-ink/45 sm:hidden" onClick={(e) => { if (e.target === e.currentTarget) setFiltersOpen(false); }}>
+          <div className="max-h-[90svh] w-full overflow-y-auto rounded-t-2xl bg-surface px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_30px_rgba(0,0,0,.12)]">
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-border-strong" aria-hidden="true" />
+            <div className="flex items-center justify-between">
+              <h2 className="font-headline text-2xl uppercase text-ink">Sort &amp; filter</h2>
+              {filtersActive && <button type="button" onClick={clearFilters} className="min-h-11 px-1 text-sm font-medium text-accent">Reset</button>}
+            </div>
+            <div className="filter-sheet mt-2 grid gap-4 text-sm [&_label.relative]:w-full [&_select]:w-full">
+              <div>
+                <FilterSelect label="Sort by" value={sortKey} onChange={(e) => handleSortSelect(e.target.value as SortKey)}>
+                  {mobileSortOptions.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                </FilterSelect>
+              </div>
+              <div>
+                <ScoreTypeSelect value={scoreType} onChange={handleScoreTypeChange} autoStage={autoSelectorStage} />
+              </div>
+              <div>
+                {positionSelect}
+              </div>
+              <div className="grid gap-4 [&>label.flex]:min-h-11">
+                {advancedControls}
+              </div>
+            </div>
+            <button type="button" onClick={() => setFiltersOpen(false)} className="mt-5 h-12 w-full rounded-xl bg-accent text-[15px] font-semibold text-white">
+              Show {sorted.length.toLocaleString("en-US")} {sorted.length === 1 ? "player" : "players"}
+            </button>
+          </div>
+        </DialogSurface>
+      )}
       <p className="mt-4 font-mono tabular-nums text-xs text-ink-tertiary" aria-live="polite">
         {sorted.length === 0 ? "0 results" : `Showing ${rangeStart}–${rangeEnd} of ${sorted.length.toLocaleString("en-US")}`}
       </p>
@@ -817,7 +911,9 @@ function RankingsTableInner({
                 active={sortKey === "school"}
                 dir={sortDir}
                 onClick={() => handleSort("school")}
-                className="hidden px-2 text-left sm:table-cell sm:px-4"
+                // With a Class column too, tablets can't fit every column,
+                // so School folds under the player's name until lg.
+                className={cn("hidden px-2 text-left sm:px-4", showClassColumn ? "lg:table-cell" : "sm:table-cell")}
               />
               {showClassColumn && (
                 <SortTh
@@ -976,11 +1072,17 @@ function RankingsTableInner({
                         {(showOutcomes || outcomeFilter !== "all") && <span className="ml-2 text-[11px] text-ink-tertiary">{p.hitMiss ?? outcomeText(p.finish) ?? "Unresolved"}</span>}
                         {marketGaps?.get(p.id) && <MarketGapTag gap={marketGaps.get(p.id)!.gap} />}
                         <PhotoPrefetchTrigger photoUrl={p.photoUrl} />
+                        {showClassColumn && p.school && (
+                          <span className="mt-0.5 flex items-center gap-1 text-xs font-normal text-ink-tertiary lg:hidden">
+                            <SchoolLogo url={p.schoolLogoUrl} size={12} />
+                            {p.school}
+                          </span>
+                        )}
                       </td>
                       <td className="px-1.5 py-4 sm:px-4">
                         <Badge tone="neutral" className="px-2.5 py-0.5 font-mono text-[11px] tracking-wide">{p.position}</Badge>
                       </td>
-                      <td className="hidden px-2 py-4 text-ink-secondary sm:table-cell sm:px-4">
+                      <td className={cn("hidden px-2 py-4 text-ink-secondary sm:px-4", showClassColumn ? "lg:table-cell" : "sm:table-cell")}>
                         <span className="flex items-center gap-1.5">
                           <SchoolLogo url={p.schoolLogoUrl} size={16} />
                           {p.school ?? "—"}

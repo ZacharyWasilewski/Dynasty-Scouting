@@ -1223,3 +1223,14 @@
   font-weight: 600;
   letter-spacing: 0.14em;
 }
+
+/* Phone sort & filter sheet (RankingsTable): each select's screen-reader
+   label is shown as a small caption above it, so the sheet labels every
+   control without duplicating label text. */
+.filter-sheet label.relative { margin-top: 1.4rem; }
+.filter-sheet label.relative > .sr-only {
+  position: absolute; top: -1.35rem; left: 0;
+  width: auto; height: auto; margin: 0; padding: 0;
+  overflow: visible; clip: auto; white-space: nowrap;
+  font-size: 11px; font-weight: 600; color: rgb(var(--color-ink-tertiary-rgb));
+}

@@ -20,7 +20,7 @@ export default function NotFound() {
   return (
     <main>
       <Container className="flex flex-col items-center py-24 text-center">
-        <span className="flex h-14 w-14 items-center justify-center border border-border-strong bg-surface text-ink-tertiary">
+        <span className="flex h-14 w-14 items-center justify-center rounded-xl border border-border-strong bg-surface text-ink-tertiary">
           <Compass className="h-6 w-6" strokeWidth={1.5} />
         </span>
         <h1 className="mt-6 font-display text-3xl font-semibold tracking-tightest text-ink">

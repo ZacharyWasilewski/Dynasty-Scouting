@@ -17,7 +17,7 @@ const STATUS_LABEL: Record<SourceStatus, string> = {
 };
 
 const STATUS_CLASS: Record<SourceStatus, string> = {
-  ok: "text-riser border-riser/30 bg-riser/10",
+  ok: "text-green-800 border-riser/30 bg-riser/10",
   // Deepened from the raw #FACC15 (bright yellow) used elsewhere for
   // the fixed "perfect score" gold accent — that value works fine as
   // a badge ring or a background tint, but has the same real
@@ -79,7 +79,7 @@ export default async function AdminStatusPage() {
           cached in this running process, not a historical log.
         </p>
 
-        <div className="mt-8 border border-border bg-surface p-4">
+        <div className="mt-8 rounded-xl border border-border bg-surface p-4">
           <p className="font-headline text-sm uppercase text-ink-tertiary">Memory (this process)</p>
           <div className="mt-3 grid grid-cols-3 gap-3">
             <div className="border border-border-strong bg-surface-raised p-3">
@@ -104,7 +104,7 @@ export default async function AdminStatusPage() {
 
         <CollegeStatsControl />
 
-        <div className="mt-6 border border-border bg-surface p-4">
+        <div className="mt-6 rounded-xl border border-border bg-surface p-4">
           <p className="font-headline text-sm uppercase text-ink-tertiary">Usage, last 7 days</p>
           <p className="mt-1 text-xs text-ink-tertiary">
             Deliberately minimal, aggregate page views and feature-event counts, not a detailed activity log.
@@ -157,7 +157,7 @@ export default async function AdminStatusPage() {
           </>}
         </div>
 
-        <div className="mt-6 border border-border bg-surface">
+        <div className="mt-6 overflow-hidden rounded-xl border border-border bg-surface">
           <p className="border-b border-border px-4 py-3 font-headline text-sm uppercase text-ink-tertiary">
             Data sources
           </p>
@@ -183,7 +183,7 @@ export default async function AdminStatusPage() {
           })}
         </div>
 
-        <div className="mt-6 border border-border bg-surface">
+        <div className="mt-6 overflow-hidden rounded-xl border border-border bg-surface">
           <p className="border-b border-border px-4 py-3 font-headline text-sm uppercase text-ink-tertiary">
             Recent data-health events
           </p>

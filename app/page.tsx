@@ -2,9 +2,7 @@ import { Hero } from "@/components/home/Hero";
 import { NextClassSpotlight } from "@/components/home/NextClassSpotlight";
 import { ModelOverview } from "@/components/home/ModelOverview";
 import { ModelTrackRecord } from "@/components/home/ModelTrackRecord";
-import { Differentiation } from "@/components/home/Differentiation";
 import { ToolsShowcase } from "@/components/home/ToolsShowcase";
-import { ProductShowcase } from "@/components/home/ProductShowcase";
 import { TryComparison } from "@/components/home/TryComparison";
 import { AccountValue } from "@/components/home/AccountValue";
 import { Trending } from "@/components/home/Trending";
@@ -70,13 +68,14 @@ export default async function HomePage() {
           there is movement to show. */}
       <Hero prospects={home.heroProspects} activeClassYear={activeClassYear} />
       <NextClassSpotlight prospects={home.spotlightProspects} classYear={activeClassYear} />
-      <ModelOverview />
+      {/* UX-08: tools sit right after the class spotlight; the proof is made
+          once (track record). "Differentiation" and "Product showcase"
+          repeated the track record's points and links already in the nav. */}
+      <ToolsShowcase />
       <ModelTrackRecord data={home.trackRecord} />
       <TryComparison />
-      <Differentiation />
-      <ProductShowcase prospects={home.showcaseProspects} historyRange={home.historyRange} />
+      <ModelOverview />
       <ExploreDatabase prospects={homeProspects} />
-      <ToolsShowcase />
       <AccountValue />
       {(risers.length > 0 || fallers.length > 0) && <Trending risers={risers} fallers={fallers} />}
     </main>

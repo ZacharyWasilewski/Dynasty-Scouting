@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/Container";
 import { ClassYearContent } from "@/components/classes/ClassYearContent";
 import { getSheetData } from "@/lib/googleSheets";
+import { countScored } from "@/lib/profileScore";
+import { DEFAULT_FORMAT } from "@/lib/globalFormat";
 
 // Class pages render dynamically from the canonical sheet snapshot; no build-time
 // class roster is retained as a second, potentially stale source of truth.
@@ -46,7 +48,7 @@ export default async function ClassYearPage({ params }: { params: { year: string
           <p className="mt-2 max-w-2xl text-xs leading-relaxed text-ink-secondary sm:text-sm">
             {isEarlyWatch
               ? `Prospects currently being tracked for the ${params.year} class. Full Pre-Draft Scores and tiers will appear once enough college data is available.`
-              : `${prospects.length} graded prospects, scored at the appropriate stage of the model.`}
+              : `${prospects.length} prospects in the class · ${countScored(prospects, DEFAULT_FORMAT)} scored at the current stage of the model.`}
           </p>
         </Container>
       </section>

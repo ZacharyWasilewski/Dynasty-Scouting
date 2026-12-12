@@ -1235,7 +1235,7 @@ export function MockDraftExperience({
             </span>
           </div>
         ) : (
-          <div className="mb-5 flex flex-col gap-3 border border-accent/30 bg-accent/5 px-4 py-3 text-xs text-ink-secondary sm:mb-6">
+          <div className="mb-5 flex flex-col gap-3 rounded-xl border border-accent/30 bg-accent/5 px-4 py-3 text-xs text-ink-secondary sm:mb-6">
             <div className="flex flex-wrap items-center gap-2">
               <Link2 className="h-4 w-4 shrink-0 text-accent" />
               <span>
@@ -1289,7 +1289,7 @@ export function MockDraftExperience({
         <div className="grid gap-5 lg:gap-6 lg:grid-cols-[1.05fr_.95fr]">
           <div className="rounded-xl border border-border bg-surface p-5 sm:p-6">
             <div className="flex items-center gap-2 text-[11px] font-semibold text-ink-tertiary">
-              <span className="h-5 w-5 border border-border-strong bg-surface-raised text-center leading-5 text-accent">1</span>
+              <span className="h-5 w-5 rounded-md border border-border-strong bg-surface-raised text-center leading-5 text-accent">1</span>
               League settings
             </div>
             <div className="mt-4 space-y-4 sm:mt-5 sm:space-y-5">
@@ -1338,18 +1338,22 @@ export function MockDraftExperience({
               ) : (
                 <div>
                   <label htmlFor="mock-draft-slot" className="mb-2 block text-[11px] font-semibold text-ink-tertiary">Your draft slot</label>
-                  <select id="mock-draft-slot" value={slot} onChange={(e) => setSlot(Number(e.target.value))} className="h-11 w-full rounded-lg border border-border-strong bg-surface-raised px-3 text-base font-medium text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/10 md:text-sm">
+                  <div className="relative">
+                  <select id="mock-draft-slot" value={slot} onChange={(e) => setSlot(Number(e.target.value))} className="h-11 w-full appearance-none rounded-lg border border-border-strong bg-surface pl-3 pr-9 text-base font-medium text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/10 md:text-sm">
                     {Array.from({ length: teams }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n < 10 ? `1.0${n}` : `1.${n}`}</option>)}
                   </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-tertiary" />
+                  </div>
                 </div>
               )}
               <div>
                 <label htmlFor="mock-pick-timer" className="mb-2 block text-[11px] font-semibold text-ink-tertiary">Pick timer</label>
+                <div className="relative">
                 <select
                   id="mock-pick-timer"
                   value={String(pickTimer)}
                   onChange={(e) => setPickTimer(parsePickTimer(e.target.value))}
-                  className="h-11 w-full rounded-lg border border-border-strong bg-surface-raised px-3 text-base font-medium text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/10 md:text-sm"
+                  className="h-11 w-full appearance-none rounded-lg border border-border-strong bg-surface pl-3 pr-9 text-base font-medium text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/10 md:text-sm"
                 >
                   <option value="UNTIMED">Untimed</option>
                   <option value="15">15 seconds</option>
@@ -1359,20 +1363,23 @@ export function MockDraftExperience({
                   <option value="120">2 minutes</option>
                   <option value="300">5 minutes</option>
                 </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-tertiary" />
+                </div>
               </div>
             </div>
           </div>
 
           <div className="rounded-xl border border-border bg-surface p-5 sm:p-6">
             <div className="flex items-center gap-2 text-[11px] font-semibold text-ink-tertiary">
-              <span className="h-5 w-5 border border-border-strong bg-surface-raised text-center leading-5 text-accent">2</span>
+              <span className="h-5 w-5 rounded-md border border-border-strong bg-surface-raised text-center leading-5 text-accent">2</span>
               Draft engine
             </div>
             <div className="mt-4 grid gap-2.5 sm:mt-5 sm:gap-3">
               <EngineCard active={engine === "DD"} onClick={() => setEngine("DD")} title="Dynasty Database" short="DD" description={isPreDraftClass ? "Our live rankings, scores, tiers, and draft engine. This class uses Pre-Draft Score until real draft data is available." : "Our live rankings, scores, tiers, and draft engine."} />
               <div>
-                <div className={cn(isPreDraftClass && "pointer-events-none opacity-55")}>
+                <div>
                   <EngineCard
+                    unavailable={isPreDraftClass}
                     active={engine === "COMMUNITY"}
                     onClick={() => { if (!isPreDraftClass) setEngine("COMMUNITY"); }}
                     title="Community Rankings"
@@ -1381,8 +1388,9 @@ export function MockDraftExperience({
                   />
                 </div>
               </div>
-              <div className={cn(isPreDraftClass && "pointer-events-none opacity-55")}>
+              <div>
                 <EngineCard
+                  unavailable={isPreDraftClass}
                   active={engine === "BLEND"}
                   onClick={() => { if (!isPreDraftClass) setEngine("BLEND"); }}
                   title="Mixed (DD + Market)"
@@ -1392,7 +1400,7 @@ export function MockDraftExperience({
               </div>
             </div>
             <div className="mt-4 border-t border-border pt-4 sm:mt-5 sm:pt-5">
-              <div className="flex items-center gap-2 text-[11px] font-semibold text-ink-tertiary"><span className="h-5 w-5 border border-border-strong bg-surface-raised text-center leading-5 text-accent">3</span> Draft type</div>
+              <div className="flex items-center gap-2 text-[11px] font-semibold text-ink-tertiary"><span className="h-5 w-5 rounded-md border border-border-strong bg-surface-raised text-center leading-5 text-accent">3</span> Draft type</div>
               <div className="mt-3 grid gap-2.5 sm:gap-3">
                 <DraftTypeCard active={(mode ?? "new") === "new"} onClick={selectNewDraft} title="Start New Draft" description="Start from scratch, choose your draft slot, and practice against the Mock Draft Engine using the site's live rankings." />
                 <DraftTypeCard active={mode === "existing"} onClick={selectExistingDraft} title="Continue Existing Draft" description="Set the board to match how your real draft has unfolded, then take over from the exact spot you are in." />
@@ -1402,10 +1410,10 @@ export function MockDraftExperience({
         </div>
 
         <div className="mt-6 flex flex-col gap-4 border-t border-border pt-6 sm:mt-7 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2 px-4 text-xs text-ink-secondary sm:px-0">
+          <div className="flex items-center gap-2 text-xs text-ink-secondary">
             {["Linear rookie draft", `${teams} teams`, qbFormat === "SUPERFLEX" ? "Superflex" : "1 QB", ...(teFormat === "TEP" ? ["TEP"] : []), formatPickTimerLabel(pickTimer)].join(" · ")}
           </div>
-          <Button onClick={startSelectedDraft} className="mx-4 min-h-12 w-[calc(100%-2rem)] text-white sm:mx-0 sm:w-auto">
+          <Button onClick={startSelectedDraft} className="min-h-12 w-full text-white sm:w-auto">
             {mode === "existing" ? "Start Existing Draft" : "Start Draft"}<ChevronRight className="h-4 w-4" />
           </Button>
         </div>
@@ -1493,7 +1501,7 @@ export function MockDraftExperience({
           >
             {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
           </button>)}
-          <div><div className="flex items-center gap-2"><h2 className="font-headline text-base uppercase tracking-tight text-ink">{classYear} Mock Draft</h2><span className="border border-accent/30 bg-accent/10 px-2 py-0.5 font-mono text-[11px] uppercase tracking-widest2 text-accent"><span className="sm:hidden">{engineLabelShort(engine)}</span><span className="hidden sm:inline">{engineLabel(engine)}</span></span>{paused && !draftComplete && <span className="border border-accent/30 bg-accent/10 px-2 py-0.5 font-mono text-[11px] uppercase tracking-widest2 text-accent">Paused</span>}</div><p className="mt-0.5 text-[11px] text-ink-tertiary">{[`${teams} teams`, qbFormat === "SUPERFLEX" ? "Superflex" : "1 QB", ...(teFormat === "TEP" ? ["TEP"] : []), formatPickTimerLabel(pickTimer), "Linear"].join(" · ")}</p></div>
+          <div><div className="flex items-center gap-2"><h2 className="font-headline text-base uppercase tracking-tight text-ink">{classYear} Mock Draft</h2><span className="border border-accent/30 bg-accent/10 px-2 py-0.5 font-mono text-[11px] uppercase tracking-widest2 text-accent-dim"><span className="sm:hidden">{engineLabelShort(engine)}</span><span className="hidden sm:inline">{engineLabel(engine)}</span></span>{paused && !draftComplete && <span className="border border-accent/30 bg-accent/10 px-2 py-0.5 font-mono text-[11px] uppercase tracking-widest2 text-accent-dim">Paused</span>}</div><p className="mt-0.5 text-[11px] text-ink-tertiary">{[`${teams} teams`, qbFormat === "SUPERFLEX" ? "Superflex" : "1 QB", ...(teFormat === "TEP" ? ["TEP"] : []), formatPickTimerLabel(pickTimer), "Linear"].join(" · ")}</p></div>
         </div>
         <div
           className={cn(
@@ -1545,7 +1553,7 @@ export function MockDraftExperience({
                 {draftComplete ? "Draft Complete" : <>Round {currentRound} · Pick {formatPick(currentOverall, teams)}</>}
               </p>
               {isUserTurn && (
-                <span className="inline-flex shrink-0 items-center gap-1 border border-accent/40 bg-accent/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-widest2 text-accent">
+                <span className="inline-flex shrink-0 items-center gap-1 border border-accent/40 bg-accent/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-widest2 text-accent-dim">
                   <span className="h-1.5 w-1.5 rounded-full bg-accent" /> Your Pick
                 </span>
               )}
