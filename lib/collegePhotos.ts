@@ -154,6 +154,15 @@ const TEAM_ID_OVERRIDES: Record<string, string> = {
   "SUU": "253", "TOWSON": "119", "UTC": "236", "UTM": "2630", "W&M": "2729", "WEBER ST.": "2692",
   "YALE": "43", "YSU": "2754",
   "LTU": "2348", "MON": "149", // alternate abbreviations for Louisiana Tech and Montana
+  // Division II/III programs and New Hampshire, ids from their ESPN team pages (Dec 2026).
+  "ASH": "308", "C MIZZ ST.": "2118", "EC OK": "2191", "GVSU": "125", "LRU": "2331",
+  "MT UNION": "426", "NHU": "160", "PITT ST.": "90", "SVSU": "129", "VA ST.": "330",
+  "W. BAMA": "2695", "WTAMU": "2704",
+};
+
+/** Non-college "schools" with an image shipped in /public instead of an ESPN team logo. */
+const LOCAL_LOGOS: Record<string, string> = {
+  GERMANY: "/school-logos/germany.svg",
 };
 
 /** Abbreviations with a fixed ESPN team id (for tests). */
@@ -636,6 +645,11 @@ export async function getSchoolLogoIndex(schoolAbbreviations: string[]): Promise
   const result = new Map<string, string>();
   for (const abbr of new Set(schoolAbbreviations)) {
     if (!abbr) continue;
+    const local = LOCAL_LOGOS[abbr.toUpperCase()];
+    if (local) {
+      result.set(abbr.toUpperCase(), local);
+      continue;
+    }
     const id = resolveTeamId(abbr, teamIndex);
     if (id) result.set(abbr.toUpperCase(), `https://a.espncdn.com/i/teamlogos/ncaa/500/${id}.png`);
   }

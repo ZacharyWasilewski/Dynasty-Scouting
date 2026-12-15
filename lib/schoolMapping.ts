@@ -27,7 +27,7 @@ const EXTRA_NAMES: Record<string, string> = {
   ACU: "Abilene Christian",
   ASH: "Ashland",
   "C ARK": "Central Arkansas",
-  "C MIZZ ST.": "Central Missouri",
+  "C MIZZ ST.": "Central Missouri State",
   CC: "Coastal Carolina",
   CITADEL: "The Citadel",
   DAYT: "Dayton",

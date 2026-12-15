@@ -23,6 +23,14 @@ describe("school logos", () => {
     expect(index.get("SEMO")).toBe("https://a.espncdn.com/i/teamlogos/ncaa/500/2546.png");
   });
 
+  it("covers the Division II/III schools and uses a flag for Germany", async () => {
+    const codes = ["ASH", "C MIZZ ST.", "EC OK", "GVSU", "LRU", "MT UNION", "NHU", "PITT ST.", "SVSU", "VA ST.", "W. BAMA", "WTAMU"];
+    const index = await getSchoolLogoIndex([...codes, "GERMANY"]);
+    for (const c of codes) expect(index.get(c)).toMatch(/^https:\/\/a\.espncdn\.com\/i\/teamlogos\/ncaa\/500\/\d+\.png$/);
+    expect(index.get("MT UNION")).toBe("https://a.espncdn.com/i/teamlogos/ncaa/500/426.png");
+    expect(index.get("GERMANY")).toBe("/school-logos/germany.svg");
+  });
+
   it("doesn't confuse Alabama, Tennessee or South Carolina with their namesakes", () => {
     expect(schoolMatchesSubtitle("BAMA", "Alabama Crimson Tide")).toBe(true);
     expect(schoolMatchesSubtitle("BAMA", "Alabama State Hornets")).toBe(false);
