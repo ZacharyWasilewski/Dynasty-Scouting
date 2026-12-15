@@ -8,6 +8,7 @@ const SECTIONS = [
   { id: "performance", label: "Performance" },
   { id: "score-quality", label: "Score Quality" },
   { id: "historical", label: "Historical" },
+  { id: "schools", label: "Schools" },
 ] as const;
 
 /**

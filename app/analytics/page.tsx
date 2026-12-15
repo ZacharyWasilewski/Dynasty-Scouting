@@ -1,4 +1,5 @@
 import { AnalyticsQuickNav } from "@/components/analytics/AnalyticsQuickNav";
+import { SchoolsSection } from "@/components/analytics/SchoolsSection";
 import { AnalyticsDataProvider } from "@/components/analytics/AnalyticsData";
 import { toAnalyticsProspect } from "@/lib/analyticsProspects";
 import { BarChart3 } from "@/components/ui/SiteIcons";
@@ -239,6 +240,26 @@ export default async function AnalyticsPage() {
                   <DashboardCard title="Every Class, at a Glance">
                     <ClassSummaryTable rows={classSummaryRows} />
                   </DashboardCard>
+                </div>
+              </MobileAccordionSection>
+            </Container>
+          </section>
+
+          <section id="schools" className="scroll-mt-28 border-t border-border bg-void py-14">
+            <Container>
+              <div className="max-w-2xl">
+                <span className="font-headline text-sm uppercase text-accent">Schools</span>
+                <h2 className="mt-2 font-headline text-3xl uppercase leading-[0.95] tracking-tight text-ink sm:text-4xl">
+                  Where the hits came from.
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
+                  Every school in the database, ranked by what its drafted players actually did in the NFL. Counts, not averages, so a school with one great prospect can&apos;t outrank a program that sent dozens.
+                </p>
+              </div>
+
+              <MobileAccordionSection title="Schools">
+                <div className="mt-8">
+                  <SchoolsSection />
                 </div>
               </MobileAccordionSection>
             </Container>

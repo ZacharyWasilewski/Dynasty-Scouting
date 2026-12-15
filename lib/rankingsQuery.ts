@@ -7,6 +7,7 @@ import { getTierForScore, getTierForStageScore } from "@/lib/tiers";
 import { getDDScore, getDDTier, getRankForFormat, type LeagueFormat } from "@/lib/ddScore";
 import { describeScoreType, parseScoreType, scoreForType, type ScoreType } from "@/lib/scoreType";
 import type { MarketEntry } from "@/lib/marketGap";
+import { canonicalSchool } from "@/lib/schoolMapping";
 
 /**
  * The rankings list's filter/sort logic, moved out of RankingsTable
@@ -119,7 +120,7 @@ export type RankingsFilterState = {
 export function filterRankings(prospects: Prospect[], { query, position, tier, format, earlyWatchMode, stageFilter, outcomeFilter, scoreType, schoolFilter }: RankingsFilterState): Prospect[] {
     const q = query.trim().toLowerCase();
     return prospects.filter((p) => {
-      if (schoolFilter && (p.school ?? "").trim().toLowerCase() !== schoolFilter.toLowerCase()) return false;
+      if (schoolFilter && canonicalSchool(p.school) !== canonicalSchool(schoolFilter)) return false;
       if (stageFilter !== "all" && evaluationStage(p) !== stageFilter) return false;
       const outcome = p.hitMiss ?? (p.finish?.toUpperCase() === "RP" ? "RP" : "unresolved");
       if (outcomeFilter !== "all" && outcome !== outcomeFilter) return false;
