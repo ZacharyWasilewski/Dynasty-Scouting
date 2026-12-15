@@ -47,13 +47,17 @@ async function render() {
 const desktopSchools = (host: HTMLElement) => [...host.querySelectorAll("table tbody tr td:nth-child(2)")].map((td) => td.textContent);
 const click = async (el: Element | null | undefined) => { await act(async () => { (el as HTMLElement).click(); }); };
 
-it("ranks by hits, hides schools under the minimum, and switches to hit points in Weighted", async () => {
+it("ranks by hits, lists every school, sorts small samples last by rate, and switches to hit points in Weighted", async () => {
   const { host, root } = await render();
-  expect(desktopSchools(host)).toEqual(["Tulane", "Alabama"]); // TINY has 1 final career (< 5)
+  expect(desktopSchools(host)).toEqual(["Tulane", "Alabama", "TINY"]);
   expect(host.textContent).toContain("80% of 5");
+  // Hit rate: TINY's 100% (1 of 1) sorts after the schools with 5+ final careers.
+  await click([...host.querySelectorAll("table thead th button")].find((b) => b.textContent?.includes("Hit rate")));
+  expect(desktopSchools(host)).toEqual(["Tulane", "Alabama", "TINY"]);
+  expect(host.textContent).toContain("100% of 1");
 
   await click(host.querySelector("#to-weighted"));
-  expect(desktopSchools(host)).toEqual(["Alabama", "Tulane"]);
+  expect(desktopSchools(host)).toEqual(["Alabama", "Tulane", "TINY"]);
   expect(host.textContent).toContain("360"); // 130 + 130 + 100
   await act(async () => root.unmount());
 });

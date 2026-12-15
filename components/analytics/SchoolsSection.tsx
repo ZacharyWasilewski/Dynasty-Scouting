@@ -31,7 +31,8 @@ import {
  */
 
 const POSITIONS: (Position | "ALL")[] = ["ALL", "QB", "RB", "WR", "TE"];
-const MIN_OPTIONS = [1, 3, 5, 10] as const;
+/** Rates and "vs. grades" from fewer final careers than this sort after the rest. */
+const MIN_SAMPLE = 5;
 const PAGE = 25;
 
 const OUTCOME_META: Record<OutcomeKey, { label: string; color: string }> = {
@@ -51,6 +52,13 @@ const signed = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).
 
 function vsGrades(r: SchoolRow): number | null {
   return r.gradedCount > 0 ? r.gradedHits - r.expectedHits : null;
+}
+
+/** The sample behind a rate-type column (Infinity for plain counts, which need none). */
+function sampleFor(r: SchoolRow, key: SortKey, weighted: boolean): number {
+  if (key === "rate") return weighted ? r.valueCount : r.hits + r.misses;
+  if (key === "vsGrades") return r.gradedCount;
+  return Infinity;
 }
 
 function sortValue(r: SchoolRow, key: SortKey, weighted: boolean): number | string | null {
@@ -85,7 +93,6 @@ export function SchoolsSection() {
   const [to, setTo] = useState<string | null>(null);
   const fromClass = from ?? classYears[0] ?? "2010";
   const toClass = to ?? classYears[classYears.length - 1] ?? "2026";
-  const [minFinished, setMinFinished] = useState<number>(5);
   const [query, setQuery] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("rank");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
@@ -99,11 +106,14 @@ export function SchoolsSection() {
 
   const ranked = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const visible = rows.filter((r) => r.finished >= minFinished && (!q || r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q)));
+    const visible = rows.filter((r) => !q || r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q));
     const byRank = [...visible].sort((a, b) => compareSchools(a, b, weighted));
     if (sortKey === "rank") return sortDir === "desc" ? byRank : byRank.reverse();
     const dir = sortDir === "asc" ? 1 : -1;
     return byRank.sort((a, b) => {
+      // A 1-for-1 school shouldn't top a rate sort: small samples go after full ones.
+      const small = (r: SchoolRow) => sampleFor(r, sortKey, weighted) < MIN_SAMPLE;
+      if (small(a) !== small(b)) return small(a) ? 1 : -1;
       const av = sortValue(a, sortKey, weighted);
       const bv = sortValue(b, sortKey, weighted);
       if (av === null && bv === null) return 0;
@@ -112,7 +122,7 @@ export function SchoolsSection() {
       if (typeof av === "string" || typeof bv === "string") return String(av).localeCompare(String(bv)) * dir;
       return (av - bv) * dir;
     });
-  }, [rows, minFinished, query, sortKey, sortDir, weighted]);
+  }, [rows, query, sortKey, sortDir, weighted]);
 
   const shown = showAll ? ranked : ranked.slice(0, PAGE);
   const completeInRange = classYears.filter((y) => complete.has(y) && Number(y) >= Number(fromClass) && Number(y) <= Number(toClass));
@@ -131,20 +141,52 @@ export function SchoolsSection() {
   const rateLabel = weighted ? "Value Score" : "Hit rate";
   const playersLink = (r: SchoolRow) => `/players?school=${encodeURIComponent(r.code)}&format=${formatQueryValue(selection)}`;
 
+  const setSortFromMenu = (v: string) => { const [k, d] = v.split(":"); setSortKey(k as SortKey); setSortDir(d as "asc" | "desc"); };
+  const fromOptions = (prefix: string) => classYears.map((y) => ({ value: y, label: `${prefix}${y}` }));
+  const searchBox = (
+    <label className="relative flex h-10 w-full items-center sm:w-48">
+      <span className="sr-only">Search schools</span>
+      <Search className="pointer-events-none absolute left-3 h-4 w-4 text-ink-tertiary" />
+      <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" className="h-10 w-full rounded-lg border border-border-strong bg-surface pl-9 pr-3 text-base text-ink placeholder:text-ink-tertiary focus:border-accent focus:outline-none sm:text-[13px]" />
+    </label>
+  );
+  const mobileControls = (
+    <div className="space-y-2 sm:hidden">
+      <Segmented full options={POSITIONS.map((p) => ({ value: p, label: p === "ALL" ? "All" : p }))} value={position} onChange={(v) => setPosition(v as Position | "ALL")} label="Position" />
+      <div className="grid grid-cols-2 gap-2">
+        <SelectBox wide label="First class" value={fromClass} onChange={(v) => { setFrom(v); if (Number(v) > Number(toClass)) setTo(v); }} options={fromOptions("From ")} />
+        <SelectBox wide label="Last class" value={toClass} onChange={(v) => { setTo(v); if (Number(v) < Number(fromClass)) setFrom(v); }} options={fromOptions("To ")} />
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <SelectBox
+          wide
+          label="Sort schools by"
+          value={`${sortKey}:${sortDir}`}
+          onChange={setSortFromMenu}
+          options={[
+            { value: "rank:desc", label: primaryLabel },
+            { value: "rate:desc", label: rateLabel },
+            { value: "blueChip:desc", label: "Blue Chip+" },
+            { value: "top:desc", label: "Superstars" },
+            { value: "drafted:desc", label: "Drafted" },
+            { value: "vsGrades:desc", label: "vs. grades" },
+            { value: "name:asc", label: "Name" },
+          ]}
+        />
+        {searchBox}
+      </div>
+    </div>
+  );
+
   const controls = (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="hidden flex-wrap items-center gap-2 sm:flex">
       <Segmented options={POSITIONS.map((p) => ({ value: p, label: p === "ALL" ? "All" : p }))} value={position} onChange={(v) => setPosition(v as Position | "ALL")} label="Position" />
       <div className="flex items-center gap-1.5">
         <SelectBox label="First class" value={fromClass} onChange={(v) => { setFrom(v); if (Number(v) > Number(toClass)) setTo(v); }} options={classYears.map((y) => ({ value: y, label: y }))} />
         <span className="text-ink-tertiary">–</span>
         <SelectBox label="Last class" value={toClass} onChange={(v) => { setTo(v); if (Number(v) < Number(fromClass)) setFrom(v); }} options={classYears.map((y) => ({ value: y, label: y }))} />
       </div>
-      <SelectBox label="Minimum finished careers" value={String(minFinished)} onChange={(v) => setMinFinished(Number(v))} options={MIN_OPTIONS.map((m) => ({ value: String(m), label: m === 1 ? "Any sample" : `Min. ${m} finished` }))} />
-      <label className="relative flex h-10 w-full items-center sm:w-48">
-        <span className="sr-only">Search schools</span>
-        <Search className="pointer-events-none absolute left-3 h-4 w-4 text-ink-tertiary" />
-        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search schools" className="h-10 w-full rounded-lg border border-border-strong bg-surface pl-9 pr-3 text-base text-ink placeholder:text-ink-tertiary focus:border-accent focus:outline-none sm:text-[13px]" />
-      </label>
+      {searchBox}
     </div>
   );
 
@@ -152,12 +194,16 @@ export function SchoolsSection() {
     <div className="space-y-5">
       <DashboardCard title="Schools, ranked" description="Tap a school to see its outcomes, score counts and best players.">
         {controls}
+        {mobileControls}
+        <p className="mt-3 text-[13px] leading-snug text-ink-secondary sm:hidden">
+          {primaryLabel} count final {posLabel}careers from {resultsSpan} classes. Score counts cover every drafted {posLabel}player {fromClass}–{toClass} ({formatLabel}).
+        </p>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <p className="font-mono text-[11px] uppercase tracking-wide text-ink-tertiary">
+          <p className="hidden font-mono text-[11px] uppercase tracking-wide text-ink-tertiary sm:block">
             {primaryLabel} &amp; outcomes: final {posLabel}careers, {resultsSpan} classes · Score counts: drafted {posLabel}players {fromClass}–{toClass}, {formatLabel}
           </p>
-          <div className="hidden items-center gap-2 sm:flex">
-            <ToggleChip on={showCounts} onClick={() => setShowCounts(!showCounts)}>Score counts</ToggleChip>
+          <div className="flex items-center gap-2">
+            <span className="hidden sm:contents"><ToggleChip on={showCounts} onClick={() => setShowCounts(!showCounts)}>Score counts</ToggleChip></span>
             <ToggleChip on={showVsGrades} onClick={() => setShowVsGrades(!showVsGrades)}>vs. grades</ToggleChip>
           </div>
         </div>
@@ -237,44 +283,35 @@ export function SchoolsSection() {
             </div>
 
             {/* Mobile */}
-            <div className="mt-4 sm:hidden">
-              <SelectBox
-                label="Sort schools by"
-                wide
-                value={`${sortKey}:${sortDir}`}
-                onChange={(v) => { const [k, d] = v.split(":"); setSortKey(k as SortKey); setSortDir(d as "asc" | "desc"); }}
-                options={[
-                  { value: "rank:desc", label: `Sort: ${primaryLabel}` },
-                  { value: "rate:desc", label: `Sort: ${rateLabel}` },
-                  { value: "blueChip:desc", label: "Sort: Blue Chip+" },
-                  { value: "top:desc", label: "Sort: Superstars" },
-                  { value: "drafted:desc", label: "Sort: Drafted" },
-                  { value: "vsGrades:desc", label: "Sort: vs. grades" },
-                  { value: "name:asc", label: "Sort: Name" },
-                ]}
-              />
-              <div className="mt-3 border border-border">
+            {/* Rows run edge to edge on phones (out of the card's padding) for width. */}
+            <div className="-mx-6 mt-3 sm:hidden">
+              <div className="border-y border-border">
                 {shown.map((r, i) => {
                   const open = expanded === r.code;
                   return (
                     <div key={r.code} className="border-t border-border first:border-t-0">
-                      <button type="button" aria-expanded={open} onClick={() => setExpanded(open ? null : r.code)} className={cn("flex min-h-[44px] w-full items-center justify-between gap-3 px-4 py-3 text-left", open && "bg-surface-raised")}>
-                        <div className="min-w-0">
-                          <span className="font-medium text-ink"><span className="font-data text-ink-tertiary">{i + 1}</span>&nbsp; {r.name}</span>
-                          <p className="mt-0.5 truncate text-xs text-ink-tertiary">
+                      <button type="button" aria-expanded={open} onClick={() => setExpanded(open ? null : r.code)} className={cn("flex min-h-[44px] w-full items-center gap-3 px-6 py-3 text-left", open && "bg-surface-raised")}>
+                        <span className="w-6 shrink-0 font-data text-sm text-ink-tertiary">{i + 1}</span>
+                        <div className="min-w-0 flex-1">
+                          <p className="font-medium leading-snug text-ink">{r.name}</p>
+                          <p className="mt-0.5 text-[13px] leading-snug text-ink-secondary">
                             {weighted
-                              ? `Value ${r.valueScore === null ? "—" : r.valueScore.toFixed(1)} · ${r.hits} hits · ${r.thresholds[80]} Blue Chip+`
-                              : `${r.hitRate === null ? "—" : `${pct(r.hitRate)} of ${r.hits + r.misses}`} · ${r.thresholds[80]} Blue Chip+`}
-                            {showVsGrades || sortKey === "vsGrades" ? ` · ${vsGrades(r) === null ? "—" : signed(vsGrades(r)!)} vs. grades` : ""}
+                              ? <>Value {r.valueScore === null ? "—" : r.valueScore.toFixed(1)} <span className="text-ink-tertiary">of {r.valueCount}</span> · {r.hits} {r.hits === 1 ? "hit" : "hits"}</>
+                              : <>{r.hitRate === null ? "No final careers" : <>{pct(r.hitRate)} <span className="text-ink-tertiary">of {r.hits + r.misses}</span></>}</>}
+                            {" · "}{r.thresholds[80]} Blue Chip+
                           </p>
+                          {(showVsGrades || sortKey === "vsGrades") && (
+                            <p className="mt-0.5 text-[13px] leading-snug"><VsGradesCell r={r} /></p>
+                          )}
                         </div>
                         <span className="shrink-0 text-right">
-                          <span className="font-mono text-sm font-semibold text-ink">{weighted ? r.hitPoints.toLocaleString("en-US") : r.hits}</span>
-                          <span className="block font-mono text-[10px] uppercase text-ink-tertiary">{weighted ? "pts" : "hits"}</span>
+                          <span className="block font-data text-base font-semibold text-ink">{weighted ? r.hitPoints.toLocaleString("en-US") : r.hits}</span>
+                          <span className="block text-[11px] text-ink-tertiary">{weighted ? "points" : r.hits === 1 ? "hit" : "hits"}</span>
                         </span>
+                        {open ? <ChevronDown className="h-4 w-4 shrink-0 text-ink-tertiary" /> : <ChevronRight className="h-4 w-4 shrink-0 text-ink-tertiary" />}
                       </button>
                       {open && (
-                        <div className="border-t border-border bg-surface-raised px-4 pb-5 pt-3">
+                        <div className="border-t border-border bg-surface-raised px-6 pb-5 pt-3">
                           <SchoolDetail r={r} selection={selection} weighted={weighted} resultsSpan={resultsSpan} playersHref={playersLink(r)} compact />
                         </div>
                       )}
@@ -286,7 +323,7 @@ export function SchoolsSection() {
 
             {ranked.length > PAGE && (
               <div className="mt-4 flex items-center justify-between gap-3">
-                <p className="font-mono text-xs text-ink-tertiary">Showing {shown.length} of {ranked.length} schools</p>
+                <p className="text-[13px] text-ink-tertiary">Showing {shown.length} of {ranked.length} schools</p>
                 <button type="button" onClick={() => setShowAll(!showAll)} className="min-h-[44px] text-sm font-semibold text-accent hover:underline">
                   {showAll ? "Show top 25" : `Show all ${ranked.length}`}
                 </button>
@@ -299,7 +336,7 @@ export function SchoolsSection() {
       <div className="grid gap-5 lg:grid-cols-2">
         <DashboardCard
           title="Talent sent vs. results"
-          description={`Each dot is a school shown in the table above. Schools higher than their neighbors turned more Blue Chip+ talent into ${weighted ? "hit points" : "hits"}.`}
+          description={`Each dot is a school with at least one hit or Blue Chip+ prospect. Schools higher than their neighbors turned more Blue Chip+ talent into ${weighted ? "hit points" : "hits"}.`}
         >
           <div className="hidden sm:block"><TalentScatter rows={ranked} weighted={weighted} /></div>
           <div className="sm:hidden"><TalentScatter rows={ranked} weighted={weighted} compact /></div>
@@ -333,7 +370,7 @@ function VsGradesCell({ r }: { r: SchoolRow }) {
 function SchoolDetail({ r, selection, weighted, resultsSpan, playersHref, compact = false }: { r: SchoolRow; selection: LeagueFormatSelection; weighted: boolean; resultsSpan: string; playersHref: string; compact?: boolean }) {
   const leagueFormat = leagueFormatFromSelection(selection);
   const total = OUTCOME_KEYS.reduce((a, k) => a + r.outcomes[k], 0);
-  const lab = "font-mono text-[11px] uppercase tracking-wide text-ink-tertiary";
+  const lab = compact ? "text-xs font-semibold uppercase tracking-wide text-ink-tertiary" : "font-mono text-[11px] uppercase tracking-wide text-ink-tertiary";
   const v = vsGrades(r);
   return (
     <div>
@@ -374,8 +411,26 @@ function SchoolDetail({ r, selection, weighted, resultsSpan, playersHref, compac
             ))}
           </div>
         </div>
-        <PlayerList title="Best NFL outcomes" empty="No hits yet in this range." players={r.bestHits.slice(0, 4)} format={leagueFormat} right={(p) => <><span className="font-mono text-[11px] text-ink-tertiary">{p.position} · {p.draftClass}</span> · {outcomeText(p.finish) ?? p.finish}</>} />
-        <PlayerList title="Highest graded" empty="No drafted players in this range." players={r.highestGraded.slice(0, 4)} format={leagueFormat} right={(p) => <><b className="font-data text-ink">{ddScoreForFormat(p, selection)?.toFixed(1) ?? "—"}</b>{p.finish && !compact ? <> · {outcomeText(p.finish) ?? p.finish}</> : null}</>} />
+        <PlayerList
+          title="Best NFL outcomes"
+          labelClass={lab}
+          compact={compact}
+          empty="No hits yet in this range."
+          players={r.bestHits.slice(0, 4)}
+          format={leagueFormat}
+          meta={(p) => `${p.position} · ${p.draftClass}`}
+          right={(p) => outcomeText(p.finish) ?? p.finish}
+        />
+        <PlayerList
+          title="Highest graded"
+          labelClass={lab}
+          compact={compact}
+          empty="No drafted players in this range."
+          players={r.highestGraded.slice(0, 4)}
+          format={leagueFormat}
+          meta={(p) => (compact ? [p.position, p.draftClass, p.finish ? outcomeText(p.finish) ?? p.finish : null].filter(Boolean).join(" · ") : "")}
+          right={(p) => <><b className="font-data text-ink">{ddScoreForFormat(p, selection)?.toFixed(1) ?? "—"}</b>{!compact && p.finish ? <> · {outcomeText(p.finish) ?? p.finish}</> : null}</>}
+        />
       </div>
       <Link href={playersHref} prefetch={false} className="mt-5 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-accent hover:underline">
         All {r.allProspects} {r.name} prospects in Players →
@@ -384,18 +439,29 @@ function SchoolDetail({ r, selection, weighted, resultsSpan, playersHref, compac
   );
 }
 
-function PlayerList({ title, empty, players, format, right }: { title: string; empty: string; players: Prospect[]; format: ReturnType<typeof leagueFormatFromSelection>; right: (p: Prospect) => ReactNode }) {
+function PlayerList({ title, labelClass, compact, empty, players, format, meta, right }: { title: string; labelClass: string; compact: boolean; empty: string; players: Prospect[]; format: ReturnType<typeof leagueFormatFromSelection>; meta: (p: Prospect) => string; right: (p: Prospect) => ReactNode }) {
   return (
     <div>
-      <div className="font-mono text-[11px] uppercase tracking-wide text-ink-tertiary">{title}</div>
+      <div className={labelClass}>{title}</div>
       {players.length === 0 ? (
         <p className="mt-2 text-sm text-ink-secondary">{empty}</p>
       ) : (
         <ul className="mt-1 text-sm">
           {players.map((p) => (
             <li key={p.id} className="flex items-baseline justify-between gap-3 border-t border-border py-2 first:border-t-0">
-              <Link href={playerHref(p.id, format)} prefetch={false} className="min-w-0 truncate font-medium text-ink hover:text-accent hover:underline">{p.name}</Link>
-              <span className="shrink-0 text-ink-secondary">{right(p)}</span>
+              {compact ? (
+                // Phones: name on its own line, details under it, so nothing gets cut off.
+                <div className="min-w-0">
+                  <Link href={playerHref(p.id, format)} prefetch={false} className="font-medium text-ink hover:text-accent hover:underline">{p.name}</Link>
+                  <p className="text-[13px] text-ink-tertiary">{meta(p)}</p>
+                </div>
+              ) : (
+                <Link href={playerHref(p.id, format)} prefetch={false} className="min-w-0 truncate font-medium text-ink hover:text-accent hover:underline">{p.name}</Link>
+              )}
+              <span className="shrink-0 text-ink-secondary">
+                {!compact && meta(p) && <span className="font-mono text-[11px] text-ink-tertiary">{meta(p)} · </span>}
+                {right(p)}
+              </span>
             </li>
           ))}
         </ul>
@@ -419,14 +485,14 @@ function BestByPosition({ prospects, selection, fromClass, toClass, complete, we
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
       {lists.map(({ position, rows }) => (
         <div key={position}>
-          <div className="font-mono text-[11px] font-semibold uppercase tracking-wide text-accent">{position} {weighted ? "hit points" : "hits"}</div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-accent">{position} {weighted ? "hit points" : "hits"}</div>
           {rows.length === 0 ? (
             <p className="mt-2 text-sm text-ink-secondary">No hits in this range.</p>
           ) : (
             <ol className="mt-1 text-sm">
               {rows.map((r, i) => (
                 <li key={r.code} className="flex justify-between gap-3 border-t border-border py-2 first:border-t-0">
-                  <span className="truncate text-ink">{i + 1}. {r.name}</span>
+                  <span className="min-w-0 text-ink">{i + 1}. {r.name}</span>
                   <span className="shrink-0 font-data text-ink-secondary">
                     {weighted ? <b className="text-ink">{r.hitPoints.toLocaleString("en-US")}</b> : <><b className="text-ink">{r.hits}</b> of {r.hits + r.misses}</>}
                   </span>
@@ -449,9 +515,10 @@ function niceMax(v: number): number {
 
 function TalentScatter({ rows, weighted, compact = false }: { rows: SchoolRow[]; weighted: boolean; compact?: boolean }) {
   // Phones get a narrower canvas so text stays readable at ~350px wide.
-  const W = compact ? 360 : 640, H = compact ? 300 : 340, L = 40, R = 12, T = 14, B = 44;
-  const fs = compact ? 12.5 : 11.5;
-  const points = rows.map((r) => ({ r, x: r.thresholds[80], y: weighted ? r.hitPoints : r.hits }));
+  const W = compact ? 300 : 640, H = compact ? 290 : 340, L = compact ? 34 : 40, R = 12, T = 14, B = 44;
+  const fs = compact ? 13.5 : 11.5;
+  const tick = compact ? 13 : 11;
+  const points = rows.map((r) => ({ r, x: r.thresholds[80], y: weighted ? r.hitPoints : r.hits })).filter((p) => p.x > 0 || p.y > 0);
   if (points.length === 0) return <p className="text-sm text-ink-secondary">No schools to plot with these filters.</p>;
   const xMax = Math.max(3, Math.ceil(Math.max(...points.map((p) => p.x)) / 3) * 3);
   const yMax = niceMax(Math.max(...points.map((p) => p.y)));
@@ -464,7 +531,7 @@ function TalentScatter({ rows, weighted, compact = false }: { rows: SchoolRow[];
   // Label the leaders, skipping any label that would overlap one already placed.
   const placed: [number, number, number, number][] = [];
   const labels: { x: number; y: number; anchor: "start" | "end"; text: string }[] = [];
-  const leaders = [...points].sort((a, b) => b.y - a.y || b.x - a.x).slice(0, compact ? 6 : 10);
+  const leaders = [...points].sort((a, b) => b.y - a.y || b.x - a.x).slice(0, compact ? 5 : 10);
   for (const p of leaders) {
     const cx = xs(p.x), cy = ys(p.y), w = p.r.name.length * fs * 0.58 + 4;
     for (const [dx, dy, anchor] of [[9, 4, "start"], [-9, 4, "end"], [9, -9, "start"], [-9, -9, "end"], [9, 16, "start"]] as const) {
@@ -478,37 +545,43 @@ function TalentScatter({ rows, weighted, compact = false }: { rows: SchoolRow[];
       }
     }
   }
-  const counts = new Map<string, number>();
+  // Many small schools share a spot (say 1 Blue Chip+, 1 hit): draw one dot per
+  // spot, sized by how many schools it holds, with their names in the tooltip.
+  const spots = new Map<string, { x: number; y: number; schools: SchoolRow[] }>();
+  for (const p of points) {
+    const key = `${p.x}:${p.y}`;
+    const spot = spots.get(key) ?? { x: p.x, y: p.y, schools: [] };
+    spot.schools.push(p.r);
+    spots.set(key, spot);
+  }
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`Blue Chip+ prospects against ${weighted ? "hit points" : "hits"} for ${points.length} schools`}>
       {xTicks.map((t) => (
         <g key={`x${t}`}>
           <line x1={xs(t)} x2={xs(t)} y1={T} y2={H - B} stroke="var(--color-border)" />
-          <text x={xs(t)} y={H - B + 16} fontSize="11" textAnchor="middle" fill="var(--color-ink-tertiary)" className="font-mono">{t}</text>
+          <text x={xs(t)} y={H - B + 17} fontSize={tick} textAnchor="middle" fill="var(--color-ink-tertiary)" className="font-mono">{t}</text>
         </g>
       ))}
       {yTicks.map((t) => (
         <g key={`y${t}`}>
           <line x1={L} x2={W - R} y1={ys(t)} y2={ys(t)} stroke="var(--color-border)" />
-          <text x={L - 8} y={ys(t) + 4} fontSize="11" textAnchor="end" fill="var(--color-ink-tertiary)" className="font-mono">{Math.round(t).toLocaleString("en-US")}</text>
+          <text x={L - 6} y={ys(t) + 4} fontSize={tick} textAnchor="end" fill="var(--color-ink-tertiary)" className="font-mono">{Math.round(t).toLocaleString("en-US")}</text>
         </g>
       ))}
-      {points.map((p) => {
-        const key = `${p.x}:${p.y}`;
-        const n = counts.get(key) ?? 0;
-        counts.set(key, n + 1);
-        const dx = n === 0 ? 0 : (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 4;
+      {[...spots.values()].map((spot) => {
+        const n = spot.schools.length;
+        const names = spot.schools.map((r) => r.name);
         return (
-          <circle key={p.r.code} cx={xs(p.x) + dx} cy={ys(p.y)} r={3.5 + Math.sqrt(p.r.finished) * 0.6} fill="var(--color-accent)" fillOpacity={0.3} stroke="var(--color-accent)">
-            <title>{`${p.r.name}: ${p.x} Blue Chip+, ${weighted ? `${p.y.toLocaleString("en-US")} hit points` : `${p.y} hits`}`}</title>
+          <circle key={`${spot.x}:${spot.y}`} cx={xs(spot.x)} cy={ys(spot.y)} r={n === 1 ? 3.5 + Math.sqrt(spot.schools[0]!.finished) * 0.6 : Math.min(14, 4 + Math.sqrt(n) * 2.2)} fill="var(--color-accent)" fillOpacity={n === 1 ? 0.3 : 0.18} stroke="var(--color-accent)">
+            <title>{`${n === 1 ? names[0] : `${n} schools: ${names.slice(0, 8).join(", ")}${n > 8 ? ", …" : ""}`} · ${spot.x} Blue Chip+, ${weighted ? `${spot.y.toLocaleString("en-US")} hit points` : `${spot.y} ${spot.y === 1 ? "hit" : "hits"}`}`}</title>
           </circle>
         );
       })}
       {labels.map((l) => (
         <text key={l.text} x={l.x} y={l.y} fontSize={fs} fontWeight={600} textAnchor={l.anchor} fill="var(--color-ink)">{l.text}</text>
       ))}
-      <text x={(W + L) / 2} y={H - 8} fontSize="12" textAnchor="middle" fill="var(--color-ink-secondary)">Blue Chip+ prospects (DD Score 80+)</text>
-      <text transform={`translate(12 ${(H - B + T) / 2}) rotate(-90)`} fontSize="12" textAnchor="middle" fill="var(--color-ink-secondary)">{weighted ? "Hit points" : "Hits"}</text>
+      <text x={(W + L) / 2} y={H - 8} fontSize={compact ? 13 : 12} textAnchor="middle" fill="var(--color-ink-secondary)">Blue Chip+ prospects (DD Score 80+)</text>
+      <text transform={`translate(11 ${(H - B + T) / 2}) rotate(-90)`} fontSize={compact ? 13 : 12} textAnchor="middle" fill="var(--color-ink-secondary)">{weighted ? "Hit points" : "Hits"}</text>
     </svg>
   );
 }
@@ -532,9 +605,9 @@ function SortTh({ label, active, dir, onClick, className }: { label: ReactNode; 
   );
 }
 
-function Segmented({ options, value, onChange, label }: { options: { value: string; label: string }[]; value: string; onChange: (v: string) => void; label: string }) {
+function Segmented({ options, value, onChange, label, full = false }: { options: { value: string; label: string }[]; value: string; onChange: (v: string) => void; label: string; full?: boolean }) {
   return (
-    <div className="inline-flex h-10 shrink-0 rounded-lg border border-border-strong bg-surface p-0.5" role="group" aria-label={label}>
+    <div className={cn("h-10 shrink-0 rounded-lg border border-border-strong bg-surface p-0.5", full ? "flex w-full" : "inline-flex")} role="group" aria-label={label}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -543,6 +616,7 @@ function Segmented({ options, value, onChange, label }: { options: { value: stri
           onClick={() => onChange(o.value)}
           className={cn(
             "h-full whitespace-nowrap rounded-lg px-2.5 text-[13px] font-semibold transition-colors duration-150 sm:px-3",
+            full && "flex-1",
             o.value === value ? "bg-accent text-white" : "text-ink-secondary hover:text-ink"
           )}
         >
