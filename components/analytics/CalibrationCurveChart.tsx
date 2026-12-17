@@ -34,34 +34,119 @@ export function CalibrationCurveChart({ prospects: prospectsProp }: { prospects?
 
   const active = curves.find((c) => c.position === position);
 
-  const chartTop = PAD_TOP;
-  const chartBottom = HEIGHT - PAD_BOTTOM;
-  const chartHeight = chartBottom - chartTop;
-  const chartLeft = PAD_X;
-  const chartRight = WIDTH - PAD_X;
-  const chartWidth = chartRight - chartLeft;
-
-  const xFor = (score: number) => chartLeft + (score / 100) * chartWidth;
-  const yFor = (probability: number) => chartTop + (1 - probability / 100) * chartHeight;
-
-  const curvePath = active
-    ? `M ${active.curve.map((pt) => `${xFor(pt.score)},${yFor(pt.probability)}`).join(" L ")}`
-    : "";
-
   const maxCount = Math.max(1, ...(active?.buckets.map((b) => b.count) ?? [1]));
   const radiusFor = (count: number) => 3 + Math.sqrt(count / maxCount) * 9;
+
+  // Phones get the same chart with larger text and marks (see CapitalVsModelChart).
+  const renderChart = (compact: boolean) => {
+    const k = compact ? 1.9 : 1;
+    const chartTop = PAD_TOP;
+    const H = compact ? 400 : HEIGHT;
+    const chartBottom = H - (compact ? 78 : PAD_BOTTOM);
+    const chartHeight = chartBottom - chartTop;
+    const chartLeft = compact ? 84 : PAD_X;
+    const chartRight = WIDTH - (compact ? 24 : PAD_X);
+    const chartWidth = chartRight - chartLeft;
+
+    const xFor = (score: number) => chartLeft + (score / 100) * chartWidth;
+    const yFor = (probability: number) => chartTop + (1 - probability / 100) * chartHeight;
+
+    const curvePath = active
+      ? `M ${active.curve.map((pt) => `${xFor(pt.score)},${yFor(pt.probability)}`).join(" L ")}`
+      : "";
+    return (
+<svg
+        viewBox={`0 0 ${WIDTH} ${H}`}
+        className="w-full"
+        style={{ aspectRatio: `${WIDTH} / ${H}` }}
+        role="img"
+        aria-label={`Calibration curve for ${position}: Positional Score vs. historical hit probability`}
+      >
+        {[0, 25, 50, 75, 100].map((pct) => (
+          <g key={pct}>
+            <line
+              x1={chartLeft}
+              y1={yFor(pct)}
+              x2={chartRight}
+              y2={yFor(pct)}
+              stroke="var(--color-border)"
+              strokeWidth={1}
+            />
+            <text
+              x={chartLeft - 10 * k}
+              y={yFor(pct) + 4 * k}
+              textAnchor="end"
+              fill="var(--color-ink-tertiary)"
+              style={{ fontSize: 11 * k, fontFamily: "var(--font-mono)" }}
+            >
+              {pct}%
+            </text>
+          </g>
+        ))}
+        {[0, 20, 40, 60, 80, 100].map((score) => (
+          <text
+            key={score}
+            x={xFor(score)}
+            y={chartBottom + 22 * k}
+            textAnchor="middle"
+            fill="var(--color-ink-tertiary)"
+            style={{ fontSize: 11 * k, fontFamily: "var(--font-mono)" }}
+          >
+            {score}
+          </text>
+        ))}
+        <text
+          x={(chartLeft + chartRight) / 2}
+          y={H - 6}
+          textAnchor="middle"
+          fill="var(--color-ink-tertiary)"
+          style={{ fontSize: 10 * k, fontFamily: "var(--font-mono)", textTransform: "uppercase", letterSpacing: "0.06em" }}
+        >
+          Positional Score
+        </text>
+
+        <path
+          d={curvePath}
+          fill="none"
+          stroke={CURVE_COLOR}
+          strokeWidth={3 * k}
+          opacity={mounted ? 1 : 0}
+          style={{ transition: "opacity 0.5s ease-out" }}
+        />
+
+        {active?.buckets.map((b) => {
+          if (b.hitRate === null) return null;
+          const cx = xFor((b.scoreMin + b.scoreMax) / 2);
+          const cy = yFor(b.hitRate);
+          return (
+            <circle
+              key={b.scoreMin}
+              cx={cx}
+              cy={mounted ? cy : chartBottom}
+              r={radiusFor(b.count) * k}
+              fill={BUCKET_COLOR}
+              fillOpacity={0.55}
+              stroke={BUCKET_COLOR}
+              strokeWidth={1.5}
+              style={{ transition: "cy 0.6s ease-out" }}
+            />
+          );
+        })}
+      </svg>
+    );
+  };
 
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="font-mono text-[11px] uppercase tracking-wide text-ink-tertiary">
+        <p className="text-xs leading-relaxed text-ink-tertiary">
           {mode === "weighted"
             ? "How good the outcome was at each score, on average"
             : "How often players at each score actually hit"}
         </p>
         <ToggleGroup ariaLabel="Position" options={POSITIONS.map((pos) => ({ value: pos, label: pos }))} value={position} onChange={setPosition} />
       </div>
-      <p className="mb-5 font-mono text-[11px] uppercase tracking-widest text-ink-tertiary">
+      <p className="mb-5 text-xs leading-relaxed text-ink-tertiary">
         The same curve is used for 1QB and Superflex because Positional Score is not format-dependent.
       </p>
 
@@ -69,84 +154,8 @@ export function CalibrationCurveChart({ prospects: prospectsProp }: { prospects?
         <p className="text-sm text-ink-tertiary">Not enough resolved outcomes yet to fit a curve for {position}.</p>
       ) : (
         <>
-          <svg
-            viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-            className="w-full"
-            style={{ aspectRatio: `${WIDTH} / ${HEIGHT}` }}
-            role="img"
-            aria-label={`Calibration curve for ${position}: Positional Score vs. historical hit probability`}
-          >
-            {[0, 25, 50, 75, 100].map((pct) => (
-              <g key={pct}>
-                <line
-                  x1={chartLeft}
-                  y1={yFor(pct)}
-                  x2={chartRight}
-                  y2={yFor(pct)}
-                  stroke="var(--color-border)"
-                  strokeWidth={1}
-                />
-                <text
-                  x={chartLeft - 10}
-                  y={yFor(pct) + 4}
-                  textAnchor="end"
-                  fill="var(--color-ink-tertiary)"
-                  style={{ fontSize: 11, fontFamily: "var(--font-mono)" }}
-                >
-                  {pct}%
-                </text>
-              </g>
-            ))}
-            {[0, 20, 40, 60, 80, 100].map((score) => (
-              <text
-                key={score}
-                x={xFor(score)}
-                y={chartBottom + 22}
-                textAnchor="middle"
-                fill="var(--color-ink-tertiary)"
-                style={{ fontSize: 11, fontFamily: "var(--font-mono)" }}
-              >
-                {score}
-              </text>
-            ))}
-            <text
-              x={(chartLeft + chartRight) / 2}
-              y={HEIGHT - 6}
-              textAnchor="middle"
-              fill="var(--color-ink-tertiary)"
-              style={{ fontSize: 10, fontFamily: "var(--font-mono)", textTransform: "uppercase", letterSpacing: "0.06em" }}
-            >
-              Positional Score
-            </text>
-
-            <path
-              d={curvePath}
-              fill="none"
-              stroke={CURVE_COLOR}
-              strokeWidth={3}
-              opacity={mounted ? 1 : 0}
-              style={{ transition: "opacity 0.5s ease-out" }}
-            />
-
-            {active.buckets.map((b) => {
-              if (b.hitRate === null) return null;
-              const cx = xFor((b.scoreMin + b.scoreMax) / 2);
-              const cy = yFor(b.hitRate);
-              return (
-                <circle
-                  key={b.scoreMin}
-                  cx={cx}
-                  cy={mounted ? cy : chartBottom}
-                  r={radiusFor(b.count)}
-                  fill={BUCKET_COLOR}
-                  fillOpacity={0.55}
-                  stroke={BUCKET_COLOR}
-                  strokeWidth={1.5}
-                  style={{ transition: "cy 0.6s ease-out" }}
-                />
-              );
-            })}
-          </svg>
+          <div className="sm:hidden">{renderChart(true)}</div>
+          <div className="hidden sm:block">{renderChart(false)}</div>
 
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
             <span className="flex items-center gap-1.5 font-mono text-[11px] text-ink-tertiary">

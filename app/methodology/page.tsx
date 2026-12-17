@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Compass, ChevronDown } from "@/components/ui/SiteIcons";
+import { ChevronDown } from "@/components/ui/SiteIcons";
 import { markProgrammaticScroll } from "@/lib/programmaticScroll";
 import { Container } from "@/components/layout/Container";
 import { POSITION_SUBSCORES, METHODOLOGY_POSITIONS, METHODOLOGY_CONTENT, subScoreSlug, subScoreDescription } from "@/lib/methodologySlugs";
@@ -57,10 +57,7 @@ export default function MethodologyPage() {
     <main>
       <section className="border-b border-border bg-grid-columns">
         <Container className="flex flex-col items-start py-12 sm:py-20 lg:py-24">
-          <span className="flex h-12 w-12 items-center justify-center border border-accent/40 bg-accent/10 text-accent">
-            <Compass className="h-5 w-5" strokeWidth={1.75} />
-          </span>
-          <span className="mt-6 font-headline text-sm uppercase text-accent">
+          <span className="font-headline text-sm uppercase text-accent">
             Methodology
           </span>
           <h1 className="mt-3 font-headline text-4xl uppercase leading-[0.95] tracking-tight text-ink sm:text-6xl">

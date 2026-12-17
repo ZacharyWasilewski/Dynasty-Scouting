@@ -1,5 +1,7 @@
 "use client";
 
+import { formatDataUpdated } from "@/lib/formatDataUpdated";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -31,7 +33,7 @@ function DataFreshness({ lastDataRefresh }: { lastDataRefresh: string | null }) 
   useEffect(() => setMounted(true), []);
 
   if (!lastDataRefresh || !mounted) return null;
-  const time = new Date(lastDataRefresh).toLocaleTimeString("en-US", { timeZone: "America/Detroit", timeZoneName: "short", hour: "numeric", minute: "2-digit" });
+  const time = formatDataUpdated(lastDataRefresh);
   return (
     <p className="flex items-center gap-1.5">
       <span className="h-1.5 w-1.5 rounded-full bg-riser" />

@@ -144,14 +144,14 @@ export function SchoolsSection() {
   const setSortFromMenu = (v: string) => { const [k, d] = v.split(":"); setSortKey(k as SortKey); setSortDir(d as "asc" | "desc"); };
   const fromOptions = (prefix: string) => classYears.map((y) => ({ value: y, label: `${prefix}${y}` }));
   const searchBox = (
-    <label className="relative flex h-10 w-full items-center sm:w-48">
+    <label className="relative flex h-10 w-full items-center lg:w-48">
       <span className="sr-only">Search schools</span>
       <Search className="pointer-events-none absolute left-3 h-4 w-4 text-ink-tertiary" />
       <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" className="h-10 w-full rounded-lg border border-border-strong bg-surface pl-9 pr-3 text-base text-ink placeholder:text-ink-tertiary focus:border-accent focus:outline-none sm:text-[13px]" />
     </label>
   );
   const mobileControls = (
-    <div className="space-y-2 sm:hidden">
+    <div className="space-y-2 lg:hidden">
       <Segmented full options={POSITIONS.map((p) => ({ value: p, label: p === "ALL" ? "All" : p }))} value={position} onChange={(v) => setPosition(v as Position | "ALL")} label="Position" />
       <div className="grid grid-cols-2 gap-2">
         <SelectBox wide label="First class" value={fromClass} onChange={(v) => { setFrom(v); if (Number(v) > Number(toClass)) setTo(v); }} options={fromOptions("From ")} />
@@ -179,7 +179,7 @@ export function SchoolsSection() {
   );
 
   const controls = (
-    <div className="hidden flex-wrap items-center gap-2 sm:flex">
+    <div className="hidden flex-wrap items-center gap-2 lg:flex">
       <Segmented options={POSITIONS.map((p) => ({ value: p, label: p === "ALL" ? "All" : p }))} value={position} onChange={(v) => setPosition(v as Position | "ALL")} label="Position" />
       <div className="flex items-center gap-1.5">
         <SelectBox label="First class" value={fromClass} onChange={(v) => { setFrom(v); if (Number(v) > Number(toClass)) setTo(v); }} options={classYears.map((y) => ({ value: y, label: y }))} />
@@ -195,15 +195,15 @@ export function SchoolsSection() {
       <DashboardCard title="Schools, ranked" description="Tap a school to see its outcomes, score counts and best players.">
         {controls}
         {mobileControls}
-        <p className="mt-3 text-[13px] leading-snug text-ink-secondary sm:hidden">
+        <p className="mt-3 text-[13px] leading-snug text-ink-secondary lg:hidden">
           {primaryLabel} count final {posLabel}careers from {resultsSpan} classes. Score counts cover every drafted {posLabel}player {fromClass}–{toClass} ({formatLabel}).
         </p>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <p className="hidden font-mono text-[11px] uppercase tracking-wide text-ink-tertiary sm:block">
+          <p className="hidden font-mono text-[11px] uppercase tracking-wide text-ink-tertiary lg:block">
             {primaryLabel} &amp; outcomes: final {posLabel}careers, {resultsSpan} classes · Score counts: drafted {posLabel}players {fromClass}–{toClass}, {formatLabel}
           </p>
           <div className="flex items-center gap-2">
-            <span className="hidden sm:contents"><ToggleChip on={showCounts} onClick={() => setShowCounts(!showCounts)}>Score counts</ToggleChip></span>
+            <span className="hidden lg:contents"><ToggleChip on={showCounts} onClick={() => setShowCounts(!showCounts)}>Score counts</ToggleChip></span>
             <ToggleChip on={showVsGrades} onClick={() => setShowVsGrades(!showVsGrades)}>vs. grades</ToggleChip>
           </div>
         </div>
@@ -213,7 +213,7 @@ export function SchoolsSection() {
         ) : (
           <>
             {/* Desktop */}
-            <div className="mt-4 hidden overflow-x-auto border border-border sm:block">
+            <div className="mt-4 hidden overflow-x-auto border border-border lg:block">
               <table className="w-full min-w-[760px] border-collapse text-sm">
                 <thead>
                   <tr className="bg-surface-raised">
@@ -284,7 +284,7 @@ export function SchoolsSection() {
 
             {/* Mobile */}
             {/* Rows run edge to edge on phones (out of the card's padding) for width. */}
-            <div className="-mx-6 mt-3 sm:hidden">
+            <div className="-mx-6 mt-3 lg:hidden">
               <div className="border-y border-border">
                 {shown.map((r, i) => {
                   const open = expanded === r.code;
@@ -338,8 +338,8 @@ export function SchoolsSection() {
           title="Talent sent vs. results"
           description={`Each dot is a school with at least one hit or Blue Chip+ prospect. Schools higher than their neighbors turned more Blue Chip+ talent into ${weighted ? "hit points" : "hits"}.`}
         >
-          <div className="hidden sm:block"><TalentScatter rows={ranked} weighted={weighted} /></div>
-          <div className="sm:hidden"><TalentScatter rows={ranked} weighted={weighted} compact /></div>
+          <div className="hidden lg:block"><TalentScatter rows={ranked} weighted={weighted} /></div>
+          <div className="lg:hidden"><TalentScatter rows={ranked} weighted={weighted} compact /></div>
         </DashboardCard>
         <DashboardCard title="Best by position" description={`Most ${weighted ? "hit points" : "hits"} at each position, final careers from ${resultsSpan} classes.`}>
           <BestByPosition prospects={prospects} selection={selection} fromClass={fromClass} toClass={toClass} complete={complete} weighted={weighted} />
@@ -516,7 +516,7 @@ function niceMax(v: number): number {
 function TalentScatter({ rows, weighted, compact = false }: { rows: SchoolRow[]; weighted: boolean; compact?: boolean }) {
   // Phones get a narrower canvas so text stays readable at ~350px wide.
   const W = compact ? 300 : 640, H = compact ? 290 : 340, L = compact ? 34 : 40, R = 12, T = 14, B = 44;
-  const fs = compact ? 13.5 : 11.5;
+  const fs = compact ? 12.5 : 11.5;
   const tick = compact ? 13 : 11;
   const points = rows.map((r) => ({ r, x: r.thresholds[80], y: weighted ? r.hitPoints : r.hits })).filter((p) => p.x > 0 || p.y > 0);
   if (points.length === 0) return <p className="text-sm text-ink-secondary">No schools to plot with these filters.</p>;
@@ -530,13 +530,16 @@ function TalentScatter({ rows, weighted, compact = false }: { rows: SchoolRow[];
 
   // Label the leaders, skipping any label that would overlap one already placed.
   const placed: [number, number, number, number][] = [];
-  const labels: { x: number; y: number; anchor: "start" | "end"; text: string }[] = [];
+  const labels: { x: number; y: number; anchor: "start" | "end" | "middle"; text: string }[] = [];
   const leaders = [...points].sort((a, b) => b.y - a.y || b.x - a.x).slice(0, compact ? 5 : 10);
+  // The leaders' own dots count as taken space too, so a label never sits on
+  // top of a neighbouring school's dot.
+  for (const p of leaders) placed.push([xs(p.x) - 5, ys(p.y) - 5, xs(p.x) + 5, ys(p.y) + 5]);
   for (const p of leaders) {
-    const cx = xs(p.x), cy = ys(p.y), w = p.r.name.length * fs * 0.58 + 4;
-    for (const [dx, dy, anchor] of [[9, 4, "start"], [-9, 4, "end"], [9, -9, "start"], [-9, -9, "end"], [9, 16, "start"]] as const) {
-      const x0 = anchor === "end" ? cx + dx - w : cx + dx;
-      const box: [number, number, number, number] = [x0, cy + dy - 11, x0 + w, cy + dy + 2];
+    const cx = xs(p.x), cy = ys(p.y), w = p.r.name.length * fs * 0.6 + 4;
+    for (const [dx, dy, anchor] of [[9, 4, "start"], [-9, 4, "end"], [0, -10, "middle"], [0, 19, "middle"], [9, -9, "start"], [-9, -9, "end"]] as const) {
+      const x0 = anchor === "end" ? cx + dx - w : anchor === "middle" ? cx - w / 2 : cx + dx;
+      const box: [number, number, number, number] = [x0, cy + dy - fs * 0.8, x0 + w, cy + dy + fs * 0.2];
       if (box[0] < L || box[2] > W - 2 || box[1] < 0) continue;
       if (placed.every((b) => box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3])) {
         placed.push(box);

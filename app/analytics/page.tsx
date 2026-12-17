@@ -2,7 +2,6 @@ import { AnalyticsQuickNav } from "@/components/analytics/AnalyticsQuickNav";
 import { SchoolsSection } from "@/components/analytics/SchoolsSection";
 import { AnalyticsDataProvider } from "@/components/analytics/AnalyticsData";
 import { toAnalyticsProspect } from "@/lib/analyticsProspects";
-import { BarChart3 } from "@/components/ui/SiteIcons";
 import { Container } from "@/components/layout/Container";
 import { DashboardStats } from "@/components/analytics/DashboardStats";
 import { DashboardCard } from "@/components/analytics/DashboardCard";
@@ -82,10 +81,7 @@ export default async function AnalyticsPage() {
           {/* HEADER */}
           <section className="border-b border-border bg-surface">
             <Container className="flex flex-col gap-4 py-10 sm:flex-row sm:items-end sm:justify-between">
-              <div className="flex items-start gap-3">
-                <span className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center border border-accent/40 bg-accent/10 text-accent">
-                  <BarChart3 className="h-4 w-4" strokeWidth={1.75} />
-                </span>
+              <div>
                 <div>
                   <span className="font-headline text-sm uppercase text-accent">
                     Analytics
@@ -205,7 +201,7 @@ export default async function AnalyticsPage() {
               </div>
 
               <div className="mt-5">
-                <MobileAccordionSection title="Tier Hit Rates" contentClassName="sm:!grid sm:gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)]">
+                <MobileAccordionSection title="Hit Rates by Tier and Opportunity" contentClassName="sm:!grid sm:gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)]">
                   <DashboardCard title="Tier Hit Rates">
                     <TierHitRates />
                   </DashboardCard>

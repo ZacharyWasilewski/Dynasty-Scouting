@@ -51,12 +51,7 @@ export function ClassesIndex({ prospects }: { prospects: Prospect[] }) {
         <Container className="py-12 sm:py-16 lg:py-20">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(360px,0.8fr)] lg:items-end">
             <div>
-              <div className="flex items-center gap-3 text-accent">
-                <span className="flex h-10 w-10 items-center justify-center border border-accent/35 bg-accent/5">
-                  <Layers className="h-5 w-5" strokeWidth={1.7} />
-                </span>
-                <span className="font-headline text-sm uppercase">Draft Classes</span>
-              </div>
+              <span className="font-headline text-sm uppercase text-accent">Draft Classes</span>
               <h1 className="mt-5 max-w-3xl font-headline text-5xl uppercase leading-[0.88] tracking-tight text-ink sm:text-7xl lg:text-8xl">
                 Follow the class.<br />Watch the story change.
               </h1>

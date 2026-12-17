@@ -58,7 +58,7 @@ export function WhatDDAdds({ prospects: prospectsProp }: { prospects?: Prospect[
 
       <div className="mt-7 grid gap-5 lg:grid-cols-2">
         <div className="rounded-lg border border-border bg-void/20 p-5">
-          <p className="font-headline text-sm uppercase text-ink-tertiary">Does DD separate players within a pick band?</p>
+          <p className="font-headline text-sm uppercase text-accent">Does DD separate players within a pick band?</p>
           <p className="mt-2 text-sm leading-relaxed text-ink-secondary">Within each NFL overall-pick band, players are split into the higher and lower halves by DD Score. A gap here means the model is adding ordering information beyond simply knowing the pick band.</p>
           <div className="mt-4 space-y-2">
             {roundRows.map(r => (
@@ -72,7 +72,7 @@ export function WhatDDAdds({ prospects: prospectsProp }: { prospects?: Prospect[
         </div>
 
         <div className="rounded-lg border border-border bg-void/20 p-5">
-          <p className="font-headline text-sm uppercase text-ink-tertiary">Where the model can add context</p>
+          <p className="font-headline text-sm uppercase text-accent">Where the model can add context</p>
           <p className="mt-2 text-sm leading-relaxed text-ink-secondary">These examples are selected mechanically from the current dataset, not hand-picked marketing stories.</p>
           <div className="mt-4 space-y-4">
             <div>

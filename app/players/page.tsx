@@ -1,4 +1,3 @@
-import { Users } from "@/components/ui/SiteIcons";
 import { Container } from "@/components/layout/Container";
 import { RankingsPageContent } from "@/components/rankings/RankingsPageContent";
 import { getSheetSnapshot } from "@/lib/googleSheets";
@@ -33,10 +32,7 @@ export default async function PlayersPage({
     <main>
       <section className="bg-surface">
         <Container className="pt-8 sm:pt-10">
-          <div className="flex items-start gap-3">
-            <span className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center border border-accent/40 bg-accent/10 text-accent">
-              <Users className="h-4 w-4" strokeWidth={1.75} />
-            </span>
+          <div>
             <div>
               <span className="font-headline text-sm uppercase text-accent">
                 Full Database

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ListOrdered } from "@/components/ui/SiteIcons";
 import { Container } from "@/components/layout/Container";
 import { SectionIntro } from "@/components/layout/SectionIntro";
-import { TierBadge } from "@/components/rankings/TierBadge";
 import { SchoolLogo } from "@/components/ui/SchoolLogo";
 import { getTierColor, getTierTextColor } from "@/lib/tiers";
 import { getScoreForFormat, getTierForFormat } from "@/lib/mockDraft";
@@ -62,28 +61,42 @@ export default async function SharedBoardPage({ params }: { params: { id: string
                   key={p.id}
                   href={`/players/${p.id}`}
                   prefetch={false}
-                  className="flex items-center gap-3 border-t border-border px-4 py-3 transition-colors duration-150 first:border-t-0 hover:bg-surface-raised active:bg-surface-raised"
+                  className="flex items-center gap-3 border-t border-l-[3px] border-border px-3 py-2.5 transition-colors duration-150 first:border-t-0 hover:bg-surface-raised active:bg-surface-raised"
+                  style={{ borderLeftColor: tier ? getTierColor(tier) : "transparent" }}
                 >
-                  <span className="w-7 shrink-0 text-center font-data text-xs text-ink-tertiary">{i + 1}</span>
+                  {/* Same row as the Players list: rank, name, position · school ·
+                      tier underneath, score with its DD/PD tag on the right. */}
+                  {isGenerationalScore(score) ? (
+                    <span className="relative w-7 shrink-0 text-center font-data text-xs font-bold text-gold-text" title="Generational score">
+                      {i + 1}
+                      <span aria-hidden="true" className="absolute -bottom-1 left-1/2 h-0.5 w-3.5 -translate-x-1/2 rounded-full bg-[#FACC15]" />
+                    </span>
+                  ) : (
+                    <span className="w-7 shrink-0 text-center font-data text-xs text-ink-tertiary">{i + 1}</span>
+                  )}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-ink">{p.name}</p>
-                    <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-ink-tertiary">
-                      {p.position}
+                    <p className="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-ink-tertiary">
+                      <span className="shrink-0 font-medium text-ink-secondary">{p.position}</span>
                       {p.school && (
-                        <>
+                        <span className="flex min-w-0 items-center gap-1 truncate">
                           · <SchoolLogo url={p.schoolLogoUrl} size={12} /> {p.school}
-                        </>
+                        </span>
+                      )}
+                      {tier && (
+                        <span className="shrink-0 font-semibold" style={{ color: getTierTextColor(tier) }}>
+                          · {tier}
+                        </span>
                       )}
                     </p>
                   </div>
                   <span
-                    className="shrink-0 font-mono text-sm font-semibold"
+                    className="shrink-0 font-data text-base font-bold tabular-nums"
                     style={{ color: tier ? getTierTextColor(tier) : undefined }}
                   >
                     {score?.toFixed(1) ?? "—"}
-                    {score !== undefined && <span className="ml-0.5 font-sans text-[10px] font-semibold text-ink-tertiary">{p.hasDraftData === true ? "DD" : "PD"}</span>}
+                    {score !== undefined && <span className="ml-1 text-[11px] font-semibold uppercase text-ink-tertiary">{p.hasDraftData === true ? "DD" : "PD"}</span>}
                   </span>
-                  {tier && <TierBadge tier={tier} perfectScore={isGenerationalScore(score)} />}
                 </Link>
               );
             })}

@@ -56,7 +56,7 @@ export function ValidationLadder() {
       {/* Lead with the answer; the method sits one tap away. Both claims
           come from this page's own panels (same-round AUC gaps in "Is it
           just draft order?", the opportunity row below). */}
-      <p className="mt-3 max-w-3xl text-base font-semibold leading-relaxed text-ink">
+      <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-secondary">
         Among players taken in the same part of Rounds 1–3, the Prospect Score separates hits from misses better than pick order alone. Across the whole draft, draft capital carries most of the signal, and the draft-night Opportunity label adds the clearest lift on top of it.
       </p>
       <details className="mt-2">

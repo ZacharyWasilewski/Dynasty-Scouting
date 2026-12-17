@@ -41,7 +41,7 @@ export function AnalyticsQuickNav() {
     <nav
       aria-label="Analytics sections"
       id="analytics-quick-nav"
-      className="sticky top-[var(--nav-offset)] z-40 flex gap-x-7 overflow-x-auto border-b border-border bg-surface/95 px-4 backdrop-blur-md transition-[top] duration-300 sm:px-6 lg:px-8"
+      className="sticky top-[var(--nav-offset)] z-40 flex gap-x-5 overflow-x-auto sm:gap-x-7 border-b border-border bg-surface/95 px-4 backdrop-blur-md transition-[top] duration-300 sm:px-6 lg:px-8"
     >
       {SECTIONS.map(({ id, label }) => (
         <InPageAnchor

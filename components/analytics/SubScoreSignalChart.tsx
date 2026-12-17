@@ -10,7 +10,6 @@ const BOTTOM_COLOR = "var(--color-border-strong)";
 const TOP_COLOR = "var(--color-accent)"; // accent
 
 const GROUP_WIDTH = 132;
-const BAR_WIDTH = 34;
 const BAR_AREA_HEIGHT = 160;
 const PCT_LABEL_RESERVE = 20;
 
@@ -37,7 +36,7 @@ export function SubScoreSignalChart({ signals }: { signals: PositionSubScoreSign
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="font-mono text-[11px] uppercase tracking-wide text-ink-tertiary">
+        <p className="text-xs leading-relaxed text-ink-tertiary">
           Top third vs. bottom third hit rate, per input
         </p>
         <ToggleGroup ariaLabel="Position" options={POSITIONS.map((pos) => ({ value: pos, label: pos }))} value={position} onChange={setPosition} />
@@ -47,19 +46,16 @@ export function SubScoreSignalChart({ signals }: { signals: PositionSubScoreSign
         <p className="text-sm text-ink-tertiary">Not enough resolved outcomes yet for {position}.</p>
       ) : (
         <>
-          <p className="mb-1.5 text-[11px] text-ink-tertiary sm:hidden">
-            Scroll to see all →
-          </p>
-          <ScrollFade label="Hit rate by sub-score signal">
-            <div className="flex items-end gap-2" style={{ minWidth: withData.length * 92 }}>
+                    <ScrollFade label="Hit rate by sub-score signal">
+            <div className="flex items-start gap-1 sm:min-w-[var(--mw)] sm:items-end sm:gap-2" style={{ ["--mw" as string]: `${withData.length * 92}px` }}>
               {withData.map((s) => {
                 const bottomPx = mounted ? ((s.bottomHitRate ?? 0) / 100) * drawable : 0;
                 const topPx = mounted ? ((s.topHitRate ?? 0) / 100) * drawable : 0;
 
                 return (
-                  <div key={s.index} className="flex min-w-0 flex-1 flex-col items-center gap-2" style={{ minWidth: 84, maxWidth: GROUP_WIDTH }}>
-                    <div className="flex items-end gap-2" style={{ height: BAR_AREA_HEIGHT }}>
-                      <div className="relative flex flex-col items-center justify-end" style={{ width: BAR_WIDTH, height: BAR_AREA_HEIGHT }}>
+                  <div key={s.index} className="flex min-w-0 flex-1 flex-col items-center gap-2 sm:min-w-[84px]" style={{ maxWidth: GROUP_WIDTH }}>
+                    <div className="flex items-end gap-1 sm:gap-2" style={{ height: BAR_AREA_HEIGHT }}>
+                      <div className="relative flex w-[22px] flex-col items-center justify-end sm:w-[34px]" style={{ height: BAR_AREA_HEIGHT }}>
                         <span
                           className="absolute whitespace-nowrap font-data text-[11px] text-ink-secondary"
                           style={{ bottom: bottomPx + 6 }}
@@ -71,7 +67,7 @@ export function SubScoreSignalChart({ signals }: { signals: PositionSubScoreSign
                           style={{ height: bottomPx, backgroundColor: BOTTOM_COLOR }}
                         />
                       </div>
-                      <div className="relative flex flex-col items-center justify-end" style={{ width: BAR_WIDTH, height: BAR_AREA_HEIGHT }}>
+                      <div className="relative flex w-[22px] flex-col items-center justify-end sm:w-[34px]" style={{ height: BAR_AREA_HEIGHT }}>
                         <span
                           className="absolute whitespace-nowrap font-data text-[11px] font-semibold text-ink"
                           style={{ bottom: topPx + 6 }}
@@ -90,7 +86,7 @@ export function SubScoreSignalChart({ signals }: { signals: PositionSubScoreSign
                     >
                       {s.lift! >= 0 ? "+" : ""}{s.lift!.toFixed(0)} pts
                     </span>
-                    <span className="whitespace-nowrap text-center font-tech text-[11px] uppercase tracking-wide text-ink-tertiary">
+                    <span className="text-center text-[11px] leading-tight text-ink-tertiary sm:whitespace-nowrap sm:font-tech sm:uppercase sm:tracking-wide">
                       {s.label}
                     </span>
                   </div>

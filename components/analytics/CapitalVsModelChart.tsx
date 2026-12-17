@@ -87,51 +87,154 @@ export function CapitalVsModelChart({ prospects: prospectsProp }: { prospects?: 
   const maxVal = weighted
     ? 100
     : Math.max(20, ...data.flatMap((d) => [d.capitalHitRate ?? 0, d.modelHitRate ?? 0]));
-  const chartTop = PAD_TOP;
-  const chartBottom = HEIGHT - PAD_BOTTOM;
-  const chartHeight = chartBottom - chartTop;
-  const chartLeft = PAD_X;
-  const chartRight = WIDTH - PAD_X;
-  const stepX = (chartRight - chartLeft) / Math.max(1, data.length - 1);
+  // Phones get the same chart drawn with text and marks scaled up, so the
+  // labels stay readable once the 680-wide drawing is shrunk to fit.
+  const renderChart = (compact: boolean) => {
+    const k = compact ? 1.8 : 1;
+    const chartTop = PAD_TOP;
+    const H = compact ? 480 : HEIGHT;
+    const chartBottom = H - (compact ? 150 : PAD_BOTTOM);
+    const chartHeight = chartBottom - chartTop;
+    const chartLeft = compact ? 44 : PAD_X;
+    const chartRight = WIDTH - (compact ? 44 : PAD_X);
+    const stepX = (chartRight - chartLeft) / Math.max(1, data.length - 1);
 
-  const xFor = (i: number) => chartLeft + stepX * i;
-  const yFor = (v: number) => chartTop + (1 - v / maxVal) * chartHeight;
+    const xFor = (i: number) => chartLeft + stepX * i;
+    const yFor = (v: number) => chartTop + (1 - v / maxVal) * chartHeight;
 
-  // Edge points anchor their text inward (start/end) instead of centered,
-  // so labels grow toward the middle of the chart rather than off the
-  // side of the canvas.
-  const anchorFor = (i: number): "start" | "middle" | "end" =>
-    i === 0 ? "start" : i === data.length - 1 ? "end" : "middle";
-  const labelXFor = (i: number) => (i === 0 ? xFor(i) - 8 : i === data.length - 1 ? xFor(i) + 8 : xFor(i));
+    // Edge points anchor their text inward (start/end) instead of centered,
+    // so labels grow toward the middle of the chart rather than off the
+    // side of the canvas.
+    const anchorFor = (i: number): "start" | "middle" | "end" =>
+      i === 0 ? "start" : i === data.length - 1 ? "end" : "middle";
+    const labelXFor = (i: number) => (i === 0 ? xFor(i) - 8 * k : i === data.length - 1 ? xFor(i) + 8 * k : xFor(i));
 
-  function pathFor(getter: (d: CapitalVsModelDatum) => number | null) {
-    const pts = data
-      .map((d, i) => {
-        const v = getter(d);
-        return v !== null ? `${xFor(i)},${yFor(v)}` : null;
-      })
-      .filter((p): p is string => p !== null);
-    return pts.length > 0 ? `M ${pts.join(" L ")}` : "";
-  }
+    function pathFor(getter: (d: CapitalVsModelDatum) => number | null) {
+      const pts = data
+        .map((d, i) => {
+          const v = getter(d);
+          return v !== null ? `${xFor(i)},${yFor(v)}` : null;
+        })
+        .filter((p): p is string => p !== null);
+      return pts.length > 0 ? `M ${pts.join(" L ")}` : "";
+    }
 
-  // Shade the gap between the two lines wherever both are known — the
-  // shaded area IS the model's lift (or deficit) over draft capital.
-  const bothDefined = data.every(
-    (d) => capitalValue(d, weighted) !== null && modelValue(d, weighted) !== null
-  );
-  const gapPath = bothDefined
-    ? `M ${data.map((d, i) => `${xFor(i)},${yFor(modelValue(d, weighted) as number)}`).join(" L ")} L ${[...data]
-        .reverse()
-        .map((d, ri) => `${xFor(data.length - 1 - ri)},${yFor(capitalValue(d, weighted) as number)}`)
-        .join(" L ")} Z`
-    : "";
+    // Shade the gap between the two lines wherever both are known — the
+    // shaded area IS the model's lift (or deficit) over draft capital.
+    const bothDefined = data.every(
+      (d) => capitalValue(d, weighted) !== null && modelValue(d, weighted) !== null
+    );
+    const gapPath = bothDefined
+      ? `M ${data.map((d, i) => `${xFor(i)},${yFor(modelValue(d, weighted) as number)}`).join(" L ")} L ${[...data]
+          .reverse()
+          .map((d, ri) => `${xFor(data.length - 1 - ri)},${yFor(capitalValue(d, weighted) as number)}`)
+          .join(" L ")} Z`
+      : "";
 
-  // Labels placed below their point can't be pushed past this —
-  // otherwise a near-baseline value (e.g. a 2-3% tier) shoves its label
-  // straight into the axis text underneath the chart.
-  const maxBelowY = chartBottom + 18;
-  const tierLabelY = HEIGHT - 52;
-  const countLabelY = HEIGHT - 30;
+    // Labels placed below their point can't be pushed past this —
+    // otherwise a near-baseline value (e.g. a 2-3% tier) shoves its label
+    // straight into the axis text underneath the chart.
+    const maxBelowY = chartBottom + 18 * k;
+    const tierLabelY = H - (compact ? 62 : 52);
+    const countLabelY = H - (compact ? 26 : 30);
+
+  return (
+        <svg
+          viewBox={`0 0 ${WIDTH} ${H}`}
+          className="w-full"
+          style={{ aspectRatio: `${WIDTH} / ${H}` }}
+          role="img"
+          aria-label={
+            weighted
+              ? "Weighted Value Score by tier: Dynasty Database model vs. real NFL draft capital"
+              : "Hit rate by tier: Dynasty Database model vs. real NFL draft capital"
+          }
+        >
+          <line x1={chartLeft} y1={chartBottom} x2={chartRight} y2={chartBottom} stroke="var(--color-border)" strokeWidth={1.5} />
+
+          {gapPath && (
+            <path
+              d={gapPath}
+              fill={MODEL_COLOR}
+              fillOpacity={mounted ? 0.08 : 0}
+              style={{ transition: "fill-opacity 0.6s ease-out" }}
+            />
+          )}
+
+          <path
+            d={pathFor((d) => capitalValue(d, weighted))}
+            fill="none"
+            stroke={CAPITAL_COLOR}
+            strokeWidth={2.5 * k}
+            strokeDasharray={`${6 * k} ${6 * k}`}
+          />
+          <path d={pathFor((d) => modelValue(d, weighted))} fill="none" stroke={MODEL_COLOR} strokeWidth={3.5 * k} />
+
+          {data.map((d, i) => {
+            const capVal = capitalValue(d, weighted);
+            const modVal = modelValue(d, weighted);
+            // When the two values are close, push labels further apart
+            // so they don't visually merge into one number.
+            const diff = Math.abs((modVal ?? 0) - (capVal ?? 0));
+            const gap = (diff < 4 ? GAP_CLOSE : GAP_FAR) * k;
+            const modelAbove = (modVal ?? 0) >= (capVal ?? 0);
+            const anchor = anchorFor(i);
+            const lx = labelXFor(i);
+
+            return (
+              <g key={d.tier} opacity={mounted ? 1 : 0} style={{ transition: "opacity 0.4s ease-out 0.5s" }}>
+                {capVal !== null && (
+                  <>
+                    <circle cx={xFor(i)} cy={yFor(capVal)} r={5.5 * k} fill={CAPITAL_COLOR} />
+                    <text
+                      x={lx}
+                      y={modelAbove ? Math.min(yFor(capVal) + gap, maxBelowY) : yFor(capVal) - gap}
+                      textAnchor={anchor}
+                      fill={CAPITAL_COLOR}
+                      style={{ fontSize: FONT_VALUE * k, fontFamily: "var(--font-mono)" }}
+                    >
+                      {formatValue(capVal)}
+                    </text>
+                  </>
+                )}
+                {modVal !== null && (
+                  <>
+                    <circle cx={xFor(i)} cy={yFor(modVal)} r={6.5 * k} fill={MODEL_COLOR} />
+                    <text
+                      x={lx}
+                      y={modelAbove ? yFor(modVal) - gap : Math.min(yFor(modVal) + gap, maxBelowY)}
+                      textAnchor={anchor}
+                      fill={MODEL_COLOR}
+                      style={{ fontSize: FONT_VALUE * k, fontFamily: "var(--font-mono)", fontWeight: 700 }}
+                    >
+                      {formatValue(modVal)}
+                    </text>
+                  </>
+                )}
+                <text
+                  x={lx}
+                  y={tierLabelY}
+                  textAnchor={anchor}
+                  fill="var(--color-ink)"
+                  style={{ fontSize: FONT_TIER * k, fontFamily: "var(--font-mono)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em" }}
+                >
+                  {SHORT_LABEL[d.tier] ?? d.tier}
+                </text>
+                <text
+                  x={lx}
+                  y={countLabelY}
+                  textAnchor={anchor}
+                  fill={CAPITAL_COLOR}
+                  style={{ fontSize: FONT_COUNT * k, fontFamily: "var(--font-mono)" }}
+                >
+                  n={d.capitalCount}{compact ? "" : " each"}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+    );
+  };
 
   return (
     <div>
@@ -142,100 +245,8 @@ export function CapitalVsModelChart({ prospects: prospectsProp }: { prospects?: 
         {selection.tepFormat === "TEP" ? " TEP" : ""}
       </div>
 
-      <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="w-full"
-        style={{ aspectRatio: `${WIDTH} / ${HEIGHT}` }}
-        role="img"
-        aria-label={
-          weighted
-            ? "Weighted Value Score by tier: Dynasty Database model vs. real NFL draft capital"
-            : "Hit rate by tier: Dynasty Database model vs. real NFL draft capital"
-        }
-      >
-        <line x1={chartLeft} y1={chartBottom} x2={chartRight} y2={chartBottom} stroke="var(--color-border)" strokeWidth={1.5} />
-
-        {gapPath && (
-          <path
-            d={gapPath}
-            fill={MODEL_COLOR}
-            fillOpacity={mounted ? 0.08 : 0}
-            style={{ transition: "fill-opacity 0.6s ease-out" }}
-          />
-        )}
-
-        <path
-          d={pathFor((d) => capitalValue(d, weighted))}
-          fill="none"
-          stroke={CAPITAL_COLOR}
-          strokeWidth={2.5}
-          strokeDasharray="6 6"
-        />
-        <path d={pathFor((d) => modelValue(d, weighted))} fill="none" stroke={MODEL_COLOR} strokeWidth={3.5} />
-
-        {data.map((d, i) => {
-          const capVal = capitalValue(d, weighted);
-          const modVal = modelValue(d, weighted);
-          // When the two values are close, push labels further apart
-          // so they don't visually merge into one number.
-          const diff = Math.abs((modVal ?? 0) - (capVal ?? 0));
-          const gap = diff < 4 ? GAP_CLOSE : GAP_FAR;
-          const modelAbove = (modVal ?? 0) >= (capVal ?? 0);
-          const anchor = anchorFor(i);
-          const lx = labelXFor(i);
-
-          return (
-            <g key={d.tier} opacity={mounted ? 1 : 0} style={{ transition: "opacity 0.4s ease-out 0.5s" }}>
-              {capVal !== null && (
-                <>
-                  <circle cx={xFor(i)} cy={yFor(capVal)} r={5.5} fill={CAPITAL_COLOR} />
-                  <text
-                    x={lx}
-                    y={modelAbove ? Math.min(yFor(capVal) + gap, maxBelowY) : yFor(capVal) - gap}
-                    textAnchor={anchor}
-                    fill={CAPITAL_COLOR}
-                    style={{ fontSize: FONT_VALUE, fontFamily: "var(--font-mono)" }}
-                  >
-                    {formatValue(capVal)}
-                  </text>
-                </>
-              )}
-              {modVal !== null && (
-                <>
-                  <circle cx={xFor(i)} cy={yFor(modVal)} r={6.5} fill={MODEL_COLOR} />
-                  <text
-                    x={lx}
-                    y={modelAbove ? yFor(modVal) - gap : Math.min(yFor(modVal) + gap, maxBelowY)}
-                    textAnchor={anchor}
-                    fill={MODEL_COLOR}
-                    style={{ fontSize: FONT_VALUE, fontFamily: "var(--font-mono)", fontWeight: 700 }}
-                  >
-                    {formatValue(modVal)}
-                  </text>
-                </>
-              )}
-              <text
-                x={lx}
-                y={tierLabelY}
-                textAnchor={anchor}
-                fill="var(--color-ink)"
-                style={{ fontSize: FONT_TIER, fontFamily: "var(--font-mono)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em" }}
-              >
-                {SHORT_LABEL[d.tier] ?? d.tier}
-              </text>
-              <text
-                x={lx}
-                y={countLabelY}
-                textAnchor={anchor}
-                fill={CAPITAL_COLOR}
-                style={{ fontSize: FONT_COUNT, fontFamily: "var(--font-mono)" }}
-              >
-                n={d.capitalCount} each
-              </text>
-            </g>
-          );
-        })}
-      </svg>
+      <div className="sm:hidden">{renderChart(true)}</div>
+      <div className="hidden sm:block">{renderChart(false)}</div>
 
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
         <span className="flex items-center gap-1.5 font-mono text-[11px] text-ink-tertiary">

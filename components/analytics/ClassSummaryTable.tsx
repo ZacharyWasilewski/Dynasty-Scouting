@@ -187,7 +187,7 @@ export function ClassSummaryTable({
           <button
             type="button"
             onClick={() => setMobileExpanded((v) => !v)}
-            className="flex w-full items-center justify-center gap-1.5 border-t border-border px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-widest2 text-accent active:bg-surface-raised"
+            className="flex w-full items-center justify-center gap-1.5 border-t border-border px-4 py-3 text-sm font-semibold text-accent active:bg-surface-raised"
           >
             {mobileExpanded ? "Show fewer" : `Show all ${rows.length} classes`}
           </button>

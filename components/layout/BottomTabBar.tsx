@@ -80,6 +80,10 @@ export function BottomTabBar() {
     { label: "Mock Draft", href: "/mock-draft", icon: ClipboardList },
   ];
 
+  // Pages without a tab of their own (Analytics, Classes, Methodology…) are
+  // reached through More, so More shows as the current tab there.
+  const onMorePage = !tabs.some((tab) => isActive(tab.href));
+
   return (
     <>
       <nav
@@ -136,10 +140,13 @@ export function BottomTabBar() {
             onClick={() => setMoreOpen(true)}
             aria-label="More"
             aria-expanded={moreOpen}
-            className="m-1 flex flex-col items-center gap-1 whitespace-nowrap rounded-lg py-1.5 text-[11px] font-medium transition-transform duration-100 active:scale-90 max-[359px]:m-0.5 max-[359px]:tracking-tight"
+            className={cn(
+              "m-1 flex flex-col items-center gap-1 whitespace-nowrap rounded-lg py-1.5 text-[11px] font-medium transition-transform duration-100 active:scale-90 max-[359px]:m-0.5 max-[359px]:tracking-tight",
+              onMorePage && "bg-accent/10"
+            )}
           >
-            <Menu className="h-5 w-5 text-ink-tertiary" strokeWidth={1.75} />
-            <span className="text-ink-tertiary">More</span>
+            <Menu className={cn("h-5 w-5", onMorePage ? "text-accent" : "text-ink-tertiary")} strokeWidth={onMorePage ? 2 : 1.75} />
+            <span className={onMorePage ? "text-ink" : "text-ink-tertiary"}>More</span>
           </button>
         </div>
       </nav>

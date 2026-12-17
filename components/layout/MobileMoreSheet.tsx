@@ -4,6 +4,8 @@ import { DialogSurface } from "@/components/ui/DialogSurface";
 import { useState } from "react";
 import { useFormatQuery, withFormatParam } from "@/lib/useFormatQuery";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
 import {
   X,
   Layers,
@@ -64,6 +66,10 @@ export function MobileMoreSheet({ open, onClose }: { open: boolean; onClose: () 
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
   const { count } = useWatchlist();
+  const pathname = usePathname() ?? "";
+  // Marks the page you're on, since pages reached from this sheet have no
+  // highlighted tab of their own.
+  const here = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   if (!open) return null;
 
@@ -102,7 +108,8 @@ export function MobileMoreSheet({ open, onClose }: { open: boolean; onClose: () 
               <Link
                 href="/my-stuff"
                 onClick={handleLinkClick}
-                className="flex min-h-12 items-center gap-2 border border-border bg-surface px-3 text-sm font-semibold text-ink transition-colors hover:border-accent/40"
+                aria-current={here("/my-stuff") ? "page" : undefined}
+                className={cn("flex min-h-12 items-center gap-2 border border-border bg-surface px-3 text-sm font-semibold text-ink transition-colors hover:border-accent/40", here("/my-stuff") && "border-accent/60 bg-accent/10")}
               >
                 <LayoutGrid className="h-4 w-4 text-accent" strokeWidth={1.75} />
                 My Stuff
@@ -110,7 +117,8 @@ export function MobileMoreSheet({ open, onClose }: { open: boolean; onClose: () 
               <Link
                 href="/watchlist"
                 onClick={handleLinkClick}
-                className="flex min-h-12 items-center justify-between gap-2 border border-border bg-surface px-3 text-sm font-semibold text-ink transition-colors hover:border-accent/40"
+                aria-current={here("/watchlist") ? "page" : undefined}
+                className={cn("flex min-h-12 items-center justify-between gap-2 border border-border bg-surface px-3 text-sm font-semibold text-ink transition-colors hover:border-accent/40", here("/watchlist") && "border-accent/60 bg-accent/10")}
               >
                 <span className="flex items-center gap-2"><Bookmark className="h-4 w-4 text-accent" strokeWidth={1.75} />Watchlist</span>
                 {count > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 font-mono text-[11px] text-white">{count}</span>}
@@ -126,9 +134,13 @@ export function MobileMoreSheet({ open, onClose }: { open: boolean; onClose: () 
               key={link.label}
               href={withFormatParam(link.href, formatQuery)} prefetch={routePrefetch(withFormatParam(link.href, formatQuery))}
               onClick={handleLinkClick}
-              className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-surface-raised hover:text-ink"
+              aria-current={here(link.href) ? "page" : undefined}
+              className={cn(
+                "flex items-center gap-3 px-4 py-3 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-surface-raised hover:text-ink",
+                here(link.href) && "bg-accent/10 font-semibold text-ink"
+              )}
             >
-              <link.icon className="h-4 w-4" strokeWidth={1.75} />
+              <link.icon className={cn("h-4 w-4", here(link.href) && "text-accent")} strokeWidth={1.75} />
               {link.label}
             </Link>
           ))}
@@ -141,9 +153,13 @@ export function MobileMoreSheet({ open, onClose }: { open: boolean; onClose: () 
               key={link.label}
               href={withFormatParam(link.href, formatQuery)} prefetch={routePrefetch(withFormatParam(link.href, formatQuery))}
               onClick={handleLinkClick}
-              className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-surface-raised hover:text-ink"
+              aria-current={here(link.href) ? "page" : undefined}
+              className={cn(
+                "flex items-center gap-3 px-4 py-3 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-surface-raised hover:text-ink",
+                here(link.href) && "bg-accent/10 font-semibold text-ink"
+              )}
             >
-              <link.icon className="h-4 w-4" strokeWidth={1.75} />
+              <link.icon className={cn("h-4 w-4", here(link.href) && "text-accent")} strokeWidth={1.75} />
               {link.label}
             </Link>
           ))}
@@ -156,9 +172,13 @@ export function MobileMoreSheet({ open, onClose }: { open: boolean; onClose: () 
               key={link.label}
               href={withFormatParam(link.href, formatQuery)} prefetch={routePrefetch(withFormatParam(link.href, formatQuery))}
               onClick={handleLinkClick}
-              className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-surface-raised hover:text-ink"
+              aria-current={here(link.href) ? "page" : undefined}
+              className={cn(
+                "flex items-center gap-3 px-4 py-3 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-surface-raised hover:text-ink",
+                here(link.href) && "bg-accent/10 font-semibold text-ink"
+              )}
             >
-              <link.icon className="h-4 w-4" strokeWidth={1.75} />
+              <link.icon className={cn("h-4 w-4", here(link.href) && "text-accent")} strokeWidth={1.75} />
               {link.label}
             </Link>
           ))}
