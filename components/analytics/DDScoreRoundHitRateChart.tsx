@@ -42,6 +42,7 @@ export function DDScoreRoundHitRateChart({
       <RoundBreakdownChart
         data={data}
         valueSuffix="%"
+        averageLabel="Avg"
         emptyMessage="Trend data will appear once a class has had time to develop."
       />
     </div>

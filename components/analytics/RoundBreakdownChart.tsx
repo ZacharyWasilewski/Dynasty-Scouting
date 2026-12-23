@@ -43,16 +43,28 @@ export function RoundBreakdownChart({
   data,
   valueSuffix = "",
   emptyMessage = "No data yet.",
+  averageLabel,
 }: {
   data: RoundGroup[];
   valueSuffix?: string;
   emptyMessage?: string;
+  /** When set, adds an average row (phones) / column (larger screens):
+   *  the plain mean of each round across the classes shown, each class
+   *  counted once. Classes with no value for a round are skipped. */
+  averageLabel?: string;
   /** Kept so existing callers still type-check; the heat map sizes itself. */
   height?: number;
 }) {
   const max = Math.max(1, ...data.flatMap((c) => c.rounds.map((v) => v ?? 0)));
   const hasData = data.some((c) => c.rounds.some((v) => v !== null));
   const fmt = (v: number | null) => (v === null ? "–" : `${v.toFixed(1)}${valueSuffix}`);
+  const averages: (number | null)[] | null =
+    averageLabel && hasData
+      ? ROUND_LABELS.map((_, ri) => {
+          const vals = data.map((c) => c.rounds[ri]).filter((v): v is number => v !== null && v !== undefined);
+          return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+        })
+      : null;
 
   return (
     <div>
@@ -81,18 +93,33 @@ export function RoundBreakdownChart({
             </div>
           ))}
         </div>
+        {averages && (
+          <div className="mt-2 grid grid-cols-[3.5rem_repeat(4,minmax(0,1fr))] gap-1 border-t border-border pt-2">
+            <span className="flex items-center font-mono text-[11px] font-semibold uppercase tracking-wide text-ink">{averageLabel}</span>
+            {averages.map((val, ri) => (
+              <span key={ri} className="flex h-8 items-center justify-center font-mono text-[11px] font-semibold" style={heat(val, max)}>
+                {fmt(val)}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Larger screens: classes across, rounds down, every class visible at once. */}
       <div className="hidden sm:block">
         <div
           className="grid gap-1"
-          style={{ gridTemplateColumns: `3rem repeat(${Math.max(1, data.length)}, minmax(0, 1fr))` }}
+          style={{
+            gridTemplateColumns: `3rem repeat(${Math.max(1, data.length)}, minmax(0, 1fr))${averages ? " minmax(0, 1.15fr)" : ""}`,
+          }}
         >
           <span />
           {data.map((c) => (
             <span key={c.label} className="text-center font-mono text-[11px] uppercase tracking-wide text-ink-tertiary">{c.label}</span>
           ))}
+          {averages && (
+            <span className="ml-1.5 text-center font-mono text-[11px] font-semibold uppercase tracking-wide text-ink">{averageLabel}</span>
+          )}
           {ROUND_LABELS.map((r, ri) => (
             <div key={r} className="contents">
               <span className="flex items-center font-mono text-[11px] uppercase tracking-wide text-ink-tertiary">{r}</span>
@@ -101,6 +128,11 @@ export function RoundBreakdownChart({
                   {fmt(c.rounds[ri] ?? null)}
                 </span>
               ))}
+              {averages && (
+                <span className="ml-1.5 flex h-9 items-center justify-center font-mono text-[11px] font-semibold" style={heat(averages[ri] ?? null, max)}>
+                  {fmt(averages[ri] ?? null)}
+                </span>
+              )}
             </div>
           ))}
         </div>
