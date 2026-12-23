@@ -34,7 +34,7 @@ export function DDScoreRoundValueChart({
         Average DD Score · {selection.qbFormat === "1QB" ? "1QB" : "Superflex"}
         {selection.tepFormat === "TEP" ? " TEP" : ""}
       </div>
-      <RoundBreakdownChart data={data} emptyMessage="No classes have enough NFL history yet." />
+      <RoundBreakdownChart data={data} averageLabel="Avg" emptyMessage="No classes have enough NFL history yet." />
     </div>
   );
 }
