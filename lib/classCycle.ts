@@ -20,18 +20,25 @@ export function getTrackedClassYears(prospects: Prospect[], minYear = MIN_TRACKE
 /**
  * The primary in-progress scouting cycle.
  *
- * During a calendar year, the homepage should spotlight the NEXT draft class
- * whenever that class is already present in the sheet. For example, once the
- * 2026 season is underway, the public-facing cycle is 2027 — even if a few
- * 2026 prospects are still undrafted or awaiting final sheet updates. This is
- * still fully data-driven: when the next class is added, it becomes eligible
- * automatically; if it is not present yet, we fall back to the current-year
- * undrafted class rather than inventing a year.
+ * The homepage spotlights the class whose draft is next, and only rolls
+ * forward to the following class once the college season starts. From
+ * January through August the current year's class stays in the spotlight
+ * (its draft is still ahead in April); from September on, the next class
+ * takes over. For example, the 2027 class is spotlighted from September
+ * 2026 through August 2027, and the 2028 class from September 2027. This is
+ * still fully data-driven: if the target class is not in the sheet yet, we
+ * fall back to the nearest undrafted class rather than inventing a year.
  */
-export function getActiveClassYear(prospects: Prospect[]): string | undefined {
-  const currentYear = new Date().getFullYear();
+export const CYCLE_ROLLOVER_MONTH = 8; // September (0-based)
+
+export function getActiveClassYear(prospects: Prospect[], now: Date = new Date()): string | undefined {
+  const currentYear = now.getFullYear();
+  const targetYear = now.getMonth() >= CYCLE_ROLLOVER_MONTH ? currentYear + 1 : currentYear;
   const undraftedYears = getTrackedClassYears(prospects)
     .filter((year) => prospects.some((p) => p.draftClass === year && p.hasDraftData !== true));
+
+  const targetCycle = undraftedYears.find((year) => Number(year) === targetYear);
+  if (targetCycle) return targetCycle;
 
   const nextCycle = undraftedYears.find((year) => Number(year) > currentYear);
   if (nextCycle) return nextCycle;
